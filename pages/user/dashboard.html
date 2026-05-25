@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — After Class</title>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* ── LAYOUT ── */
+  .app-layout { display:flex; min-height:100vh; position:relative; }
+  .sidebar {
+    background:var(--dark); position:fixed; left:0; top:0; bottom:0;
+    width:256px; display:flex; flex-direction:column;
+    padding:1.5rem 1rem; z-index:100; overflow-y:auto;
+    transition:transform .3s;
+  }
+  .sidebar-logo {
+    display:flex; align-items:center; gap:10px; margin-bottom:1.75rem;
+    font-family:var(--font-serif); font-size:1.2rem; color:white; text-decoration:none;
+  }
+  .sidebar-logo-icon { width:32px;height:32px;border-radius:9px;background:var(--sage);display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0; }
+  .sidebar-user { background:rgba(255,255,255,.07); border-radius:var(--r); padding:.9rem 1rem; margin-bottom:1.75rem; display:flex; gap:10px; align-items:center; }
+  .sidebar-av { width:40px;height:40px;border-radius:11px;background:var(--sage);display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:15px;flex-shrink:0; }
+  .sidebar-name { font-weight:700;color:white;font-size:13.5px;line-height:1.3; }
+  .sidebar-role { font-size:11px;color:rgba(255,255,255,.4); }
+  .sidebar-nav { display:flex;flex-direction:column;gap:2px;flex:1; }
+  .nav-section { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.2);padding:8px 12px 4px;margin-top:.75rem; }
+  .nav-item {
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:var(--r-sm);color:rgba(255,255,255,.55);
+    font-size:13.5px;font-weight:500;cursor:pointer;
+    transition:all .2s;text-decoration:none;border:none;
+    background:none;font-family:var(--font);width:100%;text-align:left;
+  }
+  .nav-item:hover { background:rgba(255,255,255,.08);color:white; }
+  .nav-item.active { background:var(--sage);color:white; }
+  .nav-item .ni-icon { width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:.75; }
+  .nav-item.active .ni-icon, .nav-item:hover .ni-icon { opacity:1; }
+  .nav-badge { margin-left:auto;background:var(--coral);color:white;font-size:10px;font-weight:800;padding:2px 7px;border-radius:100px;min-width:20px;text-align:center; }
+  .sidebar-bottom { padding-top:.75rem;border-top:1px solid rgba(255,255,255,.08);margin-top:auto; }
+
+  /* ── MAIN ── */
+  .main-area { margin-left:256px;background:var(--surface);min-height:100vh;width:calc(100% - 256px);overflow-x:hidden; }
+  .topbar { height:62px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;gap:1rem;position:sticky;top:0;z-index:50;box-shadow:0 1px 0 var(--border); }
+  .topbar-title { font-family:var(--font-serif);font-size:1.2rem;color:var(--dark);font-weight:600; }
+  .topbar-right { display:flex;align-items:center;gap:.75rem;margin-left:auto; }
+  .icon-btn { width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-mid);position:relative;transition:all .2s; }
+  .icon-btn:hover { border-color:var(--sage);color:var(--sage);background:var(--sage-pale); }
+  .notif-dot { position:absolute;top:-3px;right:-3px;width:15px;height:15px;background:var(--coral);border-radius:50%;font-size:9px;color:white;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid white; }
+
+  /* ── PAGES ── */
+  .page-content { padding:1.75rem; }
+  .page { display:none;animation:fadeUp .35s ease; }
+  .page.active { display:block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── HOME ── */
+  .welcome-banner {
+    background:linear-gradient(135deg,var(--sage),#4A7A60);
+    border-radius:var(--r-xl);padding:2.25rem;color:white;
+    position:relative;overflow:hidden;margin-bottom:1.5rem;
+  }
+  .welcome-banner::after { content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07); }
+  .welcome-banner::before { content:'';position:absolute;right:60px;bottom:-50px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.05); }
+  .wb-label { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.65;margin-bottom:.5rem;position:relative;z-index:1; }
+  .wb-title { font-family:var(--font-serif);font-size:1.85rem;margin-bottom:.5rem;position:relative;z-index:1;line-height:1.25; }
+  .wb-sub { opacity:.8;font-size:14px;max-width:420px;line-height:1.65;margin-bottom:1.5rem;position:relative;z-index:1; }
+  .wb-actions { display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1; }
+  .wb-btn-primary { display:inline-flex;align-items:center;gap:7px;background:white;color:var(--sage);border:none;border-radius:100px;padding:11px 22px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1); }
+  .wb-btn-primary:hover { transform:scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,.15); }
+  .wb-btn-ghost { display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);color:white;border:1.5px solid rgba(255,255,255,.3);border-radius:100px;padding:11px 22px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .25s; }
+  .wb-btn-ghost:hover { background:rgba(255,255,255,.25); }
+
+  /* Quick cards */
+  .quick-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem; }
+  .quick-card { background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.4rem;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1); }
+  .quick-card:hover { transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--border-s); }
+  .qc-icon { width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;margin-bottom:.9rem; }
+  .qc-title { font-weight:700;font-size:14px;color:var(--dark);margin-bottom:3px; }
+  .qc-desc  { font-size:12px;color:var(--text-muted);line-height:1.5; }
+
+  /* Quote */
+  .quote-card { background:linear-gradient(135deg,var(--dark),#2D4535);border-radius:var(--r-xl);padding:1.75rem;color:white; }
+  .quote-text { font-family:var(--font-serif);font-size:1.15rem;font-style:italic;line-height:1.7;margin-bottom:.75rem; }
+  .quote-source { font-size:12px;opacity:.4; }
+
+  /* ── KUESIONER ── */
+  .quiz-wrap { max-width:660px;margin:0 auto; }
+  .quiz-head { text-align:center;margin-bottom:2.5rem; }
+  .quiz-head h2 { font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:.5rem; }
+  .quiz-head p  { color:var(--text-mid);font-size:.95rem;line-height:1.65; }
+  .prog-wrap { background:var(--surface-2);border-radius:100px;height:5px;margin-bottom:.6rem;overflow:hidden; }
+  .prog-bar  { height:100%;background:linear-gradient(90deg,var(--sage),var(--sage-light));border-radius:100px;transition:width .5s cubic-bezier(.65,0,.35,1); }
+  .prog-meta { display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:1.75rem; }
+  .q-card  { background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2.25rem;box-shadow:var(--shadow);animation:fadeUp .35s ease; }
+  .q-num   { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--sage);margin-bottom:.65rem;display:flex;align-items:center;gap:6px; }
+  .q-text  { font-size:1.1rem;font-weight:600;color:var(--dark);line-height:1.5;margin-bottom:1.5rem; }
+  .opt-btn { display:flex;align-items:center;gap:12px;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);cursor:pointer;transition:all .22s cubic-bezier(.34,1.56,.64,1);font-family:var(--font);font-size:13.5px;color:var(--text);text-align:left;font-weight:500;width:100%;margin-bottom:8px; }
+  .opt-btn:hover { border-color:var(--sage);background:var(--sage-pale);transform:translateX(4px); }
+  .opt-btn.selected { border-color:var(--sage);background:var(--sage-pale); }
+  .opt-btn.selected .opt-ind { background:var(--sage);border-color:var(--sage);color:white; }
+  .opt-ind { width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border-s);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--text-muted);transition:all .2s; }
+  .quiz-nav { display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem; }
+  .result-ring { width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:1.25rem auto;position:relative; }
+  .result-ring::after { content:'';position:absolute;width:88px;height:88px;background:white;border-radius:50%; }
+  .result-ring-num { font-size:1.5rem;font-weight:800;color:var(--dark);position:relative;z-index:1; }
+
+  /* ── KASUS FORM ── */
+  .kasus-form { max-width:660px; }
+  .metode-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem;margin-bottom:1.5rem; }
+  .metode-opt { border:1.5px solid var(--border);border-radius:var(--r-lg);padding:1.25rem 1rem;text-align:center;cursor:pointer;transition:all .25s; display:flex;flex-direction:column;align-items:center;gap:10px; }
+  .metode-opt:hover,.metode-opt.selected { border-color:var(--sage);background:var(--sage-pale); }
+  .metode-opt .mo-icon { width:48px;height:48px;border-radius:var(--r-sm);background:var(--sage-pale);display:flex;align-items:center;justify-content:center;color:var(--sage);transition:all .25s; }
+  .metode-opt.selected .mo-icon { background:var(--sage);color:white; }
+  .metode-opt .mo-label { font-size:14px;font-weight:700;color:var(--dark); }
+  .metode-opt .mo-sub   { font-size:11px;color:var(--text-muted); }
+  .kat-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem; }
+  .kat-opt { border:1.5px solid var(--border);border-radius:var(--r);padding:1rem .875rem;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .22s;text-align:center; }
+  .kat-opt:hover,.kat-opt.selected { border-color:var(--sage);background:var(--sage-pale); }
+  .kat-opt .ko-icon { width:40px;height:40px;border-radius:10px;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;color:var(--sage);transition:all .22s; }
+  .kat-opt.selected .ko-icon { background:var(--sage);color:white; }
+  .kat-opt .ko-label { font-size:12px;font-weight:700;color:var(--dark);line-height:1.3; }
+  .urgensi-row { display:grid;grid-template-columns:repeat(4,1fr);gap:8px; }
+  .urg-opt { border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 8px;text-align:center;cursor:pointer;transition:all .2s;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-mid); }
+  .urg-opt.selected { border-color:var(--sage);background:var(--sage-pale);color:var(--sage); }
+  .urg-opt .uo-icon { width:28px;height:28px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-muted); }
+  .urg-opt.selected .uo-icon { background:var(--sage);color:white; }
+
+  /* ── RIWAYAT ── */
+  .riwayat-item { background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.4rem;margin-bottom:.875rem;display:flex;gap:1rem;align-items:flex-start;transition:all .2s; }
+  .riwayat-item:hover { box-shadow:var(--shadow);border-color:var(--border-s); }
+  .ri-icon { width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--sage-pale);color:var(--sage); }
+  .ri-meta { flex:1; }
+  .ri-title { font-weight:700;color:var(--dark);font-size:14.5px;margin-bottom:4px; }
+  .ri-sub   { font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
+  .ri-konselor { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid); }
+  .ri-kav { width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px; }
+  .ri-actions { display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap; }
+
+  /* ── FEEDBACK ── */
+  .star-row { display:flex;gap:8px; }
+  .star-btn { width:36px;height:36px;cursor:pointer;opacity:.5;transition:all .25s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;border-radius:8px;border:none;background:none;padding:4px; }
+  .star-btn.lit { opacity:1;transform:scale(1.15); }
+  .star-btn:hover { opacity:1;transform:scale(1.22); }
+  .review-card { background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.4rem;margin-bottom:.875rem;display:flex;gap:1rem; }
+  .rev-av { width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0; }
+
+  /* ── MOOD CARD POJOK ── */
+  .mood-corner {
+    position:fixed;bottom:1.5rem;right:1.5rem;width:272px;
+    background:white;border:1.5px solid var(--border);
+    border-radius:20px;box-shadow:0 8px 32px rgba(26,40,32,.14);
+    z-index:500;overflow:hidden;
+    transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mood-corner.hidden { transform:translateY(120%);opacity:0;pointer-events:none; }
+  .mood-corner-head { display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem .7rem;border-bottom:1px solid var(--border);background:var(--sage-pale); }
+  .mood-corner-title { font-size:13px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:7px; }
+  .mood-toggle-btn { background:none;border:none;cursor:pointer;color:var(--text-muted);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:16px;font-weight:700; }
+  .mood-toggle-btn:hover { background:var(--border);color:var(--text); }
+  .mood-body { padding:.9rem 1rem; }
+  .mood-emojis { display:flex;justify-content:space-between;gap:3px;margin-bottom:.75rem; }
+  .mood-em-btn { flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px;border-radius:11px;border:1.5px solid transparent;cursor:pointer;transition:all .2s cubic-bezier(.34,1.56,.64,1);background:var(--surface); }
+  .mood-em-btn:hover { transform:scale(1.1) translateY(-3px);border-color:var(--border-s);background:white; }
+  .mood-em-btn.sel { border-color:var(--sage);background:var(--sage-pale);transform:scale(1.12) translateY(-4px); }
+  .mood-em-icon { width:28px;height:28px;display:flex;align-items:center;justify-content:center; }
+  .mood-em-label { font-size:9px;font-weight:700;color:var(--text-muted); }
+  .mood-em-btn.sel .mood-em-label { color:var(--sage); }
+  .mood-note { width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:12.5px;color:var(--text);outline:none;resize:none;background:var(--surface);transition:border-color .2s;line-height:1.45;margin-bottom:.75rem; }
+  .mood-note:focus { border-color:var(--sage);background:white; }
+  .mood-save { width:100%;padding:10px;border-radius:100px;background:var(--sage);color:white;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1); }
+  .mood-save:hover:not(:disabled) { background:var(--sage-d);transform:scale(1.03); }
+  .mood-save:disabled { opacity:.4;cursor:not-allowed; }
+  .mood-done-state { text-align:center;padding:.25rem 0; }
+  .mood-done-icon { width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem; }
+  .mood-done-label { font-weight:700;font-size:14px;color:var(--dark);margin-bottom:3px; }
+  .mood-done-sub   { font-size:12px;color:var(--text-muted);line-height:1.5; }
+  .mood-bars { display:flex;align-items:flex-end;gap:3px;height:34px;margin:.75rem 0 .4rem; }
+  .mood-bar  { flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height .5s ease; }
+  .mood-date-row { display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted); }
+  .mood-change-btn { width:100%;margin-top:.65rem;padding:7px;border-radius:100px;border:1.5px solid var(--border);background:white;font-family:inherit;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px; }
+  .mood-change-btn:hover { border-color:var(--sage);color:var(--sage); }
+
+  /* ── KALENDER ── */
+  .kalender-wrap { background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;margin-bottom:1.25rem; }
+  .kal-nav { display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem; }
+  .kal-nav-btn { width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-mid);transition:all .2s; }
+  .kal-nav-btn:hover { border-color:var(--sage);color:var(--sage); }
+  .kal-month-label { font-weight:700;font-size:15px;color:var(--dark); }
+  .kal-days-header { display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px; }
+  .kal-days-header span { text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);padding:4px; }
+  .kal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:4px; }
+  .kal-cell { aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:pointer;border:1.5px solid transparent;position:relative;transition:all .2s; }
+  .kal-cell:not(.kal-empty):not(.kal-past):hover { border-color:var(--sage); }
+  .kal-cell.kal-empty   { cursor:default; }
+  .kal-cell.kal-past    { color:var(--text-muted);cursor:default;background:var(--surface-2); }
+  .kal-cell.kal-today   { font-weight:800; }
+  .kal-cell.kal-has     { background:var(--sage-pale);border-color:var(--sage); }
+  .kal-cell.kal-full    { background:var(--coral-pale);border-color:var(--coral);cursor:not-allowed; }
+  .kal-cell.kal-sel     { background:var(--sage)!important;color:white!important;border-color:var(--sage)!important; }
+  .kal-dots { display:flex;gap:2px;margin-top:2px; }
+  .kal-dot  { width:4px;height:4px;border-radius:50%; }
+  .slot-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:1.25rem; }
+  .slot-btn { padding:10px 6px;text-align:center;border-radius:var(--r-sm);border:1.5px solid var(--border);background:white;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s; }
+  .slot-btn:hover { border-color:var(--sage);color:var(--sage); }
+  .slot-btn.sold { background:var(--surface-2);color:var(--text-muted);text-decoration:line-through;cursor:not-allowed;border-color:transparent; }
+  .slot-btn.sel  { background:var(--sage);border-color:var(--sage);color:white; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:768px) {
+    .app-layout { grid-template-columns:1fr; }
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.mob-open { transform:translateX(0); }
+    .main-area { margin-left:0;width:100%; }
+  }
+
+  /* ── POPUP LOGOUT ── */
+  .logout-overlay {
+    position:fixed;inset:0;background:rgba(26,40,32,.55);
+    backdrop-filter:blur(4px);z-index:3000;
+    display:none;align-items:center;justify-content:center;padding:1.5rem;
+  }
+  .logout-overlay.open { display:flex;animation:fadeInPop .25s ease; }
+  @keyframes fadeInPop { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+  .logout-box {
+    background:white;border-radius:var(--r-xl);
+    width:100%;max-width:440px;padding:2.25rem;
+    box-shadow:0 20px 60px rgba(0,0,0,.18);text-align:center;
+  }
+  .logout-icon {
+    width:68px;height:68px;border-radius:50%;
+    background:var(--amber-pale);display:flex;
+    align-items:center;justify-content:center;margin:0 auto 1.25rem;
+  }
+  .logout-box h3 { font-family:var(--font-serif);font-size:1.6rem;color:var(--dark);margin-bottom:.5rem; }
+  .logout-box p  { font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.75rem; }
+  .logout-actions { display:flex;flex-direction:column;gap:.65rem; }
+  .logout-btn-nilai {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:13px;border-radius:100px;
+    background:var(--sage);color:white;border:none;
+    font-family:var(--font);font-size:14px;font-weight:700;
+    cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .logout-btn-nilai:hover { background:var(--sage-d);transform:scale(1.02); }
+  .logout-btn-skip {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;padding:11px;border-radius:100px;
+    background:transparent;color:var(--text-muted);
+    border:1.5px solid var(--border);font-family:var(--font);
+    font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;
+  }
+  .logout-btn-skip:hover { border-color:var(--coral);color:var(--coral); }
+
+  /* ── PENILAIAN FORM ── */
+  .penilaian-card {
+    background:white;border:1px solid var(--border);
+    border-radius:var(--r-xl);padding:1.75rem;margin-bottom:1.25rem;
+    transition:box-shadow .2s;
+  }
+  .penilaian-card:hover { box-shadow:var(--shadow); }
+  .p-qnum { font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--sage);margin-bottom:.5rem; }
+  .p-qtxt { font-size:15px;font-weight:600;color:var(--dark);
+    line-height:1.55;margin-bottom:1.25rem; }
+  .likert-row { display:flex;gap:8px;flex-wrap:wrap; }
+  .likert-btn {
+    flex:1;min-width:48px;padding:10px 6px;border-radius:var(--r);
+    border:2px solid var(--border);background:white;cursor:pointer;
+    text-align:center;transition:all .25s cubic-bezier(.34,1.56,.64,1);
+    font-family:var(--font);
+  }
+  .likert-btn:hover { border-color:var(--sage);background:var(--sage-pale);transform:translateY(-2px); }
+  .likert-btn.selected { border-color:var(--sage);background:var(--sage);color:white; }
+  .likert-btn .lb-num { font-size:1.15rem;font-weight:800;display:block; }
+  .likert-btn .lb-lbl { font-size:9.5px;color:inherit;opacity:.75;display:block;margin-top:2px;line-height:1.2; }
+  .likert-btn.selected .lb-lbl { opacity:.85; }
+  .p-progress { height:4px;background:var(--surface-2);border-radius:100px;
+    margin-bottom:1.5rem;overflow:hidden; }
+  .p-progress-fill { height:100%;background:linear-gradient(90deg,var(--sage),#A8C8B8);
+    border-radius:100px;transition:width .5s cubic-bezier(.65,0,.35,1); }
+  .hasil-ringkas-row { display:flex;align-items:center;justify-content:space-between;
+    padding:.6rem 0;border-bottom:1px solid var(--border);font-size:13px; }
+  .hasil-ringkas-row:last-child { border-bottom:none; }
+  .hr-label { color:var(--text-mid); }
+  .hr-stars { display:flex;gap:2px; }
+
+  /* ── BADGE notif belum isi ── */
+  .penilaian-notif-badge {
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--amber);color:white;font-size:9px;font-weight:800;
+    padding:2px 7px;border-radius:100px;margin-left:6px;
+    animation:pulse-badge 2s infinite;
+  }
+  @keyframes pulse-badge { 0%,100%{opacity:1}50%{opacity:.6} }
+
+</style>
+</head>
+<body>
+
+<!-- ══ MOOD CARD POJOK ════════════════════════════════════ -->
+<div class="mood-corner hidden" id="moodCard">
+  <div class="mood-corner-head">
+    <div class="mood-corner-title">
+      <span data-icon="heart" data-size="15" data-color="var(--sage)"></span>
+      <span id="moodCardTitle">Mood hari ini?</span>
+    </div>
+    <button class="mood-toggle-btn" onclick="toggleMoodCard()" id="moodToggleBtn">−</button>
+  </div>
+  <!-- Form mood -->
+  <div class="mood-body" id="moodFormBody">
+    <div class="mood-emojis">
+      <div class="mood-em-btn" onclick="pilihMood(1,'Sangat Buruk',this)">
+        <div class="mood-em-icon" data-icon="frown" data-size="22" data-color="var(--coral)"></div>
+        <div class="mood-em-label">Parah</div>
+      </div>
+      <div class="mood-em-btn" onclick="pilihMood(2,'Buruk',this)">
+        <div class="mood-em-icon" data-icon="meh" data-size="22" data-color="var(--amber)"></div>
+        <div class="mood-em-label">Buruk</div>
+      </div>
+      <div class="mood-em-btn" onclick="pilihMood(3,'Biasa',this)">
+        <div class="mood-em-icon" data-icon="meh" data-size="22" data-color="var(--text-muted)"></div>
+        <div class="mood-em-label">Biasa</div>
+      </div>
+      <div class="mood-em-btn" onclick="pilihMood(4,'Baik',this)">
+        <div class="mood-em-icon" data-icon="smile" data-size="22" data-color="var(--sage)"></div>
+        <div class="mood-em-label">Baik</div>
+      </div>
+      <div class="mood-em-btn" onclick="pilihMood(5,'Sangat Baik',this)">
+        <div class="mood-em-icon" data-icon="laugh" data-size="22" data-color="var(--sage-d)"></div>
+        <div class="mood-em-label">Keren!</div>
+      </div>
+    </div>
+    <textarea class="mood-note" id="moodNote" rows="2" placeholder="Cerita singkat? (opsional)"></textarea>
+    <button class="mood-save" id="moodSaveBtn" onclick="simpanMood()" disabled>Simpan Mood</button>
+    <p style="font-size:10px;color:var(--text-muted);text-align:center;margin-top:.55rem">Hanya kamu &amp; konselormu yang melihat ini</p>
+  </div>
+  <!-- State sudah isi -->
+  <div class="mood-body" id="moodDoneBody" style="display:none">
+    <div class="mood-done-state">
+      <div class="mood-done-icon" id="moodDoneIcon"></div>
+      <div class="mood-done-label" id="moodDoneLabel">Mood hari ini: —</div>
+      <div class="mood-done-sub">Terima kasih sudah berbagi.</div>
+    </div>
+    <div class="mood-bars" id="moodBarsEl"></div>
+    <div class="mood-date-row" id="moodDateRow"><span id="moodDate1"></span><span>Hari ini</span></div>
+    <button class="mood-change-btn" onclick="ubahMood()">
+      <span data-icon="edit" data-size="13" data-color="currentColor"></span> Ubah Mood
+    </button>
+  </div>
+</div>
+
+<!-- ══ APP LAYOUT ════════════════════════════════════════ -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="../../index.html" class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <span data-icon="sparkles" data-size="18" data-color="white"></span>
+      </div>
+      After<strong>Class</strong>
+    </a>
+    <div class="sidebar-user">
+      <div class="sidebar-av" id="sbAvatar">A</div>
+      <div>
+        <div class="sidebar-name" id="sbName">Loading...</div>
+        <div class="sidebar-role">Mahasiswa</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu Utama</div>
+      <button class="nav-item active" onclick="showPage('home',this)">
+        <span class="ni-icon" data-icon="home" data-size="18" data-color="currentColor"></span> Beranda
+      </button>
+      <button class="nav-item" onclick="showPage('kuesioner',this)">
+        <span class="ni-icon" data-icon="clipboard" data-size="18" data-color="currentColor"></span> Kuesioner Mental
+      </button>
+      <button class="nav-item" onclick="showPage('kasus',this)">
+        <span class="ni-icon" data-icon="message-circle" data-size="18" data-color="currentColor"></span> Ceritakan Masalah
+      </button>
+      <button class="nav-item" onclick="showPage('riwayat',this)">
+        <span class="ni-icon" data-icon="folder" data-size="18" data-color="currentColor"></span> Riwayat &amp; Tip
+        <span class="nav-badge" id="badgeRiwayat" style="display:none">2</span>
+      </button>
+
+      <div class="nav-section">Komunitas</div>
+      <a href="../konselor-list-logged.html" class="nav-item">
+        <span class="ni-icon" data-icon="users" data-size="18" data-color="currentColor"></span> Lihat Konselor
+      </a>
+      <a href="../chat/chat.html" class="nav-item">
+        <span class="ni-icon" data-icon="message-square" data-size="18" data-color="currentColor"></span> Chat Konselor
+      </a>
+      <button class="nav-item" id="navPenilaian" onclick="showPage('penilaian',this)">
+        <span class="ni-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        Penilaian Aplikasi
+        <span class="penilaian-notif-badge" id="penilaianBadge" style="display:none">Baru</span>
+      </button>
+      <button class="nav-item" onclick="showPage('feedback',this)">
+        <span class="ni-icon" data-icon="star" data-size="18" data-color="currentColor"></span> Beri Feedback
+      </button>
+
+      <div class="nav-section">Akun</div>
+      <button class="nav-item" onclick="showPage('profil',this)">
+        <span class="ni-icon" data-icon="user" data-size="18" data-color="currentColor"></span> Profil Saya
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="doLogout()">
+        <span class="ni-icon" data-icon="log-out" data-size="18" data-color="currentColor"></span> Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">Beranda</span>
+      <div class="topbar-right">
+        <div class="icon-btn">
+          <span data-icon="bell" data-size="17" data-color="currentColor"></span>
+          <div class="notif-dot">2</div>
+        </div>
+        <div class="sidebar-av" style="width:34px;height:34px;font-size:13px" id="topAv">A</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ══ HOME ══ -->
+      <div class="page active" id="page-home">
+        <!-- Mood mini card -->
+        <div id="moodMiniCard" style="display:none;background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.4rem;margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem">
+            <strong style="font-size:15px;color:var(--dark);display:flex;align-items:center;gap:7px">
+              <span data-icon="activity" data-size="16" data-color="var(--sage)"></span>
+              Mood Tracker — 14 Hari
+            </strong>
+            <span id="moodTrendBadge" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:100px"></span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted)">Rata-rata: <strong id="moodAvgLabel" style="color:var(--sage)">—</strong></p>
+          <div style="display:flex;align-items:flex-end;gap:4px;height:56px;margin:.9rem 0 .4rem" id="moodMiniBarChart"></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted)"><span id="moodDateFirst"></span><span>Hari ini</span></div>
+        </div>
+
+        <div class="welcome-banner">
+          <div class="wb-label">Ruang Aman Untukmu</div>
+          <h2 class="wb-title">Halo, <span id="namaUser">Sobat</span>!</h2>
+          <p class="wb-sub">Bagaimana perasaanmu hari ini? Ruang ini selalu aman untuk bercerita apa saja.</p>
+          <div class="wb-actions">
+            <button class="wb-btn-primary" onclick="showPage('kuesioner',null)">
+              <span data-icon="clipboard" data-size="16" data-color="var(--sage)"></span>
+              Mulai Kuesioner
+            </button>
+            <button class="wb-btn-ghost" onclick="showPage('kasus',null)">
+              <span data-icon="message-circle" data-size="16" data-color="white"></span>
+              Ceritakan Masalah
+            </button>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <div class="quick-card" onclick="showPage('kuesioner',null)">
+            <div class="qc-icon" style="background:var(--sage-pale);color:var(--sage)" data-icon="clipboard" data-size="22" data-color="var(--sage)"></div>
+            <div class="qc-title">Kuesioner Mental</div>
+            <div class="qc-desc">10 pertanyaan tervalidasi untuk cek kondisimu</div>
+          </div>
+          <div class="quick-card" onclick="showPage('kasus',null)">
+            <div class="qc-icon" style="background:var(--coral-pale);color:var(--coral)" data-icon="message-circle" data-size="22" data-color="var(--coral)"></div>
+            <div class="qc-title">Ceritakan Masalah</div>
+            <div class="qc-desc">Booking sesi konseling dengan konselor</div>
+          </div>
+          <div class="quick-card" onclick="window.location.href='../konselor-list-logged.html'">
+            <div class="qc-icon" style="background:var(--lavender-pale);color:var(--lavender)" data-icon="users" data-size="22" data-color="var(--lavender)"></div>
+            <div class="qc-title">Lihat Konselor</div>
+            <div class="qc-desc">Profil dan spesialisasi konselor kami</div>
+          </div>
+          <div class="quick-card" onclick="showPage('feedback',null)">
+            <div class="qc-icon" style="background:var(--amber-pale);color:var(--amber)" data-icon="star" data-size="22" data-color="var(--amber)"></div>
+            <div class="qc-title">Beri Feedback</div>
+            <div class="qc-desc">Bantu kami terus berkembang</div>
+          </div>
+        </div>
+
+        <div class="quote-card">
+          <div class="quote-text">"Kamu tidak harus merasa baik setiap saat. Merasa tidak baik-baik saja juga adalah bagian dari menjadi manusia."</div>
+          <div class="quote-source">— Tim After Class</div>
+        </div>
+      </div>
+
+      <!-- ══ KUESIONER ══ -->
+      <div class="page" id="page-kuesioner">
+        <div class="quiz-wrap">
+          <div class="quiz-head">
+            <h2>Kuesioner Kesehatan Mental</h2>
+            <p>10 pertanyaan tervalidasi. Jawab dengan jujur — tidak ada yang benar atau salah.</p>
+          </div>
+          <div id="quizArea"></div>
+          <div id="resultArea" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- ══ SUBMIT KASUS ══ -->
+      <div class="page" id="page-kasus">
+        <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--dark);margin-bottom:.4rem">Ceritakan Masalahmu</h2>
+        <p style="color:var(--text-muted);margin-bottom:2rem">Semua informasi bersifat rahasia. Kamu bisa memilih untuk anonim.</p>
+        <div class="kasus-form">
+
+          <!-- Kategori -->
+          <div class="card" style="padding:1.75rem;margin-bottom:1.25rem">
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px">
+              <span data-icon="folder" data-size="18" data-color="var(--sage)"></span> Pilih Kategori Masalah
+            </h3>
+            <div class="kat-grid" id="katGrid"></div>
+          </div>
+
+          <!-- Metode -->
+          <div class="card" style="padding:1.75rem;margin-bottom:1.25rem">
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px">
+              <span data-icon="video" data-size="18" data-color="var(--sage)"></span> Metode Konseling
+            </h3>
+            <div class="metode-grid">
+              <div class="metode-opt selected" onclick="selectMetode('chat',this)">
+                <div class="mo-icon"><span data-icon="message-circle" data-size="24" data-color="currentColor"></span></div>
+                <div class="mo-label">Chat</div>
+                <div class="mo-sub">Percakapan teks</div>
+              </div>
+              <div class="metode-opt" onclick="selectMetode('voice_call',this)">
+                <div class="mo-icon"><span data-icon="phone" data-size="24" data-color="currentColor"></span></div>
+                <div class="mo-label">Voice Call</div>
+                <div class="mo-sub">Lewat suara</div>
+              </div>
+              <div class="metode-opt" onclick="selectMetode('video_call',this)">
+                <div class="mo-icon"><span data-icon="video" data-size="24" data-color="currentColor"></span></div>
+                <div class="mo-label">Video Call</div>
+                <div class="mo-sub">Tatap muka online</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Judul / Topik *</label>
+              <input class="form-control" id="kasusJudul" placeholder="Contoh: Kesulitan skripsi bab 3">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ceritakan Singkat (Opsional)</label>
+              <textarea class="form-control" id="kasusDesk" rows="3" placeholder="Ceritakan sedikit agar konselor bisa mempersiapkan diri..."></textarea>
+            </div>
+          </div>
+
+          <!-- Konselor & Jadwal -->
+          <div class="card" style="padding:1.75rem;margin-bottom:1.25rem">
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px">
+              <span data-icon="calendar" data-size="18" data-color="var(--sage)"></span> Pilih Konselor &amp; Jadwal
+            </h3>
+            <div class="form-group">
+              <label class="form-label">Konselor *</label>
+              <select class="form-control" id="pilihKonselor" onchange="onKonselorChange(this.value)">
+                <option value="">-- Pilih konselor --</option>
+                <option value="1">Aditya Pratama, M.Psi — Akademik & Stres</option>
+                <option value="2">Sari Dewi Lestari, S.Psi — PPKS & Relasi</option>
+                <option value="3">Bima Wicaksono, M.Psi — Kecemasan</option>
+                <option value="4">Rizki Amalia, S.Psi — Keuangan & Keluarga</option>
+                <option value="5">Hendra Saputra, M.Psi — Kasus Kompleks</option>
+              </select>
+            </div>
+            <div id="kalenderArea" style="display:none">
+              <div class="kalender-wrap">
+                <div class="kal-nav">
+                  <button class="kal-nav-btn" onclick="prevBulan()"><span data-icon="chevron-left" data-size="16" data-color="currentColor"></span></button>
+                  <span class="kal-month-label" id="bulanLabel">—</span>
+                  <button class="kal-nav-btn" onclick="nextBulan()"><span data-icon="chevron-right" data-size="16" data-color="currentColor"></span></button>
+                </div>
+                <div class="kal-days-header">
+                  <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+                </div>
+                <div class="kal-grid" id="kalGrid"></div>
+              </div>
+              <!-- Legend -->
+              <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem">
+                <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:var(--sage-pale);border:1px solid var(--sage)"></div> Tersedia</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:var(--amber-pale);border:1px solid var(--amber)"></div> Sebagian terisi</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:var(--coral-pale);border:1px solid var(--coral)"></div> Penuh</div>
+              </div>
+              <!-- Slot jam -->
+              <div id="slotArea" style="display:none">
+                <label class="form-label" style="margin-bottom:.7rem">Pilih Jam — <span id="tglSelLabel" style="color:var(--sage);font-weight:700"></span></label>
+                <div class="slot-grid" id="slotGrid"></div>
+              </div>
+              <!-- Darurat -->
+              <div style="background:var(--coral-pale);border:1px solid rgba(232,131,106,.35);border-radius:var(--r);padding:1rem">
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
+                  <input type="checkbox" id="isDarurat" style="width:16px;height:16px;margin-top:2px;accent-color:var(--coral)">
+                  <div>
+                    <strong style="font-size:14px;color:var(--coral);display:flex;align-items:center;gap:6px;margin-bottom:2px">
+                      <span data-icon="zap" data-size="14" data-color="var(--coral)"></span> Perlu Konseling Hari Ini
+                    </strong>
+                    <span style="font-size:12px;color:var(--text-muted)">Centang jika situasimu mendesak. Konselor diprioritaskan merespons dalam 2-4 jam.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;margin-top:1.25rem">
+              <input type="checkbox" id="isAnonim" style="width:16px;height:16px;accent-color:var(--sage)">
+              <span><strong>Mode Anonim</strong> — Identitasmu tidak diketahui konselor</span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="submitKasus()" style="font-size:15px;padding:15px">
+            <span data-icon="send" data-size="18" data-color="white"></span>
+            Kirim &amp; Booking Sesi
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ RIWAYAT & TIP ══ -->
+      <div class="page" id="page-riwayat">
+        <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--dark);margin-bottom:.4rem">Riwayat &amp; Tip</h2>
+        <p style="color:var(--text-muted);margin-bottom:2rem">Semua jadwal konselingmu. Berikan tip untuk mengapresiasi konselor.</p>
+        <div id="riwayatList"></div>
+      </div>
+
+      <!-- ══ FEEDBACK ══ -->
+      <!-- ══ PENILAIAN APLIKASI ══ -->
+      <div class="page" id="page-penilaian">
+        <div style="max-width:680px">
+
+          <!-- Header -->
+          <div style="margin-bottom:1.75rem">
+            <h1 style="font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:.35rem">Penilaian Aplikasi</h1>
+            <p style="color:var(--text-muted);font-size:14px">Bantu kami memahami pengalamanmu. Kuesioner ini hanya bisa diisi <strong>satu kali</strong> dan sangat berarti bagi pengembangan platform.</p>
+          </div>
+
+          <!-- State: sudah mengisi -->
+          <div id="penilaianSudah" style="display:none">
+            <div style="text-align:center;padding:4rem 2rem;background:white;border:1px solid var(--border);border-radius:var(--r-xl)">
+              <div style="width:72px;height:72px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <h2 style="font-family:var(--font-serif);font-size:1.75rem;color:var(--dark);margin-bottom:.5rem">Terima Kasih!</h2>
+              <p style="color:var(--text-muted);font-size:14px;max-width:360px;margin:0 auto 1.5rem;line-height:1.7">Kamu sudah mengisi penilaian aplikasi. Jawabanmu sangat membantu kami untuk terus berkembang.</p>
+              <div id="penilaianHasilRingkas" style="background:var(--surface-2);border-radius:var(--r);padding:1.5rem;text-align:left;margin:0 auto;max-width:420px"></div>
+            </div>
+          </div>
+
+          <!-- State: belum mengisi -->
+          <div id="penilaianForm">
+            <!-- Progress bar -->
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px">
+              <span id="penilaianProgLabel">0 dari 7 pertanyaan dijawab</span>
+              <span id="penilaianProgPct">0%</span>
+            </div>
+            <div class="p-progress"><div class="p-progress-fill" id="penilaianProgBar" style="width:0%"></div></div>
+
+            <!-- Info skala -->
+            <div style="background:var(--sage-pale);border:1px solid rgba(124,158,138,.2);border-radius:var(--r-sm);padding:.875rem 1.1rem;margin-bottom:1.75rem;font-size:13px;color:var(--text-mid);display:flex;align-items:flex-start;gap:8px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:1px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>Skala penilaian: <strong>1</strong> = Sangat Tidak Setuju &nbsp;·&nbsp; <strong>2</strong> = Tidak Setuju &nbsp;·&nbsp; <strong>3</strong> = Netral &nbsp;·&nbsp; <strong>4</strong> = Setuju &nbsp;·&nbsp; <strong>5</strong> = Sangat Setuju</span>
+            </div>
+
+            <!-- Pertanyaan di-render JS -->
+            <div id="penilaianList"></div>
+
+            <!-- Catatan tambahan -->
+            <div class="penilaian-card" style="margin-top:1.25rem">
+              <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:.75rem;display:flex;align-items:center;gap:7px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                Catatan Tambahan (Opsional)
+              </div>
+              <textarea class="form-control" id="penilaianCatatan" rows="3"
+                placeholder="Ada saran, kritik, atau pengalaman lain yang ingin kamu sampaikan?"></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="penilaianSubmitBtn" onclick="submitPenilaian()"
+              style="margin-top:1.5rem;display:inline-flex;align-items:center;gap:8px;padding:14px 32px;font-size:15px;opacity:.5;cursor:not-allowed"
+              disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              Kirim Penilaian
+            </button>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:.75rem">Jawab semua 7 pertanyaan untuk mengaktifkan tombol kirim.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-feedback">
+        <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--dark);margin-bottom:.4rem">Beri Feedback</h2>
+        <p style="color:var(--text-muted);margin-bottom:2rem">Bantu kami terus berkembang. Setiap masukan sangat berarti.</p>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;max-width:880px">
+          <div class="card" style="padding:1.75rem">
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.4rem">Form Feedback</h3>
+            <div class="form-group">
+              <label class="form-label">Rating Pengalaman</label>
+              <div class="star-row" id="fbStars">
+                <button class="star-btn" onclick="setFbStar(1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button class="star-btn" onclick="setFbStar(2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button class="star-btn" onclick="setFbStar(3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button class="star-btn" onclick="setFbStar(4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button class="star-btn" onclick="setFbStar(5)"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kategori</label>
+              <select class="form-control" id="fbKat">
+                <option value="">Pilih kategori...</option>
+                <option>Kuesioner sangat membantu</option>
+                <option>Konselor responsif</option>
+                <option>Ingin fitur tambahan</option>
+                <option>Ada masalah teknis</option>
+                <option>Saran lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pesan</label>
+              <textarea class="form-control" id="fbPesan" rows="5" placeholder="Ceritakan pengalaman atau saran kamu..."></textarea>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="submitFeedback()">
+              <span data-icon="send" data-size="16" data-color="white"></span> Kirim Feedback
+            </button>
+          </div>
+          <div>
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1rem">Feedback Terbaru</h3>
+            <div id="fbList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PROFIL ══ -->
+      <div class="page" id="page-profil">
+        <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--dark);margin-bottom:2rem">Profil Saya</h2>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:2rem;max-width:780px">
+          <div class="card" style="padding:2rem;text-align:center">
+            <div style="width:80px;height:80px;border-radius:24px;background:var(--sage);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:white;margin:0 auto 1rem" id="profAvEl">A</div>
+            <h3 style="font-family:var(--font-serif);font-size:1.3rem;color:var(--dark);margin-bottom:4px" id="profNama">—</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Mahasiswa</p>
+            <div style="background:var(--sage-pale);border-radius:var(--r);padding:1rem;margin-bottom:1rem">
+              <div style="font-family:var(--font-serif);font-size:1.8rem;color:var(--sage);font-weight:700">3</div>
+              <div style="font-size:12px;color:var(--text-muted)">Sesi Konseling</div>
+            </div>
+          </div>
+          <div class="card" style="padding:2rem">
+            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.5rem">Informasi Akun</h3>
+            <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" id="editNama" type="text"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" value="user@student.ac.id" disabled style="opacity:.6"></div>
+            <div class="form-group"><label class="form-label">Fakultas</label><input class="form-control" id="editFakultas" type="text"></div>
+            <div class="form-group"><label class="form-label">Program Studi</label><input class="form-control" id="editProdi" type="text"></div>
+            <button class="btn btn-primary" onclick="showToast(iToast('check-circle','Profil berhasil diperbarui.'))">
+              <span data-icon="check-circle" data-size="16" data-color="white"></span> Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-area -->
+</div><!-- /app-layout -->
+
+<!-- TIP MODAL -->
+<div class="modal-overlay" id="tipModal" onclick="if(event.target===this)closeModal('tipModal')">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-header">
+      <div>
+        <h3 id="tipModalTitle">Berikan Tip</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:3px">Apresiasi sukarela untuk konselor</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('tipModal')">
+        <span data-icon="x" data-size="18" data-color="currentColor"></span>
+      </button>
+    </div>
+    <div style="padding:1.75rem" id="tipModalContent"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/main.js"></script>
+<script>
+// ── Toast helper dengan icon ──────────────────────────────
+function iToast(iconName, text, color='white') {
+  return `<span style="display:flex;align-items:center;gap:8px">${lucide(iconName,15,color)} ${text}</span>`;
+}
+function warnToast(text) {
+  showToast(`<span style="display:flex;align-items:center;gap:8px">${lucide('alert-triangle',15,'var(--amber)')} ${text}</span>`);
+}
+
+// ── renderStars helper ────────────────────────────────────
+function renderStars(n, total=5) {
+  return Array.from({length:total}, (_,i) =>
+    `<svg width="13" height="13" viewBox="0 0 24 24" fill="${i<n?'var(--amber)':'var(--border-s)'}"
+      stroke="${i<n?'var(--amber)':'var(--border-s)'}" stroke-width="1">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>`
+  ).join('');
+}
+
+
+// ════════════════════════════════════════════════════════════
+//  KUESIONER PENILAIAN APLIKASI (Skala Likert 1-5)
+//  Data dari: DATA_PENGGUNA_DAN_KONSELOR_KELOMPOK_SEHARI.xlsx
+//  7 aspek mahasiswa: Login, Kuesioner, Kejelasan, Booking,
+//  Info Konselor, Mood Tracker, Kepuasan Keseluruhan
+// ════════════════════════════════════════════════════════════
+const PENILAIAN_Q = [
+  { id:'login',     label:'Kemudahan Login & Akses',        pertanyaan:'Proses masuk (login) ke aplikasi terasa mudah dan tidak membingungkan.',                                           aspek:'Usability'         },
+  { id:'kuesioner', label:'Kuesioner Kesehatan Mental',     pertanyaan:'Fitur kuesioner kesehatan mental mudah dipahami dan memberikan hasil yang berguna.',                                aspek:'Understandability' },
+  { id:'kejelasan', label:'Kejelasan Informasi',            pertanyaan:'Informasi yang ditampilkan di aplikasi (profil konselor, jadwal, dll) sudah jelas dan mudah dibaca.',              aspek:'Clarity'           },
+  { id:'booking',   label:'Kemudahan Booking Jadwal',       pertanyaan:'Proses memilih konselor dan menjadwalkan sesi konseling terasa mudah dan cepat.',                                  aspek:'Efficiency'        },
+  { id:'konselor',  label:'Informasi Profil Konselor',      pertanyaan:'Profil konselor (spesialisasi, rating, riwayat kasus) memberikan informasi yang cukup untuk membuat keputusan.',   aspek:'Trust'             },
+  { id:'mood',      label:'Fitur Mood Tracker',             pertanyaan:'Fitur pencatat mood harian membantu saya memantau kondisi mental dari waktu ke waktu.',                            aspek:'Engagement'        },
+  { id:'kepuasan',  label:'Kepuasan Keseluruhan',           pertanyaan:'Secara keseluruhan, saya puas dengan pengalaman menggunakan aplikasi After Class.',                            aspek:'Satisfaction'      },
+];
+
+const LIKERT_LBL = {1:'Sangat<br>Tidak Setuju', 2:'Tidak<br>Setuju', 3:'Netral', 4:'Setuju', 5:'Sangat<br>Setuju'};
+let penilaianJawaban = {};
+
+function initPenilaian() {
+  const key     = 'ks_penilaian_' + uId;
+  const sudahIsi = localStorage.getItem(key);
+  const badge    = document.getElementById('penilaianBadge');
+
+  if (sudahIsi) {
+    document.getElementById('penilaianSudah').style.display = 'block';
+    document.getElementById('penilaianForm').style.display  = 'none';
+    if (badge) badge.style.display = 'none';
+    tampilHasilRingkas(JSON.parse(sudahIsi));
+  } else {
+    document.getElementById('penilaianSudah').style.display = 'none';
+    document.getElementById('penilaianForm').style.display  = 'block';
+    if (badge) badge.style.display = 'inline-flex';
+    renderPenilaianForm();
+  }
+}
+
+function renderPenilaianForm() {
+  document.getElementById('penilaianList').innerHTML = PENILAIAN_Q.map((q,i) => `
+    <div class="penilaian-card" id="pcard-${q.id}">
+      <div class="p-qnum">Pertanyaan ${i+1} dari ${PENILAIAN_Q.length} &nbsp;&middot;&nbsp; ${q.aspek}</div>
+      <div class="p-qtxt">${q.pertanyaan}</div>
+      <div class="likert-row">
+        ${[1,2,3,4,5].map(n => `
+          <button class="likert-btn" id="lb-${q.id}-${n}" onclick="pilihLikert('${q.id}',${n},this)">
+            <span class="lb-num">${n}</span>
+            <span class="lb-lbl">${LIKERT_LBL[n]}</span>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function pilihLikert(qId, nilai, btn) {
+  [1,2,3,4,5].forEach(n => {
+    const b = document.getElementById('lb-'+qId+'-'+n);
+    if (b) b.classList.remove('selected');
+  });
+  btn.classList.add('selected');
+  penilaianJawaban[qId] = nilai;
+  const card = document.getElementById('pcard-'+qId);
+  if (card) card.style.borderColor = 'var(--sage)';
+  updatePenilaianProgress();
+}
+
+function updatePenilaianProgress() {
+  const total   = PENILAIAN_Q.length;
+  const dijawab = Object.keys(penilaianJawaban).length;
+  const pct     = Math.round((dijawab/total)*100);
+  document.getElementById('penilaianProgBar').style.width    = pct + '%';
+  document.getElementById('penilaianProgLabel').textContent  = dijawab + ' dari ' + total + ' pertanyaan dijawab';
+  document.getElementById('penilaianProgPct').textContent    = pct + '%';
+  const btn = document.getElementById('penilaianSubmitBtn');
+  if (btn) {
+    btn.disabled       = dijawab < total;
+    btn.style.opacity  = dijawab < total ? '.5' : '1';
+    btn.style.cursor   = dijawab < total ? 'not-allowed' : 'pointer';
+  }
+}
+
+async function submitPenilaian() {
+  if (Object.keys(penilaianJawaban).length < PENILAIAN_Q.length) {
+    showToast('Jawab semua pertanyaan terlebih dahulu');
+    return;
+  }
+
+  const btn = document.getElementById('penilaianSubmitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+  const jawaban = {...penilaianJawaban};
+  const catatan = (document.getElementById('penilaianCatatan').value||'').trim();
+  const data    = {
+    user_id:   String(uId),
+    nama:      uNama,
+    jawaban,
+    catatan:   catatan || null,
+    timestamp: new Date().toISOString(),
+    // Hitung kepuasan (rata-rata semua jawaban)
+    kepuasan:  Math.round(Object.values(jawaban).reduce((a,b)=>a+b,0)/Object.values(jawaban).length),
+  };
+
+  // 1. Simpan ke localStorage (cepat)
+  localStorage.setItem('ks_penilaian_' + uId, JSON.stringify(data));
+
+  // 2. Simpan ke Firestore (real-time)
+  try {
+    const { initializeApp }      = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getFirestore,
+            doc, setDoc }        = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+    const _app = initializeApp({
+      apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+      authDomain:"after-class-671df.firebaseapp.com",
+      projectId:"after-class-671df",
+      storageBucket:"after-class-671df.firebasestorage.app",
+      messagingSenderId:"620322321596",
+      appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+    });
+    const _db = getFirestore(_app);
+
+    // Simpan ke survey_ux collection — pakai user_id sebagai doc ID
+    // agar 1 user hanya punya 1 dokumen (tidak bisa isi 2x dari device berbeda)
+    await setDoc(doc(_db, 'survey_ux', String(uId)), {
+      ...data,
+      tipe:      'mahasiswa',
+      status:    'Valid',
+      updatedAt: new Date().toISOString(),
+      // Mapping ke field Excel
+      s_login:     jawaban['login']     || null,
+      s_kuesioner: jawaban['kuesioner'] || null,
+      s_kejelasan: jawaban['kejelasan'] || null,
+      s_booking:   jawaban['booking']   || null,
+      s_konselor:  jawaban['konselor']  || null,
+      s_mood:      jawaban['mood']      || null,
+      s_kepuasan:  jawaban['kepuasan']  || null,
+    });
+
+    console.log('Penilaian tersimpan ke Firestore');
+  } catch(err) {
+    console.warn('Firestore error (tetap tersimpan di lokal):', err.message);
+  }
+
+  KS.track('penilaian','submit',null,{jawaban});
+  setTimeout(() => {
+    initPenilaian();
+    showToast(iToast('check-circle','Penilaian berhasil dikirim! Terima kasih.','white'));
+  }, 600);
+}
+
+function tampilHasilRingkas(data) {
+  const el = document.getElementById('penilaianHasilRingkas');
+  if (!el || !data.jawaban) return;
+  const starSVG = n => Array.from({length:5},(_,i)=>
+    `<svg width="13" height="13" viewBox="0 0 24 24" fill="${i<n?'var(--amber)':'var(--surface-2)'}"
+      stroke="${i<n?'var(--amber)':'var(--border)'}" stroke-width="1">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>`).join('');
+  const vals = Object.values(data.jawaban);
+  const avg  = vals.reduce((a,b)=>a+b,0) / vals.length;
+  el.innerHTML = `
+    <div style="text-align:center;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">
+      <div style="font-size:2.5rem;font-family:var(--font-serif);color:var(--dark);font-weight:600">${avg.toFixed(1)}</div>
+      <div style="display:flex;justify-content:center;gap:3px;margin:.3rem 0">${starSVG(Math.round(avg))}</div>
+      <div style="font-size:12px;color:var(--text-muted)">Rata-rata dari 5 poin</div>
+    </div>
+    ${PENILAIAN_Q.map(q=>`
+      <div class="hasil-ringkas-row">
+        <span class="hr-label">${q.label}</span>
+        <div class="hr-stars">${starSVG(data.jawaban[q.id]||0)}</div>
+      </div>`).join('')}
+    ${data.catatan?`<div style="margin-top:.75rem;font-size:12px;color:var(--text-muted);font-style:italic">"${data.catatan}"</div>`:''}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+const user   = KS.getUser();
+const uId    = parseInt(user.id) || 1;
+const uNama  = user.nama || 'Sobat';
+const uIni   = uNama.charAt(0).toUpperCase();
+
+document.getElementById('sbAvatar').textContent   = uIni;
+document.getElementById('topAv').textContent       = uIni;
+document.getElementById('sbName').textContent      = uNama;
+document.getElementById('namaUser').textContent    = uNama.split(' ')[0];
+document.getElementById('profNama').textContent    = uNama;
+document.getElementById('profAvEl').textContent    = uIni;
+document.getElementById('editNama').value          = uNama;
+
+// Re-render icons setelah set inner HTML
+// Init penilaian (cek localStorage)
+setTimeout(initPenilaian, 100);
+renderIcons();
+
+// ═══════════════════════════════════════════════════════════
+//  NAVIGASI
+// ═══════════════════════════════════════════════════════════
+const PAGE_TITLES = {
+  home:'Beranda', kuesioner:'Kuesioner Mental', kasus:'Ceritakan Masalah',
+  riwayat:'Riwayat & Tip', feedback:'Beri Feedback', profil:'Profil Saya',
+};
+
+function showPage(id, btn) {
+  if (id === 'penilaian') { setTimeout(initPenilaian, 50); }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[id] || id;
+  KS.track('user_dashboard','navigate', id);
+  if (id === 'kuesioner') initQuiz();
+  if (id === 'riwayat')   renderRiwayat();
+  if (id === 'feedback')  renderFbList();
+  if (id === 'kasus')     renderKatGrid();
+  renderIcons();
+}
+
+function doLogout() {
+  const sudahIsi = sudahIsiPenilaian();
+  if (!sudahIsi) {
+    openModal('logoutModal');
+  } else {
+    konfirmasiLogout();
+  }
+}
+
+function konfirmasiLogout() {
+  // signOut ditangani oleh Firebase module script di bawah
+  window._firebaseSignOut();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KUESIONER
+// ═══════════════════════════════════════════════════════════
+let qIdx = 0, qAns = {};
+const qs  = DUMMY.kuesionerQuestions;
+
+function initQuiz() {
+  qIdx = 0; qAns = {};
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('quizArea').style.display   = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q   = qs[qIdx];
+  const pct = Math.round(((qIdx+1)/qs.length)*100);
+  document.getElementById('quizArea').innerHTML = `
+    <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+    <div class="prog-meta"><span>Pertanyaan ${qIdx+1} dari ${qs.length}</span><span>${pct}%</span></div>
+    <div class="q-card">
+      <div class="q-num">
+        <span data-icon="clipboard" data-size="14" data-color="var(--sage)"></span>
+        Pertanyaan ${qIdx+1}
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div>${q.opts.map((o,i) => `
+        <button class="opt-btn ${qAns[qIdx]===i?'selected':''}" onclick="pickOpt(${i})">
+          <div class="opt-ind">${String.fromCharCode(65+i)}</div>${o}
+        </button>`).join('')}
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-secondary" onclick="prevQ()" ${qIdx===0?'style="visibility:hidden"':''}>
+          <span data-icon="arrow-left" data-size="16" data-color="currentColor"></span> Sebelumnya
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" ${!(qIdx in qAns)?'disabled':''}>
+          ${qIdx===qs.length-1?'Lihat Hasil':'Selanjutnya'}
+          <span data-icon="${qIdx===qs.length-1?'check-circle':'arrow-right'}" data-size="16" data-color="white"></span>
+        </button>
+      </div>
+    </div>`;
+  renderIcons();
+}
+
+function pickOpt(i) { qAns[qIdx] = i; renderQ(); }
+function prevQ()     { if(qIdx>0){qIdx--;renderQ();} }
+function nextQ()     { if(qIdx===qs.length-1){showResult();return;} qIdx++;renderQ(); }
+
+function showResult() {
+  const tw = Object.entries(qAns).reduce((s,[qi,ai])=>s+qs[qi].weights[ai],0);
+  const sc = Math.round((1-tw/(qs.length*3))*100);
+  let title,desc,cls;
+  if (sc>=70) { title='Kondisimu Baik!';      desc='Kondisi mentalmu terbilang sehat. Pertahankan!'; cls='badge-success'; }
+  else if (sc>=45) { title='Perlu Perhatian'; desc='Ada area yang perlu diperhatikan. Pertimbangkan konseling.'; cls='badge-warning'; }
+  else { title='Kamu Butuh Dukungan';          desc='Segera hubungi konselor kami. Kamu tidak sendirian.'; cls='badge-danger'; }
+
+  const moodIcon = sc>=70?'smile':sc>=45?'meh':'frown';
+  const moodClr  = sc>=70?'var(--sage)':sc>=45?'var(--amber)':'var(--coral)';
+
+  document.getElementById('quizArea').style.display   = 'none';
+  document.getElementById('resultArea').style.display = 'block';
+  document.getElementById('resultArea').innerHTML = `
+    <div class="card" style="text-align:center;padding:2.5rem;animation:bounceIn .5s ease">
+      <div style="width:72px;height:72px;border-radius:50%;background:${sc>=70?'var(--sage-pale)':sc>=45?'var(--amber-pale)':'var(--coral-pale)'};display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:${moodClr}" data-icon="${moodIcon}" data-size="36" data-color="${moodClr}"></div>
+      <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--dark);margin-bottom:.5rem">${title}</h2>
+      <div class="result-ring" style="background:conic-gradient(${moodClr} ${sc*3.6}deg,var(--surface-2) 0)">
+        <div class="result-ring-num">${sc}</div>
+      </div>
+      <p style="color:var(--text-mid);font-size:.95rem;line-height:1.7;max-width:440px;margin:0 auto 1.5rem">${desc}</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="initQuiz()">
+          <span data-icon="refresh-cw" data-size="16" data-color="currentColor"></span> Ulangi
+        </button>
+        ${sc<70?`<button class="btn btn-primary" onclick="showPage('kasus',null)">
+          <span data-icon="message-circle" data-size="16" data-color="white"></span> Hubungi Konselor
+        </button>`:''}
+      </div>
+    </div>`;
+  renderIcons();
+  KS.track('kuesioner','complete',null,{skor:sc});
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUBMIT KASUS — Kategori & Kalender
+// ═══════════════════════════════════════════════════════════
+let selKat='', selMetode='chat', kalBulan=new Date().getMonth()+1, kalTahun=new Date().getFullYear(), selTgl=null, selJam=null, ketersediaan={};
+const BULAN_NM = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+const KAT_LIST = [
+  { val:'akademik',          icon:'graduation-cap', label:'Akademik' },
+  { val:'lingkungan_rumah',  icon:'home',           label:'Lingkungan Rumah' },
+  { val:'konflik_dosen',     icon:'user',           label:'Konflik Dosen' },
+  { val:'relasi_sosial',     icon:'users',          label:'Relasi Sosial' },
+  { val:'kekerasan_seksual', icon:'shield',         label:'PPKS' },
+  { val:'keuangan',          icon:'wallet',         label:'Keuangan' },
+  { val:'tekanan_mental',    icon:'activity',       label:'Kesehatan Mental' },
+  { val:'konflik_staf',      icon:'layers',         label:'Konflik Institusional' },
+];
+
+function renderKatGrid() {
+  document.getElementById('katGrid').innerHTML = KAT_LIST.map(k => `
+    <div class="kat-opt ${selKat===k.val?'selected':''}" onclick="selectKat('${k.val}',this)">
+      <div class="ko-icon" data-icon="${k.icon}" data-size="20" data-color="currentColor"></div>
+      <div class="ko-label">${k.label}</div>
+    </div>`).join('');
+  renderIcons();
+}
+
+function selectKat(val, el) {
+  selKat = val;
+  document.querySelectorAll('.kat-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('.ko-icon').style.background = 'var(--sage)';
+  el.querySelector('.ko-icon').style.color      = 'white';
+}
+
+function selectMetode(val, el) {
+  selMetode = val;
+  document.querySelectorAll('.metode-opt').forEach(e => {
+    e.classList.remove('selected');
+    e.querySelector('.mo-icon').style.background = '';
+    e.querySelector('.mo-icon').style.color = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.mo-icon').style.background = 'var(--sage)';
+  el.querySelector('.mo-icon').style.color      = 'white';
+}
+
+function onKonselorChange(v) {
+  document.getElementById('kalenderArea').style.display = v ? 'block' : 'none';
+  document.getElementById('slotArea').style.display     = 'none';
+  selTgl = null; selJam = null;
+  if (v) renderKalender();
+}
+
+function prevBulan() { kalBulan--; if(kalBulan<1){kalBulan=12;kalTahun--;} renderKalender(); }
+function nextBulan() { kalBulan++; if(kalBulan>12){kalBulan=1;kalTahun++;} renderKalender(); }
+
+function renderKalender() {
+  document.getElementById('bulanLabel').textContent = BULAN_NM[kalBulan-1]+' '+kalTahun;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const awal  = new Date(kalTahun,kalBulan-1,1);
+  const total = new Date(kalTahun,kalBulan,0).getDate();
+  const mulai = awal.getDay();
+  const kId   = parseInt(document.getElementById('pilihKonselor').value);
+  ketersediaan = buatDemoKet(kId, kalBulan, kalTahun);
+
+  let html = Array(mulai).fill('<div class="kal-cell kal-empty"></div>').join('');
+  for (let d=1;d<=total;d++) {
+    const tgl    = `${kalTahun}-${String(kalBulan).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const tglObj = new Date(kalTahun,kalBulan-1,d);
+    const past   = tglObj < today;
+    const isToday= tglObj.toDateString()===today.toDateString();
+    const info   = ketersediaan[tgl];
+    const isSel  = tgl === selTgl;
+    let cls = 'kal-cell';
+    if (past)           cls += ' kal-past';
+    else if (isSel)     cls += ' kal-sel';
+    else if (info?.penuh) cls += ' kal-full';
+    else if (info)      cls += ' kal-has';
+    if (isToday && !isSel) cls += ' kal-today';
+    const onclick = (!past && !(info?.penuh)) ? `onclick="pilihTgl('${tgl}')"` : '';
+    const dot = (info && !isSel && !past)
+      ? `<div class="kal-dots"><div class="kal-dot" style="background:${info.penuh?'var(--coral)':'var(--sage)'}"></div></div>` : '';
+    html += `<div class="${cls}" ${onclick}>${d}${dot}</div>`;
+  }
+  document.getElementById('kalGrid').innerHTML = html;
+}
+
+function buatDemoKet(kId, bulan, tahun) {
+  const r={}, sibuk=[2,4,5,9,12,15,18,22,25], penuh=[4,15];
+  sibuk.forEach(d=>{
+    const tgl=`${tahun}-${String(bulan).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    r[tgl]={ terisi:penuh.includes(d)?8:Math.floor(Math.random()*5)+1, penuh:penuh.includes(d) };
+  });
+  return r;
+}
+
+function pilihTgl(tgl) {
+  selTgl = tgl; selJam = null;
+  renderKalender();
+  const [y,m,d] = tgl.split('-');
+  document.getElementById('tglSelLabel').textContent =
+    new Date(y,m-1,d).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+  const SLOTS=['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
+  const info  = ketersediaan[tgl] || {};
+  const slots = SLOTS.map((jam,i)=>({ jam, tersedia: i>=(info.terisi||0) }));
+  document.getElementById('slotArea').style.display='block';
+  document.getElementById('slotGrid').innerHTML = slots.map(s =>
+    `<div class="slot-btn ${!s.tersedia?'sold':''}" ${s.tersedia?`onclick="pilihJam('${s.jam}',this)"`:''}>
+      ${s.jam}
+    </div>`
+  ).join('');
+}
+
+function pilihJam(jam, el) {
+  selJam = jam;
+  document.querySelectorAll('.slot-btn:not(.sold)').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+async function submitKasus() {
+  const judul   = document.getElementById('kasusJudul').value.trim();
+  const konsId  = document.getElementById('pilihKonselor').value;
+  const darurat = document.getElementById('isDarurat').checked;
+  if (!selKat)  { warnToast('Pilih kategori masalah'); return; }
+  if (!judul)   { warnToast('Isi judul/topik konseling'); return; }
+  if (!konsId)  { warnToast('Pilih konselor'); return; }
+  if (!darurat && (!selTgl||!selJam)) { warnToast('Pilih tanggal dan jam sesi'); return; }
+  KS.track('kasus','submit',null,{kategori:selKat,metode:selMetode,darurat});
+  showToast(darurat
+    ? iToast('zap','Permintaan darurat terkirim!')
+    : iToast('check-circle',`Sesi berhasil dibooking! ${selTgl} · ${selJam}`)
+  );
+  selKat=''; selTgl=null; selJam=null;
+  document.getElementById('kasusJudul').value='';
+  document.getElementById('kasusDesk').value='';
+  document.getElementById('pilihKonselor').value='';
+  document.getElementById('kalenderArea').style.display='none';
+  renderKatGrid();
+  setTimeout(()=>showPage('riwayat',null),2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RIWAYAT & TIP
+// ═══════════════════════════════════════════════════════════
+const RIWAYAT_DUMMY = [
+  { id:1,kode:'KS-20240101-0001',judul:'Kesulitan Skripsi Bab 3',kat:'akademik',metode:'chat',status:'selesai',kons_id:1,nama_kons:'Aditya Pratama, M.Psi',tanggal:'10 Apr 2024',jam:'09:00–10:00' },
+  { id:2,kode:'KS-20240107-0007',judul:'Anxiety Menjelang Ujian',kat:'tekanan_mental',metode:'voice_call',status:'dikonfirmasi',kons_id:3,nama_kons:'Bima Wicaksono, M.Psi',tanggal:'20 Apr 2024',jam:'13:00–14:00' },
+  { id:3,kode:'KS-20240122-0022',judul:'Beasiswa Dicabut',kat:'keuangan',metode:'video_call',status:'menunggu',kons_id:4,nama_kons:'Rizki Amalia, S.Psi',tanggal:'25 Apr 2024',jam:'10:00–11:00' },
+];
+const STATUS_CLS = { menunggu:'badge-warning',dikonfirmasi:'badge-success',selesai:'badge-success',dibatalkan:'badge-danger' };
+const STATUS_LBL = { menunggu:'Menunggu',dikonfirmasi:'Dikonfirmasi',selesai:'Selesai',dibatalkan:'Dibatalkan' };
+const METODE_ICON = { chat:'message-circle', voice_call:'phone', video_call:'video' };
+
+let tipKonsId=null, tipJdwlId=null, tipAmt=0;
+
+function renderRiwayat() {
+  const el = document.getElementById('riwayatList');
+  el.innerHTML = RIWAYAT_DUMMY.map(r => {
+    const k = DUMMY.konselor.find(x=>x.id===r.kons_id)||{};
+    const bisa_tip = r.status==='selesai'||r.status==='dikonfirmasi';
+    return `
+    <div class="riwayat-item">
+      <div class="ri-icon" data-icon="${METODE_ICON[r.metode]||'file-text'}" data-size="22" data-color="var(--sage)"></div>
+      <div class="ri-meta">
+        <div class="ri-title">${r.judul}</div>
+        <div class="ri-sub">
+          <span class="badge ${STATUS_CLS[r.status]}">${STATUS_LBL[r.status]}</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)">
+            <span data-icon="clock" data-size="12" data-color="currentColor"></span>${r.tanggal} · ${r.jam}
+          </span>
+        </div>
+        <div class="ri-konselor">
+          <div class="ri-kav" style="background:${k.color||'#EAF3EE'};color:${k.tc||'#7C9E8A'}">${k.inisial||'K'}</div>
+          ${r.nama_kons}
+        </div>
+      </div>
+      <div class="ri-actions">
+        ${bisa_tip ? `
+          <button class="btn-tip" onclick="bukaTip(${r.kons_id},${r.id})" style="font-size:13px;padding:9px 16px">
+            <span data-icon="gift" data-size="15" data-color="currentColor"></span> Berikan Tip
+          </button>` : ''}
+        ${r.status==='dikonfirmasi' ? `
+          <button class="btn btn-secondary" style="font-size:13px;padding:9px 16px" onclick="showToast('Memulai sesi...')">
+            <span data-icon="zap" data-size="15" data-color="currentColor"></span> Mulai Sesi
+          </button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  renderIcons();
+}
+
+async function bukaTip(kId, jId) {
+  tipKonsId=kId; tipJdwlId=jId; tipAmt=0;
+  const k = DUMMY.konselor.find(x=>x.id===kId)||{};
+  document.getElementById('tipModalTitle').textContent = `Tip untuk ${k.nama||''}`;
+  openModal('tipModal');
+
+  let tiptap = k.tiptap ? { tiptap_username:k.tiptap, tiptap_url:k.tiptap_url } : null;
+  try {
+    // Ambil tiptap dari Firestore
+      const { initializeApp: _ia3 }  = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getFirestore: _gf3,
+              doc: _doc3, getDoc: _gd3 } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      const _db3 = _gf3(_ia3({
+        apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+        authDomain:"after-class-671df.firebaseapp.com",
+        projectId:"after-class-671df",
+        storageBucket:"after-class-671df.firebasestorage.app",
+        messagingSenderId:"620322321596",
+        appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+      }));
+      const _kSnap = await _gd3(_doc3(_db3, 'konselor', kId));
+      const r = { ok: true };
+      const _kData = _kSnap.exists() ? _kSnap.data() : {};
+    const d = await r.json();
+    if (d.success && d.data) tiptap = d.data;
+  } catch(_) {}
+
+  const el = document.getElementById('tipModalContent');
+  if (!tiptap) {
+    el.innerHTML = `
+      <div style="text-align:center;padding:2rem;color:var(--text-muted)">
+        <div style="width:56px;height:56px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:var(--text-muted)" data-icon="credit-card" data-size="26" data-color="currentColor"></div>
+        <strong style="display:block;color:var(--dark);margin-bottom:6px">Tip-Tap belum terhubung</strong>
+        <p style="font-size:13px">Konselor ini belum mengatur akun Tip-Tap mereka.</p>
+      </div>`;
+    renderIcons(); return;
+  }
+
+  const amts = [5000,10000,20000,50000];
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;background:var(--sage-pale);border-radius:var(--r);padding:1.1rem;margin-bottom:1.4rem">
+      <div style="width:52px;height:52px;border-radius:14px;background:${k.color||'#EAF3EE'};color:${k.tc||'#7C9E8A'};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">${k.inisial||'K'}</div>
+      <div>
+        <div style="font-weight:700;color:var(--dark);font-size:15px">${k.nama||'Konselor'}</div>
+        <div style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px">
+          <span data-icon="link" data-size="12" data-color="currentColor"></span> @${tiptap.tiptap_username}
+          <a href="${tiptap.tiptap_url}" target="_blank" style="color:var(--sage);font-size:11px">Buka ↗</a>
+        </div>
+      </div>
+    </div>
+    <label class="form-label">Pilih Nominal</label>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:.6rem 0 1rem" id="tipAmtGrid">
+      ${amts.map(a=>`<button onclick="pilihAmt(${a},this)" style="padding:11px 6px;border-radius:var(--r-sm);text-align:center;border:1.5px solid var(--border);background:white;font-family:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s">Rp${(a/1000).toFixed(0)}k</button>`).join('')}
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pesan (Opsional)</label>
+      <input class="form-control" id="tipPesan" placeholder="Terima kasih atas bantuannya!">
+    </div>
+    <button class="btn-tip btn-full" onclick="kirimTip('${tiptap.tiptap_url}','${tiptap.tiptap_username}')" style="font-size:15px;padding:14px;border-radius:100px;justify-content:center">
+      <span data-icon="gift" data-size="18" data-color="currentColor"></span> Kirim Tip via Tip-Tap
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:.75rem">Tip bersifat sukarela. Konselor sangat mengapresiasi.</p>`;
+  renderIcons();
+  KS.track('tip','open_modal',null,{kons_id:kId});
+}
+
+function pilihAmt(a, el) {
+  tipAmt = a;
+  document.querySelectorAll('#tipAmtGrid button').forEach(b => {
+    b.style.borderColor='var(--border)'; b.style.background='white'; b.style.color='var(--text)';
+  });
+  el.style.borderColor='var(--amber)'; el.style.background='var(--amber-pale)'; el.style.color='var(--amber)';
+}
+
+async function kirimTip(url, username) {
+  try {
+    await fetch('../../api/tip.php?action=log_tip',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:uId,konselor_id:tipKonsId,jadwal_id:tipJdwlId,catatan:document.getElementById('tipPesan')?.value||''}),
+    });
+  } catch(_) {}
+  window.open(url,'_blank');
+  closeModal('tipModal');
+  showToast(iToast('gift', `Mengarahkan ke Tip-Tap @${username}! Terima kasih.`));
+  KS.track('tip','send',null,{kons_id:tipKonsId,nominal:tipAmt});
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FEEDBACK
+// ═══════════════════════════════════════════════════════════
+let fbStar = 0;
+function setFbStar(n) {
+  fbStar = n;
+  document.querySelectorAll('.star-btn').forEach((s,i) => {
+    s.classList.toggle('lit', i < n);
+    const svg = s.querySelector('svg');
+    if (svg) svg.style.fill = i < n ? 'var(--amber)' : 'var(--surface-2)';
+  });
+}
+function submitFeedback() {
+  const pesan = document.getElementById('fbPesan').value.trim();
+  if (!fbStar) { warnToast('Pilih rating bintang'); return; }
+  if (!pesan)  { warnToast('Isi pesan feedback'); return; }
+  DUMMY.feedback.unshift({
+    nama:uNama, bintang:fbStar,
+    kategori:document.getElementById('fbKat').value||'Umum',
+    pesan, date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),
+    color:'#EAF3EE', tc:'#7C9E8A',
+  });
+  showToast(iToast('check-circle','Feedback terkirim! Terima kasih.'));
+  document.getElementById('fbPesan').value=''; fbStar=0;
+  document.querySelectorAll('.star-btn').forEach(s=>{
+    s.classList.remove('lit');
+    const svg = s.querySelector('svg');
+    if (svg) svg.style.fill = 'var(--surface-2)';
+  });
+  renderFbList();
+}
+function renderFbList() {
+  document.getElementById('fbList').innerHTML = DUMMY.feedback.slice(0,4).map(f=>`
+    <div class="review-card">
+      <div class="rev-av" style="background:${f.color};color:${f.tc}">${f.nama.charAt(0)}</div>
+      <div>
+        <div style="font-weight:700;color:var(--dark);font-size:14px">${f.nama}</div>
+        <div style="display:flex;align-items:center;gap:2px;margin-bottom:4px">${renderStars(f.bintang)}</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.55">${f.pesan.substring(0,90)}${f.pesan.length>90?'...':''}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MOOD TRACKER
+// ═══════════════════════════════════════════════════════════
+const MOOD_CLR  = {1:'#E8836A',2:'#D4A843',3:'#9DB5A5',4:'#7C9E8A',5:'#5C7A68'};
+const MOOD_ICON = {1:'frown',2:'meh',3:'meh',4:'smile',5:'laugh'};
+const MOOD_LBL  = {1:'Sangat Buruk',2:'Buruk',3:'Biasa',4:'Baik',5:'Sangat Baik'};
+let moodLevel=0, moodLabel='', moodOpen=true;
+
+async function initMoodTracker() {
+  const today     = new Date().toISOString().split('T')[0];
+  const lastDate  = localStorage.getItem('ks_mood_date');
+  const lastLevel = parseInt(localStorage.getItem('ks_mood_level')||'0');
+  setTimeout(async()=>{
+    document.getElementById('moodCard').classList.remove('hidden');
+    if (lastDate===today && lastLevel>0) {
+      tampilMoodDone(lastLevel,MOOD_LBL[lastLevel]);
+      loadMoodChart(); return;
+    }
+    try {
+      // Cek Firestore mood hari ini
+      const { initializeApp }      = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getFirestore,
+              doc, getDoc }        = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      const _fbApp = initializeApp({
+        apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+        authDomain:"after-class-671df.firebaseapp.com",
+        projectId:"after-class-671df",
+        storageBucket:"after-class-671df.firebasestorage.app",
+        messagingSenderId:"620322321596",
+        appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+      });
+      const _fbDb  = getFirestore(_fbApp);
+      const moodRef = doc(_fbDb, 'mood_logs', `${uId}_${today}`);
+      const moodSnap = await getDoc(moodRef);
+      if (moodSnap.exists()) {
+        const md = moodSnap.data();
+        localStorage.setItem('ks_mood_date', today);
+        localStorage.setItem('ks_mood_level', md.mood_level);
+        tampilMoodDone(md.mood_level, md.mood_label);
+        loadMoodChart(); return;
+      }
+    } catch(_) {}
+    document.getElementById('moodFormBody').style.display='block';
+    document.getElementById('moodDoneBody').style.display='none';
+    document.getElementById('moodCardTitle').textContent='Mood hari ini?';
+    renderIcons();
+  },1500);
+}
+
+function pilihMood(level,label,el) {
+  moodLevel=level; moodLabel=label;
+  document.querySelectorAll('.mood-em-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('moodSaveBtn').disabled=false;
+}
+
+async function simpanMood() {
+  if(!moodLevel) return;
+  const catatan = document.getElementById('moodNote').value.trim();
+  const btn = document.getElementById('moodSaveBtn');
+  btn.disabled=true; btn.textContent='Menyimpan...';
+  try {
+    // Simpan ke Firestore
+    try {
+      const { initializeApp }     = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getFirestore,
+              doc, setDoc }       = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      const _app = initializeApp({
+        apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+        authDomain:"after-class-671df.firebaseapp.com",
+        projectId:"after-class-671df",
+        storageBucket:"after-class-671df.firebasestorage.app",
+        messagingSenderId:"620322321596",
+        appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+      });
+      const _db = getFirestore(_app);
+      const todayStr = new Date().toISOString().split('T')[0];
+      await setDoc(doc(_db, 'mood_logs', `${uId}_${todayStr}`), {
+        user_id:    uId,
+        mood_level: moodLevel,
+        mood_label: moodLabel,
+        catatan:    catatan || null,
+        tanggal:    todayStr,
+        createdAt:  new Date().toISOString(),
+      });
+    } catch(e) { console.warn('Mood save error:', e.message); }
+  } catch(_) {}
+  const today = new Date().toISOString().split('T')[0];
+  localStorage.setItem('ks_mood_date',today);
+  localStorage.setItem('ks_mood_level',moodLevel);
+  tampilMoodDone(moodLevel,moodLabel);
+  loadMoodChart();
+  showToast(iToast('heart','Mood tersimpan! Semoga harimu makin baik.','var(--sage)'));
+  KS.track('mood','simpan',null,{level:moodLevel});
+}
+
+function tampilMoodDone(level,label) {
+  document.getElementById('moodFormBody').style.display='none';
+  document.getElementById('moodDoneBody').style.display='block';
+  const iconEl = document.getElementById('moodDoneIcon');
+  iconEl.setAttribute('data-icon',MOOD_ICON[level]||'smile');
+  iconEl.setAttribute('data-size','36');
+  iconEl.setAttribute('data-color',MOOD_CLR[level]);
+  iconEl.style.background = MOOD_CLR[level]+'22';
+  document.getElementById('moodDoneLabel').textContent=`Mood: ${label}`;
+  document.getElementById('moodDoneLabel').style.color=MOOD_CLR[level];
+  document.getElementById('moodCardTitle').textContent='Mood Tracker';
+  renderIcons();
+}
+
+function ubahMood() {
+  moodLevel=0; moodLabel='';
+  document.querySelectorAll('.mood-em-btn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('moodNote').value='';
+  document.getElementById('moodSaveBtn').disabled=true;
+  document.getElementById('moodSaveBtn').textContent='Simpan Mood';
+  document.getElementById('moodFormBody').style.display='block';
+  document.getElementById('moodDoneBody').style.display='none';
+  document.getElementById('moodCardTitle').textContent='Mood hari ini?';
+}
+
+function toggleMoodCard() {
+  moodOpen=!moodOpen;
+  const bodies = document.querySelectorAll('.mood-corner .mood-body');
+  const btn    = document.getElementById('moodToggleBtn');
+  bodies.forEach(b=>b.style.display=moodOpen?'':'none');
+  btn.textContent=moodOpen?'−':'+';
+  if (moodOpen && moodLevel) {
+    document.getElementById('moodFormBody').style.display='none';
+    document.getElementById('moodDoneBody').style.display='block';
+  } else if (moodOpen) {
+    document.getElementById('moodFormBody').style.display='block';
+    document.getElementById('moodDoneBody').style.display='none';
+  }
+}
+
+async function loadMoodChart() {
+  let data=[];
+  try {
+    // Ambil riwayat mood 14 hari dari Firestore
+    const { initializeApp }     = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getFirestore,
+            collection, query,
+            where, orderBy,
+            limit, getDocs }    = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const _app2 = initializeApp({
+      apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+      authDomain:"after-class-671df.firebaseapp.com",
+      projectId:"after-class-671df",
+      storageBucket:"after-class-671df.firebasestorage.app",
+      messagingSenderId:"620322321596",
+      appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+    });
+    const _db2 = getFirestore(_app2);
+    const q    = query(
+      collection(_db2, 'mood_logs'),
+      where('user_id', '==', uId),
+      orderBy('tanggal', 'desc'),
+      limit(14)
+    );
+    const snap = await getDocs(q);
+    data = snap.docs
+      .map(d => d.data())
+      .sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+  } catch(_) {
+    data=[3,2,2,1,2,3,4,4,5,4,4,5,4].map((lv,i)=>{
+      const dt=new Date(); dt.setDate(dt.getDate()-(12-i));
+      return {mood_level:lv,login_date:dt.toISOString().split('T')[0]};
+    });
+  }
+  if (!data.length) return;
+
+  // Mini bar
+  const barsEl = document.getElementById('moodBarsEl');
+  if (barsEl) {
+    barsEl.innerHTML = data.map(d=>`
+      <div class="mood-bar" style="height:${Math.round((d.mood_level/5)*30)}px;background:${MOOD_CLR[d.mood_level]};opacity:.85"
+        title="${MOOD_LBL[d.mood_level]}"></div>`).join('');
+  }
+
+  // Home chart
+  const chartEl = document.getElementById('moodMiniBarChart');
+  if (chartEl) {
+    chartEl.innerHTML = data.map(d=>`
+      <div style="flex:1;height:${Math.round((d.mood_level/5)*52)}px;background:${MOOD_CLR[d.mood_level]};border-radius:4px 4px 0 0;opacity:.8;min-height:4px"
+        title="${d.login_date} — ${MOOD_LBL[d.mood_level]}"></div>`).join('');
+    document.getElementById('moodMiniCard').style.display='block';
+    const levels = data.map(d=>d.mood_level);
+    const avg    = (levels.reduce((a,b)=>a+b,0)/levels.length).toFixed(1);
+    const trend  = levels[levels.length-1]>levels[0]?'naik':levels[levels.length-1]<levels[0]?'turun':'stabil';
+    const trendMap = {naik:{t:'↑ Membaik',bg:'var(--sage-pale)',c:'var(--sage)'},turun:{t:'↓ Menurun',bg:'var(--coral-pale)',c:'var(--coral)'},stabil:{t:'→ Stabil',bg:'var(--surface-2)',c:'var(--text-muted)'}};
+    const tm = trendMap[trend];
+    document.getElementById('moodTrendBadge').textContent=tm.t;
+    document.getElementById('moodTrendBadge').style.background=tm.bg;
+    document.getElementById('moodTrendBadge').style.color=tm.c;
+    document.getElementById('moodAvgLabel').textContent=`${avg}/5 — ${MOOD_LBL[Math.round(avg)]}`;
+    if (data.length) {
+      const dt = new Date(data[0].login_date);
+      document.getElementById('moodDateFirst').textContent=dt.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+    }
+  }
+
+  if (data.length && document.getElementById('moodDate1')) {
+    const dt = new Date(data[0].login_date);
+    document.getElementById('moodDate1').textContent=dt.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT ALL
+// ═══════════════════════════════════════════════════════════
+renderKatGrid();
+renderFbList();
+initMoodTracker();
+KS.track('user_dashboard','page_load');
+</script>
+
+  <!-- ══ POPUP LOGOUT PENILAIAN ══ -->
+  <div class="logout-overlay" id="logoutOverlay">
+    <div class="logout-box">
+      <div class="logout-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <h3>Sebelum Kamu Pergi...</h3>
+      <p>Penilaianmu sangat berarti! Luangkan 2 menit untuk membantu kami meningkatkan platform ini menjadi lebih baik lagi.</p>
+      <div class="logout-actions">
+        <button class="logout-btn-nilai" onclick="bukaKuesionerDariPopup()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Nilai Aplikasi Dulu
+        </button>
+        <button class="logout-btn-skip" onclick="konfirmasiLogout()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Lewati &amp; Logout
+        </button>
+        <button onclick="document.getElementById('logoutOverlay').classList.remove('open')"
+          style="background:none;border:none;font-size:12px;color:var(--text-muted);cursor:pointer;padding:4px;font-family:var(--font)">
+          Batalkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Firebase Auth untuk logout & session check -->
+<script type="module">
+import { initializeApp }      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signOut,
+         onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+  authDomain:        "after-class-671df.firebaseapp.com",
+  projectId:         "after-class-671df",
+  storageBucket:     "after-class-671df.firebasestorage.app",
+  messagingSenderId: "620322321596",
+  appId:             "1:620322321596:web:fda3c7412011f64ad34cb9",
+  databaseURL:       "https://after-class-671df-default-rtdb.asia-southeast1.firebasedatabase.app",
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// ── Cek session: kalau tidak login, paksa ke halaman login ────
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    KS.logout();
+    window.location.replace('../../pages/login.html');
+  }
+});
+
+// ── Expose signOut ke fungsi global ──────────────────────────
+window._firebaseSignOut = function() {
+  signOut(auth)
+    .then(() => {
+      KS.logout();
+      window.location.replace('../../pages/login.html');
+    })
+    .catch(() => {
+      // Fallback kalau signOut gagal
+      KS.logout();
+      window.location.replace('../../pages/login.html');
+    });
+};
+</script>
+</body>
+</html>

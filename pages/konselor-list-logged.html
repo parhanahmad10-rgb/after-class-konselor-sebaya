@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil Konselor — After Class</title>
+<link rel="stylesheet" href="../assets/css/main.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* ── TOP BAR untuk versi logged-in ── */
+  .logged-topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: 60px; background: white; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 1.5rem; gap: 1rem;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .logged-topbar .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 100px;
+    border: 1.5px solid var(--border); background: white;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--text-mid); cursor: pointer; text-decoration: none;
+    transition: all .2s;
+  }
+  .logged-topbar .back-btn:hover { border-color: var(--sage); color: var(--sage); }
+  .logged-topbar .tb-logo {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-serif); font-size: 1.1rem;
+    color: var(--dark); text-decoration: none;
+  }
+  .logged-topbar .tb-logo-icon {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--sage); display: flex; align-items: center;
+    justify-content: center; color: white;
+  }
+  .logged-topbar .tb-user {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-mid);
+  }
+  .logged-topbar .tb-avatar {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--sage); display: flex; align-items: center;
+    justify-content: center; font-weight: 800; color: white; font-size: 13px;
+  }
+  .logged-topbar .tb-role-badge {
+    padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+  }
+  /* Geser konten ke bawah topbar */
+  body { padding-top: 60px; }
+
+  /* ── Konselor Grid ── */
+  .konselor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:1.5rem; }
+  .k-card {
+    background:white; border:1px solid var(--border);
+    border-radius:var(--r-xl); padding:2rem;
+    transition:all .35s cubic-bezier(.34,1.56,.64,1);
+    cursor:pointer; position:relative; overflow:hidden;
+  }
+  .k-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--sage-pale),rgba(255,255,255,0)); opacity:0; transition:opacity .3s; border-radius:inherit; }
+  .k-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); border-color:var(--border-s); }
+  .k-card:hover::before { opacity:1; }
+  .k-top { display:flex; gap:1rem; align-items:flex-start; margin-bottom:1.25rem; position:relative; z-index:1; }
+  .k-avatar { width:72px; height:72px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; flex-shrink:0; }
+  .k-rank { position:absolute; top:0; right:0; background:var(--sage); color:white; border-radius:100px; font-size:11px; font-weight:700; padding:4px 10px; }
+  .k-rank.gold   { background:linear-gradient(135deg,#D4A843,#F5C842); color:#7a5c00; }
+  .k-rank.silver { background:linear-gradient(135deg,#888,#aaa); }
+  .k-rank.bronze { background:linear-gradient(135deg,#CD7F32,#e09a50); }
+  .k-name { font-family:var(--font-serif); font-size:1.15rem; color:var(--dark); font-weight:600; margin-bottom:4px; }
+  .k-edu { font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+  .k-verified { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--sage); background:var(--sage-pale); padding:3px 10px; border-radius:100px; }
+  .k-bio { font-size:13px; color:var(--text-mid); line-height:1.65; margin-bottom:1.25rem; position:relative; z-index:1; }
+  .k-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1.25rem; position:relative; z-index:1; }
+  .k-tag { background:var(--sage-pale); color:var(--sage); font-size:11px; font-weight:600; padding:4px 12px; border-radius:100px; }
+  .k-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; padding:1.25rem; background:var(--surface-2); border-radius:var(--r); margin-bottom:1.25rem; position:relative; z-index:1; }
+  .k-stat { text-align:center; }
+  .k-stat strong { display:block; font-family:var(--font-serif); font-size:1.4rem; color:var(--dark); }
+  .k-stat small { font-size:11px; color:var(--text-muted); }
+  .k-stat .stat-val-row { display:flex; align-items:center; justify-content:center; gap:4px; font-family:var(--font-serif); font-size:1.4rem; color:var(--dark); }
+  .k-actions { display:flex; gap:8px; position:relative; z-index:1; }
+  .k-actions .btn { flex:1; justify-content:center; font-size:13px; padding:10px; }
+
+  /* ── Filter bar ── */
+  .filter-bar { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-bottom:2rem; }
+  .filter-chip { padding:8px 18px; border-radius:100px; border:1.5px solid var(--border-s); background:white; color:var(--text-mid); font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:6px; }
+  .filter-chip:hover, .filter-chip.active { border-color:var(--sage); color:var(--sage); background:var(--sage-pale); }
+
+  /* ── Leaderboard ── */
+  .leaderboard-section { background:linear-gradient(135deg,var(--dark),#2D4535); border-radius:var(--r-xl); padding:2.5rem; margin-bottom:2.5rem; }
+  .leaderboard-section h3 { font-family:var(--font-serif); font-size:1.75rem; color:white; margin-bottom:.5rem; display:flex; align-items:center; gap:10px; }
+  .leaderboard-section > p { color:rgba(255,255,255,.6); font-size:14px; margin-bottom:2rem; }
+  .lb-list { display:flex; flex-direction:column; gap:.75rem; }
+  .lb-item { display:flex; align-items:center; gap:1rem; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:var(--r); padding:1rem 1.25rem; transition:all .3s; cursor:pointer; }
+  .lb-item:hover { background:rgba(255,255,255,.15); transform:translateX(4px); }
+  .lb-pos { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+  .lb-pos.p1 { background:linear-gradient(135deg,#D4A843,#F5C842); color:#7a5c00; }
+  .lb-pos.p2 { background:linear-gradient(135deg,#888,#bbb); color:white; }
+  .lb-pos.p3 { background:linear-gradient(135deg,#CD7F32,#e09a50); color:white; }
+  .lb-pos.pn { background:rgba(255,255,255,.15); color:rgba(255,255,255,.6); }
+  .lb-avatar { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex-shrink:0; }
+  .lb-info { flex:1; }
+  .lb-name { color:white; font-weight:700; font-size:15px; margin-bottom:2px; }
+  .lb-spec { color:rgba(255,255,255,.55); font-size:12px; }
+  .lb-score { text-align:right; }
+  .lb-score strong { display:block; font-family:var(--font-serif); font-size:1.4rem; color:white; }
+  .lb-score small { color:rgba(255,255,255,.45); font-size:11px; }
+  .lb-stars { display:flex; align-items:center; gap:2px; margin-top:3px; }
+
+  /* ── Modal ── */
+  .modal-overlay { position:fixed; inset:0; background:rgba(26,40,32,.6); backdrop-filter:blur(4px); z-index:2000; display:none; align-items:center; justify-content:center; padding:1.5rem; }
+  .modal-overlay.open { display:flex; animation:fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  .modal-box { background:white; border-radius:var(--r-xl); width:100%; max-width:640px; max-height:90vh; overflow-y:auto; animation:bounceIn .4s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes bounceIn { from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1} }
+  .modal-header { padding:2rem 2rem 1.25rem; border-bottom:1px solid var(--border); }
+  .modal-body { padding:1.75rem 2rem; }
+  .modal-close-btn { float:right; background:none; border:none; cursor:pointer; color:var(--text-muted); display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; transition:all .2s; }
+  .modal-close-btn:hover { background:var(--surface-2); color:var(--text); }
+  .rating-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:13px; }
+  .rating-bar-bg { flex:1; height:8px; background:var(--surface-2); border-radius:100px; overflow:hidden; }
+  .rating-bar-fill { height:100%; border-radius:100px; background:var(--amber); transition:width .8s cubic-bezier(.65,0,.35,1); }
+  .top-kat-chip { display:inline-flex; align-items:center; gap:6px; background:var(--sage-pale); color:var(--sage); padding:6px 14px; border-radius:100px; font-size:12px; font-weight:600; margin:3px; }
+  .star-rating-row { display:flex; gap:8px; margin-top:.5rem; }
+  .star-rate-btn { cursor:pointer; opacity:.35; transition:all .25s cubic-bezier(.34,1.56,.64,1); padding:4px; border-radius:8px; border:none; background:none; }
+  .star-rate-btn:hover, .star-rate-btn.active { opacity:1; transform:scale(1.2); }
+
+  /* ── Tombol aksi di card (berubah sesuai role) ── */
+  .k-btn-action {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    flex:1; font-size:13px; padding:10px;
+    border-radius:100px; border:none; font-family:inherit;
+    font-weight:700; cursor:pointer; transition:all .3s cubic-bezier(.34,1.56,.64,1);
+    text-decoration:none;
+  }
+  .k-btn-primary { background:var(--sage); color:white; }
+  .k-btn-primary:hover { background:var(--sage-d); transform:scale(1.03); }
+  .k-btn-secondary { background:white; color:var(--text-mid); border:1.5px solid var(--border-s)!important; }
+  .k-btn-secondary:hover { border-color:var(--sage)!important; color:var(--sage); background:var(--sage-pale); }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR (versi logged-in) ════════════════════════════ -->
+<div class="logged-topbar" id="loggedTopbar">
+  <!-- Back button (diisi JS) -->
+  <a href="#" class="back-btn" id="backToDashboard">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    Dashboard
+  </a>
+
+  <a href="../index.html" class="tb-logo">
+    <div class="tb-logo-icon">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+    </div>
+    After<strong>Class</strong>
+  </a>
+
+  <div class="tb-user">
+    <span id="tbUserName" style="font-weight:600;color:var(--dark)"></span>
+    <span class="tb-role-badge badge" id="tbRoleBadge"></span>
+    <div class="tb-avatar" id="tbAvatar">A</div>
+  </div>
+</div>
+
+<!-- ═══ PAGE HEADER ════════════════════════════════════════════ -->
+<div class="page-header">
+  <div class="container">
+    <div class="section-label" style="margin-bottom:.75rem">Tim Konselor</div>
+    <h1>Kenali Konselor Kami</h1>
+    <p>Lihat profil lengkap, spesialisasi, dan rating konselor.</p>
+  </div>
+</div>
+
+<main style="padding:3rem 0">
+  <div class="container">
+
+    <!-- ═══ LEADERBOARD ═══════════════════════════════════════ -->
+    <div class="leaderboard-section" data-anim="fade-up">
+      <h3>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        Leaderboard Konselor Terbaik
+      </h3>
+      <p>Dihitung berdasarkan formula: <code style="color:var(--sage-light)">(Jumlah Kasus × Bobot Keberhasilan) + (Avg Rating × 10)</code></p>
+      <div class="lb-list" id="leaderboardList"></div>
+    </div>
+
+    <!-- ═══ FILTER BAR ════════════════════════════════════════ -->
+    <div class="filter-bar" data-anim="fade-up">
+      <strong style="font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filter Spesialisasi:
+      </strong>
+      <button class="filter-chip active" onclick="filterKonselor('all',this)">Semua</button>
+      <button class="filter-chip" onclick="filterKonselor('akademik',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Akademik
+      </button>
+      <button class="filter-chip" onclick="filterKonselor('ppks',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        PPKS
+      </button>
+      <button class="filter-chip" onclick="filterKonselor('keuangan',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        Keuangan
+      </button>
+      <button class="filter-chip" onclick="filterKonselor('mental',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Kesehatan Mental
+      </button>
+    </div>
+
+    <!-- ═══ KONSELOR GRID ══════════════════════════════════════ -->
+    <div class="konselor-grid" id="konselorGrid" data-anim="fade-up" data-delay="100"></div>
+
+  </div>
+</main>
+
+<!-- ═══ MODAL DETAIL KONSELOR ════════════════════════════════ -->
+<div class="modal-overlay" id="konselorModal" onclick="if(event.target===this)closeModal('konselorModal')">
+  <div class="modal-box" id="modalContent"></div>
+</div>
+
+<!-- ═══ MODAL BINTANG 1 ══════════════════════════════════════ -->
+<div class="modal-overlay" id="star1Modal" onclick="if(event.target===this)closeModal('star1Modal')">
+  <div class="modal-box" style="max-width:480px;padding:2.5rem">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:.5rem">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--coral-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+      </div>
+      <h3 style="font-family:var(--font-serif);font-size:1.5rem;color:var(--dark)">Ada yang Kurang?</h3>
+    </div>
+    <p style="color:var(--text-mid);font-size:14px;margin-bottom:1.5rem">Feedback kamu masuk langsung ke backlog pengembangan kami.</p>
+    <div class="form-group">
+      <label class="form-label">Apa yang membuat kamu memberikan bintang 1?</label>
+      <select class="form-control" id="alasan1">
+        <option value="">Pilih alasan...</option>
+        <option value="data_tidak_jelas">Data profil tidak jelas</option>
+        <option value="tidak_sesuai_kenyataan">Informasi tidak sesuai kenyataan</option>
+        <option value="konselor_tidak_responsive">Konselor tidak responsif</option>
+        <option value="lainnya">Alasan lainnya</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ceritakan lebih detail (opsional)</label>
+      <textarea class="form-control" id="detailAlasan1" placeholder="Ceritakan pengalamanmu..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-primary" onclick="submitStar1()" style="display:inline-flex;align-items:center;gap:7px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        Kirim Feedback
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal('star1Modal')">Lewati</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../assets/js/main.js"></script>
+<script>
+// ── Deteksi user & setup top bar ─────────────────────────
+const currentUser = KS.getUser();
+const userRole    = currentUser.role || 'user';
+const userName    = currentUser.nama || '';
+
+// URL kembali ke dashboard sesuai role
+const dashURL = userRole === 'konselor'
+  ? '../pages/konselor/dashboard.html'
+  : '../pages/user/dashboard.html';
+
+// Set back button
+document.getElementById('backToDashboard').href = dashURL;
+
+// Set user info di topbar
+if (userName) {
+  document.getElementById('tbUserName').textContent = userName.split(' ')[0];
+  document.getElementById('tbAvatar').textContent   = userName.charAt(0).toUpperCase();
+}
+
+const roleBadgeEl = document.getElementById('tbRoleBadge');
+if (userRole === 'konselor') {
+  roleBadgeEl.textContent = 'Konselor';
+  roleBadgeEl.className   = 'tb-role-badge badge badge-success';
+} else {
+  roleBadgeEl.textContent = 'Mahasiswa';
+  roleBadgeEl.className   = 'tb-role-badge badge badge-info';
+}
+
+// ── SVG helpers ───────────────────────────────────────────
+const SVG = {
+  starFilled: (size=14, color='var(--amber)') =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  starEmpty: (size=14) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  shield: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+};
+
+function starsLB(rating) {
+  const full = Math.round(rating);
+  return Array.from({length:5}, (_,i) =>
+    i < full ? SVG.starFilled(13) : SVG.starEmpty(13)
+  ).join('');
+}
+
+// ── Data konselor (shared DUMMY) ──────────────────────────
+let konselor = [];
+let activeKonselor = null;
+let pendingRatingKonselorId = null;
+
+// ── Teks tombol CTA berdasarkan role ─────────────────────
+// Mahasiswa: "Booking Sesi" → ke dashboard booking
+// Konselor: "Lihat Profil Lengkap" saja (tidak bisa booking diri sendiri)
+function getCardCTA(k, globalRank) {
+  if (userRole === 'konselor') {
+    // Konselor lihat dirinya sendiri
+    if (currentUser.id && parseInt(currentUser.id) === k.id) {
+      return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+        Profil Saya
+      </button>`;
+    }
+    return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+      Lihat Profil
+    </button>`;
+  }
+  // Mahasiswa: bisa langsung booking
+  return `
+    <button class="k-btn-action k-btn-primary" onclick="event.stopPropagation();bookingSesi(${k.id})">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      Booking Sesi
+    </button>
+    <button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+      Profil Lengkap
+    </button>`;
+}
+
+function bookingSesi(konselorId) {
+  // Arahkan ke dashboard mahasiswa dan buka halaman kasus
+  localStorage.setItem('ks_booking_konselor_id', konselorId);
+  window.location.href = dashURL + '#kasus';
+  KS.track('konselor','booking_intent',null,{konselor_id:konselorId});
+}
+
+// ── Leaderboard ───────────────────────────────────────────
+function renderLeaderboard() {
+  const medalSVG = [
+    `<svg width="18" height="18" viewBox="0 0 24 24" fill="#D4A843" stroke="#c49632" stroke-width="1"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+    `<svg width="18" height="18" viewBox="0 0 24 24" fill="#aaa" stroke="#999" stroke-width="1"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+    `<svg width="18" height="18" viewBox="0 0 24 24" fill="#CD7F32" stroke="#b06a20" stroke-width="1"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  ];
+  document.getElementById('leaderboardList').innerHTML = konselor.map((k,i) => `
+    <div class="lb-item" onclick="showDetail(${k.id})">
+      <div class="lb-pos ${['p1','p2','p3'][i]||'pn'}">${i<3?medalSVG[i]:i+1}</div>
+      <div class="lb-avatar" style="background:${k.color};color:${k.tc}">${k.inisial}</div>
+      <div class="lb-info">
+        <div class="lb-name">${k.nama}</div>
+        <div class="lb-spec">${k.spesialisasi.slice(0,2).join(' · ')}</div>
+        <div class="lb-stars">${starsLB(k.avg_rating)} <span style="color:rgba(255,255,255,.7);font-size:12px;margin-left:3px">${k.avg_rating}</span></div>
+      </div>
+      <div class="lb-score">
+        <strong>${k.grading_score}</strong>
+        <small>${k.total_kasus} kasus</small>
+      </div>
+    </div>`).join('');
+}
+
+// ── Konselor Grid ─────────────────────────────────────────
+function renderKonselor(filter='all') {
+  const filtered = filter==='all' ? konselor : konselor.filter(k =>
+    k.spesialisasi.some(s=>s.toLowerCase().includes(filter)) ||
+    (k.top_kategori||[]).some(tk=>tk.kategori.includes(filter))
+  );
+
+  document.getElementById('konselorGrid').innerHTML = filtered.map(k => {
+    const globalRank = konselor.findIndex(x=>x.id===k.id);
+    const rankCls    = ['gold','silver','bronze'][globalRank] || '';
+    return `
+    <div class="k-card" onclick="showDetail(${k.id})">
+      <div class="k-top">
+        <div class="k-avatar" style="background:${k.color};color:${k.tc}">${k.inisial}</div>
+        <div style="flex:1">
+          <div class="k-name">${k.nama}</div>
+          <div class="k-edu">${k.pendidikan||''}</div>
+          <span class="k-verified">${SVG.shield} Terverifikasi</span>
+        </div>
+        <div class="k-rank ${rankCls}">#${globalRank+1}</div>
+      </div>
+      <p class="k-bio">${k.bio||''}</p>
+      <div class="k-tags">${k.spesialisasi.map(s=>`<span class="k-tag">${s}</span>`).join('')}</div>
+      <div class="k-stats">
+        <div class="k-stat"><strong>${k.total_kasus}</strong><small>Kasus</small></div>
+        <div class="k-stat">
+          <div class="stat-val-row">${SVG.starFilled(14)} ${k.avg_rating}</div>
+          <small>Rating</small>
+        </div>
+        <div class="k-stat"><strong>${k.grading_score}</strong><small>Score</small></div>
+      </div>
+      <div class="k-actions">${getCardCTA(k, globalRank)}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterKonselor(filter, btn) {
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderKonselor(filter);
+  KS.track('konselor','filter',filter);
+}
+
+// ── Detail Modal ──────────────────────────────────────────
+function showDetail(id) {
+  activeKonselor = konselor.find(k=>k.id===id);
+  if (!activeKonselor) return;
+  const k = activeKonselor;
+  const dist = k.rating_distribusi || [{bintang:5,jumlah:35},{bintang:4,jumlah:5},{bintang:3,jumlah:1},{bintang:2,jumlah:1},{bintang:1,jumlah:0}];
+  const maxRating = Math.max(...dist.map(r=>r.jumlah));
+  const totalRev  = dist.reduce((a,b)=>a+b.jumlah,0);
+
+  const distRows = dist.map(r=>`
+    <div class="rating-bar-row">
+      <span style="min-width:60px;display:flex;align-items:center;gap:2px">${SVG.starFilled(12)} ${r.bintang}</span>
+      <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:${(r.jumlah/Math.max(maxRating,1))*100}%"></div></div>
+      <span style="min-width:24px;color:var(--text-muted)">${r.jumlah}</span>
+    </div>`).join('');
+
+  const certRows = (k.sertifikasi||[]).map(s=>`
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);margin-bottom:4px">
+      ${SVG.check} ${s}
+    </div>`).join('');
+
+  const katChips = (k.top_kategori||[]).map(tk=>
+    `<span class="top-kat-chip">${categoryLabel(tk.kategori)} <strong>${tk.jumlah}</strong></span>`
+  ).join('');
+
+  // CTA di modal sesuai role
+  const modalCTA = userRole === 'mahasiswa' || userRole === 'user'
+    ? `<button class="btn btn-primary btn-full" style="margin-top:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px"
+         onclick="closeModal('konselorModal');bookingSesi(${k.id})">
+         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+         Booking Sesi dengan ${k.nama.split(',')[0]}
+       </button>`
+    : '';
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <button class="modal-close-btn" onclick="closeModal('konselorModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div style="display:flex;gap:1.25rem;align-items:flex-start">
+        <div class="k-avatar" style="background:${k.color};color:${k.tc};width:80px;height:80px;border-radius:20px;font-size:2rem">${k.inisial}</div>
+        <div>
+          <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);font-weight:600;margin-bottom:4px">${k.nama}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">${k.pendidikan||''}</div>
+          <span class="k-verified">${SVG.shield} Terverifikasi</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem">
+        <div style="text-align:center;background:var(--surface-2);padding:1rem;border-radius:var(--r)">
+          <strong style="font-family:var(--font-serif);font-size:1.8rem;color:var(--dark)">${k.total_kasus}</strong>
+          <div style="font-size:11px;color:var(--text-muted)">Total Kasus</div>
+        </div>
+        <div style="text-align:center;background:var(--surface-2);padding:1rem;border-radius:var(--r)">
+          <div style="display:flex;align-items:center;justify-content:center;gap:3px;font-family:var(--font-serif);font-size:1.8rem;color:var(--dark)">
+            ${SVG.starFilled(18,'var(--amber)')} ${k.avg_rating}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted)">Rating Rata-rata</div>
+        </div>
+        <div style="text-align:center;background:var(--surface-2);padding:1rem;border-radius:var(--r)">
+          <strong style="font-family:var(--font-serif);font-size:1.8rem;color:var(--dark)">${k.grading_score}</strong>
+          <div style="font-size:11px;color:var(--text-muted)">Grading Score</div>
+        </div>
+      </div>
+
+      <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Tentang Konselor</h4>
+      <p style="font-size:14px;color:var(--text-mid);line-height:1.7;margin-bottom:1.5rem">${k.bio||''}</p>
+
+      <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Spesialisasi</h4>
+      <div style="margin-bottom:1.5rem">${k.spesialisasi.map(s=>`<span class="k-tag">${s}</span>`).join(' ')}</div>
+
+      ${certRows ? `<h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Sertifikasi</h4><div style="margin-bottom:1.5rem">${certRows}</div>` : ''}
+      ${katChips ? `<h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Kasus Terbanyak</h4><div style="margin-bottom:1.5rem">${katChips}</div>` : ''}
+
+      <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Distribusi Rating (${totalRev} ulasan)</h4>
+      <div style="margin-bottom:1.5rem">${distRows}</div>
+
+      <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Beri Rating Konselor Ini</h4>
+      <div class="star-rating-row" id="modalStars">
+        ${[1,2,3,4,5].map(n=>`
+          <button class="star-rate-btn" onclick="handleStar(${n},${k.id})" title="${n} bintang">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--border-s)" stroke-width="1.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </button>`).join('')}
+      </div>
+
+      ${modalCTA}
+    </div>`;
+  openModal('konselorModal');
+  KS.track('konselor','view_detail',`konselor_${k.nama}`);
+}
+
+function handleStar(n, konselorId) {
+  document.querySelectorAll('#modalStars .star-rate-btn').forEach((btn,i) => {
+    const svg = btn.querySelector('svg');
+    svg.style.fill   = i < n ? 'var(--amber)' : 'var(--surface-2)';
+    svg.style.stroke = i < n ? 'var(--amber)' : 'var(--border-s)';
+    btn.classList.toggle('active', i < n);
+  });
+  pendingRatingKonselorId = konselorId;
+  KS.track('rating','select_star',null,{bintang:n,konselor_id:konselorId});
+  if (n===1) {
+    closeModal('konselorModal');
+    setTimeout(()=>openModal('star1Modal'),300);
+  } else {
+    showToast(`<span style="display:flex;align-items:center;gap:7px">${SVG.starFilled(14)} Terima kasih atas rating ${n} bintang!</span>`);
+  }
+}
+
+function submitStar1() {
+  const alasan = document.getElementById('alasan1').value;
+  if (!alasan) {
+    showToast('<span style="display:flex;align-items:center;gap:7px">Pilih alasan terlebih dahulu</span>');
+    return;
+  }
+  KS.track('rating','submit_star1',null,{konselor_id:pendingRatingKonselorId,alasan,backlog_triggered:true});
+  showToast(`<span style="display:flex;align-items:center;gap:7px">${SVG.check} Feedback diterima! Terima kasih.</span>`);
+  closeModal('star1Modal');
+}
+
+function categoryLabel(cat) {
+  const map = {
+    akademik:'Akademik',tekanan_mental:'Kesehatan Mental',relasi_sosial:'Relasi Sosial',
+    kekerasan_seksual:'PPKS/Kekerasan',keuangan:'Keuangan',lingkungan_rumah:'Ling. Rumah',
+    konflik_dosen:'Konflik Dosen',konflik_staf:'Konflik Staf',konflik_satpam:'Konflik Satpam',
+  };
+  return map[cat]||cat;
+}
+
+// ── Init: load dari Firestore ────────────────────────────
+async function loadKonselor() {
+  document.getElementById('leaderboardList').innerHTML = `
+    <div style="text-align:center;padding:2rem;color:rgba(255,255,255,.5);font-size:13px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" style="animation:spin .8s linear infinite;display:inline-block">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </svg> Memuat...
+    </div>`;
+
+  try {
+    const { initializeApp }       = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getFirestore,
+            collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+    const app = initializeApp({
+      apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+      authDomain:"after-class-671df.firebaseapp.com",
+      projectId:"after-class-671df",
+      storageBucket:"after-class-671df.firebasestorage.app",
+      messagingSenderId:"620322321596",
+      appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+    });
+
+    const snap = await getDocs(collection(getFirestore(app), 'konselor'));
+    konselor = snap.docs
+      .map(d => ({ ...d.data(), uid: d.id }))
+      .sort((a,b) => b.grading_score - a.grading_score);
+
+  } catch(err) {
+    console.warn('Firestore gagal, pakai DUMMY:', err.message);
+    konselor = DUMMY.konselor.sort((a,b) => b.grading_score - a.grading_score);
+  }
+
+  renderLeaderboard();
+  renderKonselor();
+}
+
+const _s2 = document.createElement('style');
+_s2.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(_s2);
+
+loadKonselor();
+KS.track('konselor_list_logged','page_load',null,{role:userRole});
+</script>
+</body>
+</html>

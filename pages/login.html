@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — After Class</title>
+<link rel="stylesheet" href="../assets/css/main.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  .auth-page { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+
+  /* LEFT */
+  .auth-left {
+    background:linear-gradient(145deg,var(--dark),#2D4535);
+    padding:3rem; display:flex; flex-direction:column;
+    justify-content:space-between; position:relative; overflow:hidden;
+  }
+  .auth-left::before {
+    content:''; position:absolute; inset:0;
+    background-image:radial-gradient(rgba(124,158,138,.12) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  .auth-left-content { position:relative; z-index:1; }
+  .auth-left h2 { font-family:var(--font-serif); font-size:2.4rem; color:white; line-height:1.2; margin-bottom:1rem; }
+  .auth-left h2 em { color:var(--sage-light); font-style:italic; }
+  .auth-left p { color:rgba(255,255,255,.65); font-size:15px; line-height:1.7; }
+
+  .auth-features { display:flex; flex-direction:column; gap:1rem; margin-top:2rem; position:relative; z-index:1; }
+  .auth-feature { display:flex; align-items:center; gap:12px; color:rgba(255,255,255,.8); font-size:14px; }
+  .auth-feature-icon {
+    width:36px; height:36px; border-radius:10px;
+    background:rgba(255,255,255,.1); display:flex;
+    align-items:center; justify-content:center; flex-shrink:0;
+    color:var(--sage-light);
+  }
+
+  .auth-quotes {
+    position:relative; z-index:1;
+    background:rgba(255,255,255,.06); border-radius:var(--r);
+    padding:1.5rem; border-left:3px solid var(--sage);
+  }
+  .auth-quotes p { font-family:var(--font-serif); font-size:1.05rem; font-style:italic; color:rgba(255,255,255,.85); line-height:1.6; }
+  .auth-quotes small { color:rgba(255,255,255,.45); font-size:12px; }
+
+  /* RIGHT */
+  .auth-right { background:var(--surface); display:flex; align-items:center; justify-content:center; padding:3rem 2rem; }
+  .auth-form-wrap { width:100%; max-width:400px; }
+
+  .auth-logo {
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--font-serif); font-size:1.2rem;
+    color:var(--dark); text-decoration:none; margin-bottom:2.5rem;
+  }
+  .auth-logo-icon {
+    width:30px; height:30px; border-radius:8px;
+    background:var(--sage); display:flex; align-items:center;
+    justify-content:center; color:white; flex-shrink:0;
+  }
+
+  .auth-form-wrap h1 { font-family:var(--font-serif); font-size:2rem; color:var(--dark); margin-bottom:.35rem; }
+  .auth-form-wrap > p { color:var(--text-mid); font-size:14px; margin-bottom:2rem; }
+
+  /* Role tabs */
+  .role-tabs { display:flex; background:var(--surface-2); border-radius:100px; padding:4px; margin-bottom:2rem; }
+  .role-tab {
+    flex:1; padding:10px 8px; border-radius:100px; border:none;
+    background:transparent; font-family:var(--font); font-size:13px;
+    font-weight:600; color:var(--text-muted); cursor:pointer;
+    transition:all .3s; display:flex; align-items:center;
+    justify-content:center; gap:6px;
+  }
+  .role-tab.active { background:white; color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+
+  /* Password toggle */
+  .input-wrap { position:relative; }
+  .input-wrap .form-control { padding-right:44px; }
+  .input-icon {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    cursor:pointer; opacity:.45; transition:opacity .2s;
+    display:flex; align-items:center; color:var(--text-mid);
+    background:none; border:none; padding:4px;
+  }
+  .input-icon:hover { opacity:.9; }
+
+  .divider { display:flex; align-items:center; gap:12px; margin:1.5rem 0; }
+  .divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+  .divider span { font-size:12px; color:var(--text-muted); }
+
+  .demo-box {
+    background:var(--amber-pale); border:1px solid rgba(212,168,67,.3);
+    border-radius:var(--r-sm); padding:12px 16px; margin-bottom:1.5rem;
+    font-size:13px; color:var(--text-mid);
+  }
+  .demo-box strong { color:var(--amber); display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+
+  .error-box {
+    background:var(--coral-pale); border:1px solid rgba(232,131,106,.3);
+    border-radius:var(--r-sm); padding:12px 16px; margin-bottom:1.25rem;
+    font-size:13px; color:var(--coral); display:none;
+    align-items:center; gap:8px;
+  }
+
+  .browse-link {
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    color:var(--text-mid); font-size:14px; text-decoration:none;
+    padding:10px; border-radius:var(--r-sm); transition:all .2s;
+  }
+  .browse-link:hover { color:var(--sage); background:var(--sage-pale); }
+
+  @media (max-width:768px) {
+    .auth-page { grid-template-columns:1fr; }
+    .auth-left { display:none; }
+    .auth-right { padding:2rem 1.5rem; align-items:flex-start; padding-top:6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="auth-page">
+
+  <!-- ═══ LEFT PANEL ══════════════════════════════════════ -->
+  <div class="auth-left">
+    <div class="auth-left-content">
+
+      <!-- Logo -->
+      <a href="../index.html" style="display:flex;align-items:center;gap:10px;margin-bottom:2rem;text-decoration:none">
+        <div style="width:30px;height:30px;border-radius:8px;background:var(--sage);display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </div>
+        <span style="font-family:var(--font-serif);font-size:1.15rem;color:white">After<strong>Class</strong></span>
+      </a>
+
+      <h2>Selamat datang<br>kembali, <em>Sobat</em></h2>
+      <p>Ruang aman ini selalu ada untukmu. Ceritakan apa saja yang ingin kamu bagikan.</p>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          Privasi dan kerahasiaan terjamin
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          Respon konselor rata-rata &lt; 24 jam
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          Konselor terlatih dan bersertifikat
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          Akses kapan saja, di mana saja
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-quotes">
+      <p>"Meminta bantuan adalah tanda keberanian, bukan kelemahan."</p>
+      <small>— Tim After Class</small>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT PANEL / FORM ══════════════════════════════ -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      <!-- Logo kecil -->
+      <a href="../index.html" class="auth-logo">
+        <div class="auth-logo-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </div>
+        After<strong>Class</strong>
+      </a>
+
+      <h1>Masuk ke Akun</h1>
+      <p>Belum punya akun? <a href="register.html" style="color:var(--sage);font-weight:600;text-decoration:none">Daftar gratis</a></p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('user',this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Mahasiswa
+        </button>
+        <button class="role-tab" onclick="setRole('konselor',this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          Konselor
+        </button>
+      </div>
+
+            <!-- Error Box -->
+      <div class="error-box" id="errorBox">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <span id="errorMsg">Email atau password salah. Coba lagi.</span>
+      </div>
+
+      <!-- Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="email"
+            placeholder="email@student.ac.id" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <input type="password" class="form-control" id="password"
+              placeholder="Minimal 8 karakter" required>
+            <button type="button" class="input-icon" onclick="togglePass()" id="eyeBtn" title="Tampilkan password">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer">
+            <input type="checkbox" style="width:16px;height:16px;accent-color:var(--sage)"> Ingat saya
+          </label>
+          <a href="#" style="font-size:13px;color:var(--sage);text-decoration:none">Lupa password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+          <span id="loginBtnText" style="display:flex;align-items:center;justify-content:center;gap:8px">
+            Masuk
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </button>
+      </form>
+
+      <div class="divider"><span>atau</span></div>
+
+      <a href="../pages/konselor-list.html" class="browse-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Lihat profil konselor tanpa login
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script type="module">
+import { initializeApp }                              from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword,
+         setPersistence, browserLocalPersistence }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection,
+         query, where, getDocs }                       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+  authDomain:        "after-class-671df.firebaseapp.com",
+  projectId:         "after-class-671df",
+  storageBucket:     "after-class-671df.firebasestorage.app",
+  messagingSenderId: "620322321596",
+  appId:             "1:620322321596:web:fda3c7412011f64ad34cb9",
+  measurementId:     "G-GQTZ7HSG1Y",
+  databaseURL:       "https://after-class-671df-default-rtdb.asia-southeast1.firebasedatabase.app",
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── Kalau sudah login, redirect ke dashboard ──────────────────
+auth.onAuthStateChanged(async (user) => {
+  if (!user) return;
+
+  // Sudah login — cek role lalu redirect ke dashboard
+  const role = await getUserRole(user.uid);
+  const dest = role === 'konselor'
+    ? '../pages/konselor/dashboard.html'
+    : '../pages/user/dashboard.html';
+
+  // Tampilkan banner "kamu masih login" sebelum redirect
+  const banner = document.createElement('div');
+  banner.style.cssText = `
+    position:fixed;top:0;left:0;right:0;z-index:9999;
+    background:var(--sage);color:white;
+    padding:12px 20px;text-align:center;
+    font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+  `;
+  banner.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Kamu masih login. Mengarahkan ke dashboard...
+    <button onclick="window._doSignOut()" style="
+      background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+      color:white;padding:4px 12px;border-radius:100px;
+      font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+    ">Ganti Akun (Logout)</button>
+  `;
+  document.body.prepend(banner);
+
+  setTimeout(() => window.location.replace(dest), 2000);
+});
+
+// Expose signOut untuk tombol "Ganti Akun"
+window._doSignOut = function() {
+  import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js")
+    .then(({ getAuth, signOut }) => {
+      signOut(getAuth()).then(() => {
+        KS.logout();
+        window.location.reload();
+      });
+    });
+};
+
+// ── Cek role user dari Firestore ──────────────────────────────
+async function getUserRole(uid) {
+  // Cek di collection konselor dulu
+  const kDoc = await getDoc(doc(db, 'konselor', uid));
+  if (kDoc.exists()) return 'konselor';
+  // Kalau tidak ada, pasti mahasiswa
+  return 'mahasiswa';
+}
+
+// ── Toggle tab (tetap ada tapi hanya visual) ──────────────────
+let currentRole = 'mahasiswa';
+window.setRole = function(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+// ── Toggle password ───────────────────────────────────────────
+let passVisible = false;
+window.togglePass = function() {
+  passVisible = !passVisible;
+  const inp  = document.getElementById('password');
+  const icon = document.getElementById('eyeIcon');
+  inp.type   = passVisible ? 'text' : 'password';
+  icon.innerHTML = passVisible
+    ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+       <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+       <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+       <line x1="2" x2="22" y1="2" y2="22"/>`
+    : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+       <circle cx="12" cy="12" r="3"/>`;
+};
+
+// ── Handle Login ──────────────────────────────────────────────
+window.handleLogin = async function(e) {
+  e.preventDefault();
+
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn      = document.getElementById('loginBtn');
+  const errBox   = document.getElementById('errorBox');
+  const errMsg   = document.getElementById('errorMsg');
+
+  // Loading state
+  btn.disabled = true;
+  document.getElementById('loginBtnText').innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+      stroke-linecap="round" style="animation:spin .8s linear infinite">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+      <path d="M21 3v5h-5"/>
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+      <path d="M8 16H3v5"/>
+    </svg>
+    Memproses...`;
+  errBox.style.display = 'none';
+
+  try {
+    // 1. Login via Firebase Auth
+    await setPersistence(auth, browserLocalPersistence);
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    const uid  = cred.user.uid;
+
+    // 2. Ambil data profil dari Firestore
+    const role = await getUserRole(uid);
+
+    let nama = email.split('@')[0]; // fallback
+    if (role === 'konselor') {
+      const kDoc = await getDoc(doc(db, 'konselor', uid));
+      if (kDoc.exists()) nama = kDoc.data().nama;
+    } else {
+      const uDoc = await getDoc(doc(db, 'users', uid));
+      if (uDoc.exists()) nama = uDoc.data().nama;
+    }
+
+    // 3. Simpan ke localStorage (kompatibel dengan KS.getUser())
+    KS.setUser(uid, nama, role);
+
+    // 4. Redirect ke dashboard
+    showToast(`<span style="display:flex;align-items:center;gap:8px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      Selamat datang, ${nama.split(' ')[0]}!
+    </span>`);
+
+    const dest = role === 'konselor'
+      ? '../pages/konselor/dashboard.html'
+      : '../pages/user/dashboard.html';
+
+    setTimeout(() => window.location.href = dest, 900);
+
+  } catch (err) {
+    // Error handling Firebase Auth
+    let pesan = 'Email atau password salah. Coba lagi.';
+    if (err.code === 'auth/user-not-found')   pesan = 'Email tidak terdaftar.';
+    if (err.code === 'auth/wrong-password')   pesan = 'Password salah. Coba lagi.';
+    if (err.code === 'auth/invalid-email')    pesan = 'Format email tidak valid.';
+    if (err.code === 'auth/too-many-requests') pesan = 'Terlalu banyak percobaan. Coba lagi nanti.';
+    if (err.code === 'auth/invalid-credential') pesan = 'Email atau password salah.';
+
+    errMsg.textContent = pesan;
+    errBox.style.display = 'flex';
+    btn.disabled = false;
+    document.getElementById('loginBtnText').innerHTML = `
+      Masuk
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+  }
+};
+
+// CSS spin
+const s = document.createElement('style');
+s.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(s);
+</script>
+</body>
+</html>

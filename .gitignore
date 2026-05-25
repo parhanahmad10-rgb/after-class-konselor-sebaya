@@ -1,0 +1,25 @@
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# File sensitif - JANGAN diupload
+config/db.php
+seed-firebase.html
+test-db.php
+.env
+
+# File PHP lama (sudah tidak dipakai)
+api/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Node
+node_modules/

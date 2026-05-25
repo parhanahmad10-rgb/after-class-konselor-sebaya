@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After Class — Ruang Aman untuk Bercerita</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* ── Style tambahan khusus landing page ── */
+
+  /* Logo icon */
+  .logo-icon {
+    width:30px; height:30px; border-radius:8px;
+    background:var(--sage); display:flex;
+    align-items:center; justify-content:center; color:white;
+    flex-shrink:0;
+  }
+
+  /* Step icon pakai div + SVG */
+  .step-icon {
+    width:52px; height:52px; border-radius:var(--r);
+    background:var(--sage-pale); display:flex;
+    align-items:center; justify-content:center; color:var(--sage);
+    margin-bottom:1rem;
+  }
+
+  /* Coverage card — override dari main.css agar icon inline */
+  .coverage-card {
+    gap:10px;
+    flex-direction:row;
+    align-items:flex-start;
+  }
+  .coverage-card .cc-icon {
+    width:44px; height:44px; border-radius:var(--r-sm);
+    background:var(--sage-pale); display:flex; align-items:center;
+    justify-content:center; color:var(--sage); flex-shrink:0;
+  }
+  .coverage-card .cc-text { display:flex; flex-direction:column; gap:2px; }
+
+  /* PPKS banner icon */
+  .ppks-icon {
+    width:52px; height:52px; background:rgba(255,255,255,.1);
+    border-radius:var(--r); display:flex; align-items:center;
+    justify-content:center; color:var(--sage-light); flex-shrink:0;
+  }
+
+  /* Float card icons */
+  .float-icon-wrap {
+    width:36px; height:36px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+
+  /* Testimonial bintang pakai SVG */
+  .testi-stars { display:flex; gap:3px; margin-bottom:1rem; }
+
+  /* Hero card float rating */
+  .float-stars {
+    display:flex; align-items:center; gap:4px;
+    font-size:13px; font-weight:700; color:var(--dark);
+    margin-left:auto; white-space:nowrap;
+  }
+
+  /* FAQ icon */
+  .faq-icon-wrap { display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .3s; }
+  .faq-q.open .faq-icon-wrap { transform:rotate(45deg); }
+
+  /* Footer logo */
+  .footer-logo-wrap {
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-serif); font-size:1.25rem;
+    color:white; margin-bottom:.75rem;
+  }
+  .footer-logo-icon {
+    width:28px; height:28px; border-radius:8px;
+    background:var(--sage); display:flex; align-items:center;
+    justify-content:center; color:white;
+  }
+
+  /* Footer link icon */
+  .footer-links a {
+    display:flex; align-items:center; gap:6px;
+  }
+
+  /* Hamburger menu button */
+  .nav-hamburger {
+    display:none; background:none; border:1.5px solid var(--border);
+    border-radius:8px; padding:6px 8px; cursor:pointer; color:var(--text);
+    margin-left:auto; transition:all .2s;
+  }
+  .nav-hamburger:hover { border-color:var(--sage); color:var(--sage); }
+
+  /* ── HERO VISUAL — Phone Mockup & Float Cards ── */
+  .hero-visual { position:relative; height:520px; }
+
+  /* Phone mockup */
+  .hero-phone-mockup {
+    width:230px; height:460px;
+    background:white; border-radius:32px;
+    border:6px solid #E0E8E3;
+    box-shadow:var(--shadow-lg), 0 0 0 1px rgba(124,158,138,.12);
+    overflow:hidden; position:absolute;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    animation:phoneFloat 6s ease-in-out infinite;
+  }
+  @keyframes phoneFloat {
+    0%,100% { transform:translate(-50%,-50%) rotate(-2deg); }
+    50%      { transform:translate(-50%,-56%) rotate(2deg); }
+  }
+  .phone-topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--sage-pale); padding:12px 16px 8px;
+    border-bottom:1px solid var(--border);
+  }
+  .phone-chat { padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .chat-bubble {
+    max-width:80%; padding:10px 14px; border-radius:16px;
+    font-size:12px; line-height:1.5; animation:bubbleIn .4s ease;
+  }
+  @keyframes bubbleIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .chat-bubble.konselor {
+    background:var(--sage-pale); color:var(--text);
+    border-bottom-left-radius:4px; align-self:flex-start;
+  }
+  .chat-bubble.user {
+    background:var(--sage); color:white;
+    border-bottom-right-radius:4px; align-self:flex-end;
+  }
+  .chat-typing {
+    display:flex; gap:4px; align-items:center;
+    background:var(--sage-pale); padding:10px 14px;
+    border-radius:16px; border-bottom-left-radius:4px;
+    width:fit-content;
+  }
+  .chat-typing span {
+    width:6px; height:6px; background:var(--sage);
+    border-radius:50%; animation:typingDot 1.2s infinite;
+  }
+  .chat-typing span:nth-child(2) { animation-delay:.2s; }
+  .chat-typing span:nth-child(3) { animation-delay:.4s; }
+  @keyframes typingDot { 0%,80%,100%{transform:scale(.7);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+  /* Float cards */
+  .hero-card-float {
+    position:absolute; background:rgba(255,255,255,.95);
+    border:1px solid var(--border); border-radius:var(--r);
+    padding:12px 16px; display:flex; align-items:center; gap:10px;
+    box-shadow:var(--shadow); font-size:13px;
+    backdrop-filter:blur(8px); z-index:10;
+    animation:cardFloat 5s ease-in-out infinite;
+  }
+  @keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .float-avatar { width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px; }
+  .float-name   { font-weight:700; color:var(--dark); font-size:13px; }
+  .float-meta   { font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:3px; }
+  .float-stars  { display:flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--dark); margin-left:auto; white-space:nowrap; }
+  .card-1 { top:40px;   right:-20px; animation-delay:0s; }
+  .card-2 { bottom:120px; left:-30px; animation-delay:2s; }
+  .card-3 { bottom:40px;  right:10px; animation-delay:4s; }
+  .float-icon-wrap { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+
+  @media (max-width:900px) { .hero-visual { display:none; } }
+
+  /* ── Statistik Section ── */
+  .stat-tab { padding:8px 18px;border-radius:100px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s; }
+  .stat-tab.active { background:var(--sage);color:white;box-shadow:0 2px 8px rgba(124,158,138,.35); }
+  .stat-panel { display:none; }
+  .stat-panel.active { display:block;animation:fadeSlideUp .4s ease; }
+  .stat-bar-row { display:flex;align-items:center;gap:12px;margin-bottom:10px; }
+  .stat-bar-label { font-size:13px;color:var(--text-muted);width:210px;flex-shrink:0;font-weight:500; }
+  .stat-bar-track { flex:1;height:12px;background:var(--surface-2);border-radius:100px;overflow:hidden;cursor:pointer;position:relative; }
+  .stat-bar-fill { height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+  .stat-bar-val { font-size:13px;font-weight:800;color:var(--dark);width:52px;text-align:right;flex-shrink:0; }
+  .corr-row { display:flex;align-items:center;gap:12px;padding:.75rem 1rem;border-radius:var(--r-sm);margin-bottom:6px;transition:background .2s; }
+  .corr-row:hover { background:var(--surface-2); }
+  .corr-label { font-size:13px;color:var(--text-mid);flex:1; }
+  .corr-track { width:130px;flex-shrink:0;height:8px;background:var(--border);border-radius:100px;overflow:hidden; }
+  .corr-fill { height:100%;border-radius:100px;transition:width 1s ease; }
+  .corr-val { font-weight:800;font-size:13px;width:48px;text-align:right;flex-shrink:0; }
+  .corr-tag { font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap; }
+  @media (max-width:768px) { #panel-skorux>div { grid-template-columns:1fr!important; } .stat-bar-label { width:140px; } }
+</style>
+</head>
+<body class="landing-body">
+
+<!-- ═════ NAVBAR ════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+        </svg>
+      </div>
+      <span>After<strong>Class</strong></span>
+    </a>
+    <div class="nav-links">
+      <a href="#tentang">Tentang</a>
+      <a href="#konselor" onclick="window.location='pages/konselor-list.html'">Konselor</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#statistik">Statistik</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a href="pages/login.html" class="btn-outline-sm">Masuk</a>
+      <a href="pages/register.html" class="btn-solid-sm">Daftar Gratis</a>
+    </div>
+    <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" x2="20" y1="12" y2="12"/>
+        <line x1="4" x2="20" y1="6" y2="6"/>
+        <line x1="4" x2="20" y1="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="pages/login.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+    Masuk
+  </a>
+  <a href="pages/register.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+    Daftar
+  </a>
+  <a href="pages/konselor-list.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Lihat Konselor
+  </a>
+</div>
+
+<!-- ═════ HERO ══════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge" data-anim="fade-up">
+        <span class="badge-dot"></span>
+        Platform Konseling Sebaya Mahasiswa
+      </div>
+      <h1 class="hero-title" data-anim="fade-up" data-delay="100">
+        Ceritakan Perasaanmu,<br>
+        <em>Kami Siap Mendengar</em>
+      </h1>
+      <p class="hero-desc" data-anim="fade-up" data-delay="200">
+        Ruang aman, anonimus, dan terpercaya untuk mahasiswa berbagi cerita.
+        Didukung oleh konselor terlatih yang memahami dunia kampusmu.
+      </p>
+      <div class="hero-actions" data-anim="fade-up" data-delay="300">
+        <a href="pages/konselor-list.html" class="btn-hero-primary">
+          Lihat Profil Konselor
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="pages/kuesioner.html" class="btn-hero-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          Cek Kondisi Mental
+        </a>
+      </div>
+      <div class="hero-trust" data-anim="fade-up" data-delay="400">
+        <div class="trust-item"><span class="trust-num" data-count="513">0</span><span>+</span><small>Kasus Ditangani</small></div>
+        <div class="trust-divider"></div>
+        <div class="trust-item"><span class="trust-num" data-count="5">0</span><span></span><small>Konselor Aktif</small></div>
+        <div class="trust-divider"></div>
+        <div class="trust-item"><span class="trust-num" data-count="98">0</span><span>%</span><small>Tingkat Kepuasan</small></div>
+      </div>
+    </div>
+
+    <!-- Hero visual / phone mockup -->
+    <div class="hero-visual" data-anim="fade-left" data-delay="200">
+
+      <!-- Float card 1: Konselor aktif -->
+      <div class="hero-card-float card-1">
+        <div class="float-avatar" style="background:#EAF3EE;color:#7C9E8A">A</div>
+        <div>
+          <div class="float-name">Aditya P.</div>
+          <div class="float-meta" style="display:flex;align-items:center;gap:4px">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Konselor Aktif
+          </div>
+        </div>
+        <div class="float-stars">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.7
+        </div>
+      </div>
+
+      <!-- Float card 2: Anonim -->
+      <div class="hero-card-float card-2">
+        <div class="float-icon-wrap" style="background:var(--sage-pale)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="float-name">100% Anonim</div>
+          <div class="float-meta">Identitasmu terlindungi</div>
+        </div>
+      </div>
+
+      <!-- Float card 3: Respon cepat -->
+      <div class="hero-card-float card-3">
+        <div class="float-icon-wrap" style="background:var(--amber-pale)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="float-name">Respon Cepat</div>
+          <div class="float-meta">Rata-rata &lt; 24 jam</div>
+        </div>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="hero-phone-mockup">
+        <div class="phone-screen">
+          <div class="phone-topbar">
+            <span style="font-size:10px;font-weight:600;color:#2C3A30">After Class</span>
+            <span style="font-size:10px;color:#8FA896;display:flex;align-items:center;gap:3px">
+              <svg width="7" height="7" viewBox="0 0 24 24" fill="var(--sage)"><circle cx="12" cy="12" r="10"/></svg>
+              Online
+            </span>
+          </div>
+          <div class="phone-chat">
+            <div class="chat-bubble konselor">Halo! Ada yang bisa saya bantu hari ini?</div>
+            <div class="chat-bubble user">Saya lagi stres banget sama skripsi...</div>
+            <div class="chat-bubble konselor">Ceritakan lebih lanjut ya, saya siap mendengarkan.</div>
+            <div class="chat-typing"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ TENTANG / HOW IT WORKS ═══════════════════════════ -->
+<section class="section" id="tentang">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Bagaimana Cara Kerja</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">
+      Mulai perjalananmu<br><em>dalam 3 langkah mudah</em>
+    </h2>
+    <div class="steps-grid" data-anim="fade-up" data-delay="200">
+
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <h3>Kenali Konselor</h3>
+        <p>Lihat profil lengkap, spesialisasi, dan rating konselor <strong>tanpa perlu login</strong> terlebih dahulu.</p>
+        <a href="pages/konselor-list.html" class="step-link">
+          Lihat Konselor
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+        </div>
+        <h3>Isi Kuesioner</h3>
+        <p>Cek kondisi mentalmu dengan kuesioner tervalidasi. Gratis dan bisa dilakukan secara anonim.</p>
+        <a href="pages/kuesioner.html" class="step-link">
+          Mulai Kuesioner
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        </div>
+        <h3>Mulai Bercerita</h3>
+        <p>Daftar dan ceritakan masalahmu. Bisa lewat tulisan, rekaman suara, atau video call.</p>
+        <a href="pages/register.html" class="step-link">
+          Daftar Sekarang
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═════ KONSELOR PREVIEW ══════════════════════════════════ -->
+<section class="section section-dark" id="konselor">
+  <div class="container">
+    <div class="section-label light" data-anim="fade-up">Tim Konselor Kami</div>
+    <h2 class="section-title light" data-anim="fade-up" data-delay="100">
+      Konselor nyata, bukan robot.<br><em>Mereka ada untuk kamu.</em>
+    </h2>
+    <div class="konselor-preview-grid" id="konselorPreview" data-anim="fade-up" data-delay="200">
+      <!-- Loaded via JS -->
+    </div>
+    <div class="text-center" data-anim="fade-up" data-delay="300" style="margin-top:2.5rem">
+      <a href="pages/konselor-list.html" class="btn-hero-primary" style="display:inline-flex">
+        Lihat Semua Konselor &amp; Leaderboard
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ LAYANAN / CAKUPAN ══════════════════════════════════ -->
+<section class="section" id="layanan">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Cakupan Layanan</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">
+      Kami menangani<br><em>berbagai masalah mahasiswa</em>
+    </h2>
+    <div class="coverage-grid" data-anim="fade-up" data-delay="200">
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="cc-text"><span>Tekanan Akademik</span><small>Skripsi, nilai, ujian, beasiswa</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="cc-text"><span>Lingkungan Rumah</span><small>Konflik keluarga, KDRT, ekonomi</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="cc-text"><span>Konflik dengan Dosen</span><small>Diskriminasi, nilai tidak adil</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="cc-text"><span>Relasi Sosial</span><small>Perundungan, persahabatan, isolasi</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="cc-text"><span>Kekerasan Seksual</span><small>Pelecehan, catcalling, PPKS</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </div>
+        <div class="cc-text"><span>Masalah Keuangan</span><small>UKT, pinjol, krisis ekonomi</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="cc-text"><span>Kesehatan Mental</span><small>Anxiety, depresi, burnout</small></div>
+      </div>
+
+      <div class="coverage-card">
+        <div class="cc-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        </div>
+        <div class="cc-text"><span>Konflik Institusional</span><small>Birokrasi, staff, satpam</small></div>
+      </div>
+
+    </div>
+
+    <!-- PPKS Banner -->
+    <div class="ppks-banner" data-anim="fade-up" data-delay="300">
+      <div class="ppks-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div>
+        <strong>Mengadopsi Struktur PPKS</strong>
+        <p>Platform ini mengikuti panduan Satgas Pencegahan &amp; Penanganan Kekerasan Seksual untuk memastikan keamanan dan kerahasiaan setiap pengguna.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ TESTIMONIAL ════════════════════════════════════════ -->
+<section class="section section-soft" id="testimoni">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Kata Mereka</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">Pengalaman nyata dari <em>mahasiswa sepertimu</em></h2>
+    <div class="testi-slider" data-anim="fade-up" data-delay="200">
+
+      <!-- Helper: bintang SVG -->
+      <div class="testi-card active">
+        <div class="testi-stars" id="stars1"></div>
+        <p>"Saya tidak menyangka secepat itu dapat respons. Konselor benar-benar memahami tekanan skripsi yang saya rasakan. Sekarang saya jauh lebih tenang."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:#EAF3EE;color:#7C9E8A">A</div>
+          <div><strong>Andi F.</strong><small>Mahasiswa FMIPA, 2021</small></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars" id="stars2"></div>
+        <p>"Saya sempat ragu untuk cerita karena takut diketahui. Tapi dengan fitur anonim, saya akhirnya berani. Bu Sari sangat empatik dan profesional."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:#F0EDF8;color:#9B8EC4">B</div>
+          <div><strong>Bunga R.</strong><small>Mahasiswa FEB, 2021</small></div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-stars" id="stars3"></div>
+        <p>"Platform ini menyelamatkan saya dari jerat pinjol. Mbak Rizki tidak hanya mendengarkan tapi memberikan solusi konkret. Alhamdulillah sudah selesai."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:#FDF0EC;color:#E8836A">J</div>
+          <div><strong>Jasmine O.</strong><small>Mahasiswa FK, 2023</small></div>
+        </div>
+      </div>
+
+      <div class="testi-nav">
+        <button class="testi-dot active" onclick="goTesti(0)"></button>
+        <button class="testi-dot" onclick="goTesti(1)"></button>
+        <button class="testi-dot" onclick="goTesti(2)"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ FAQ ════════════════════════════════════════════════ -->
+<!-- ══ STATISTIK UX INTERAKTIF ════════════════════════════════ -->
+<section class="section section-soft" id="statistik">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Data & Statistik</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">
+      Apa kata pengguna tentang<br><em>After Class?</em>
+    </h2>
+    <p style="text-align:center;color:var(--text-muted);font-size:15px;max-width:520px;margin:0 auto 2.5rem;line-height:1.7" data-anim="fade-up" data-delay="150">
+      Berdasarkan penilaian dari <strong>10 responden mahasiswa</strong> menggunakan skala Likert 1–5. Skor UX keseluruhan: <strong style="color:var(--sage)">75.71%</strong>
+    </p>
+
+    <!-- Tab switcher -->
+    <div style="display:flex;justify-content:center;margin-bottom:2rem" data-anim="fade-up" data-delay="200">
+      <div style="display:flex;gap:4px;background:white;border:1px solid var(--border);border-radius:100px;padding:4px">
+        <button class="stat-tab active" onclick="switchStatTab('mean',this)">Rata-rata (Mean)</button>
+        <button class="stat-tab" onclick="switchStatTab('skorux',this)">Skor Indeks UX</button>
+        <button class="stat-tab" onclick="switchStatTab('frekuensi',this)">Distribusi Jawaban</button>
+        <button class="stat-tab" onclick="switchStatTab('korelasi',this)">Korelasi</button>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div data-anim="fade-up" data-delay="250">
+
+      <!-- Mean tab -->
+      <div class="stat-panel active" id="panel-mean">
+        <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
+          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.35rem">Mean (Rata-rata) per Aspek</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.75rem">Skala 1–5. Semakin tinggi semakin baik.</div>
+          <div id="chartMean"></div>
+        </div>
+      </div>
+
+      <!-- Skor UX tab -->
+      <div class="stat-panel" id="panel-skorux">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
+            <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.35rem">Skor Indeks UX per Aspek</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.75rem">Dari maksimal 100%. Aspek dengan skor rendah = prioritas perbaikan.</div>
+            <div id="chartSkorUX"></div>
+          </div>
+          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
+            <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.35rem">Skor UX Keseluruhan</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Gabungan semua aspek. Target ideal ≥ 80%.</div>
+            <div id="chartDonutUX" style="display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap;padding:1rem 0">
+              <!-- Donut SVG dirender JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frekuensi tab -->
+      <div class="stat-panel" id="panel-frekuensi">
+        <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
+          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.35rem">Distribusi Frekuensi Jawaban</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.75rem">Jumlah responden yang memilih tiap skala (1–5) per aspek. n=10.</div>
+          <div id="chartFrekuensi" style="overflow-x:auto"></div>
+          <!-- Legend -->
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;justify-content:center">
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:#E8836A"></div>Skala 1</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:#E8A87C"></div>Skala 2</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:#D4A843"></div>Skala 3</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:#7C9E8A"></div>Skala 4</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:3px;background:#5C7A68"></div>Skala 5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Korelasi tab -->
+      <div class="stat-panel" id="panel-korelasi">
+        <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
+          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.35rem">Analisis Korelasi</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Kekuatan hubungan antar aspek dengan kepuasan pengguna (r Pearson).</div>
+          <div style="background:var(--surface-2);border-radius:var(--r-sm);padding:.875rem 1.25rem;margin-bottom:1.5rem;font-size:12.5px;color:var(--text-muted);display:flex;gap:1.5rem;flex-wrap:wrap">
+            <span><strong style="color:var(--sage)">0.80–1.00</strong> Sangat Kuat</span>
+            <span><strong style="color:#7C9E8A">0.60–0.79</strong> Kuat</span>
+            <span><strong style="color:var(--amber)">0.40–0.59</strong> Sedang</span>
+            <span><strong style="color:#E8A87C">0.20–0.39</strong> Lemah</span>
+            <span><strong style="color:var(--coral)">0.00–0.19</strong> Sangat Lemah</span>
+          </div>
+          <div id="chartKorelasi"></div>
+        </div>
+      </div>
+
+    </div><!-- /charts -->
+
+    <!-- Summary box -->
+    <div style="background:linear-gradient(135deg,var(--dark),#2D4535);border-radius:var(--r-xl);padding:2rem;margin-top:2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;text-align:center" data-anim="fade-up" data-delay="300">
+      <div>
+        <div style="font-family:var(--font-serif);font-size:2.5rem;color:white;font-weight:600" data-count-ux="75.71">0</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px">% Skor UX Keseluruhan</div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-serif);font-size:2.5rem;color:var(--sage-light);font-weight:600">4.4</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px">/ 5 — Skor Tertinggi (Info Konselor)</div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-serif);font-size:2.5rem;color:#F5C842;font-weight:600">r=0.916</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px">Korelasi Tertinggi (Booking→Kepuasan)</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="container container-sm">
+    <div class="section-label" data-anim="fade-up">FAQ</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">Pertanyaan yang <em>sering ditanya</em></h2>
+    <div class="faq-list" data-anim="fade-up" data-delay="200">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Apakah cerita saya benar-benar dirahasiakan?
+          <span class="faq-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </span>
+        </button>
+        <div class="faq-a">Ya, 100%. Semua data dienkripsi dan konselor diwajibkan menjaga kerahasiaan. Kamu juga bisa memilih mode anonim di mana identitasmu tidak akan terungkap sama sekali.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Apakah layanan ini gratis?
+          <span class="faq-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </span>
+        </button>
+        <div class="faq-a">Ya, layanan konseling sebaya ini sepenuhnya gratis untuk mahasiswa terdaftar. Kuesioner mental health juga dapat digunakan tanpa registrasi.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Berapa lama biasanya konselor merespons?
+          <span class="faq-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </span>
+        </button>
+        <div class="faq-a">Konselor kami merespons rata-rata dalam 24 jam. Untuk kasus dengan urgensi kritis, respons diprioritaskan dalam 2-4 jam.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Bisa tidak cerita lewat video atau audio?
+          <span class="faq-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </span>
+        </button>
+        <div class="faq-a">Ya! Kami menyediakan fitur upload video dan audio bagi kamu yang lebih nyaman bercerita secara lisan. File dienkripsi dan hanya bisa diakses oleh konselormu.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Apa yang terjadi jika saya memberikan rating bintang 1?
+          <span class="faq-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </span>
+        </button>
+        <div class="faq-a">Sistem kami akan otomatis meminta detail ketidakpuasanmu dan meneruskan ke tim pengembangan sebagai prioritas perbaikan. Setiap feedback bintang 1 ditindaklanjuti serius.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═════ STATISTIK PLATFORM ══════════════════════════════════ -->
+<section class="section section-soft" id="statistik">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Kata Pengguna Kami</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">
+      Bagaimana mahasiswa <em>menilai platform ini?</em>
+    </h2>
+    <p style="color:var(--text-mid);font-size:15px;max-width:500px;margin:0 auto 2.5rem;text-align:center;line-height:1.7" data-anim="fade-up" data-delay="150">
+      Hasil penilaian langsung dari mahasiswa. Diperbarui secara <strong style="color:var(--sage)">real-time</strong>.
+    </p>
+
+    <!-- ── 3 angka utama ── -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2.5rem;max-width:700px;margin:0 auto 2.5rem" data-anim="fade-up" data-delay="200">
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--sage);line-height:1;margin-bottom:6px" id="statSkorUX">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Skor Kepuasan</div>
+        <div style="font-size:12px;color:var(--text-muted)">dari skala penilaian maksimum</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--amber);line-height:1;margin-bottom:6px" id="statRataRata">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Rata-rata Penilaian</div>
+        <div style="font-size:12px;color:var(--text-muted)">dari semua aspek yang dinilai</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:#9B8EC4;line-height:1;margin-bottom:6px" id="statResponden">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Total Pengguna Menilai</div>
+        <div style="font-size:12px;color:var(--text-muted)">mahasiswa yang sudah mengisi</div>
+      </div>
+    </div>
+
+    <!-- ── Filter bintang + bar aspek ── -->
+    <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem;margin-bottom:1.5rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="250">
+
+      <!-- Header + filter -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <div>
+          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.25rem">Penilaian per Fitur</div>
+          <div style="font-size:13px;color:var(--text-muted)" id="filterDesc">Semua responden</div>
+        </div>
+        <!-- Filter bintang -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:600;color:var(--text-muted)">Filter kepuasan:</span>
+          <div style="display:flex;gap:4px" id="starFilters">
+            <button class="star-filter-btn active" onclick="filterBintang(0,this)" data-val="0"
+              style="padding:5px 12px;border-radius:100px;border:1.5px solid var(--sage);
+              background:var(--sage);color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">
+              Semua
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(5,this)" data-val="5"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>5
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(4,this)" data-val="4"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(3,this)" data-val="3"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>3
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(2,this)" data-val="2"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>2
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(1,this)" data-val="1"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>1
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar aspek -->
+      <div id="pubAspekBars" style="display:flex;flex-direction:column;gap:12px">
+        <div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" style="animation:spin .8s linear infinite;display:inline-block;margin-bottom:6px">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg><br>Memuat data...
+        </div>
+      </div>
+
+      <!-- Badge real-time -->
+      <div style="margin-top:1rem;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--sage);animation:blink 2s infinite"></div>
+        Data diperbarui secara real-time
+      </div>
+    </div>
+
+    <!-- ── 3 insight cards ── -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="300">
+      <div style="background:var(--sage-pale);border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Fitur Terbaik</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--sage)">Info Konselor</strong> mendapat nilai tertinggi — mahasiswa merasa profil konselor sangat membantu keputusan mereka.</div>
+      </div>
+      <div style="background:var(--amber-pale);border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Paling Berpengaruh</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--amber)">Kuesioner & Booking</strong> paling besar pengaruhnya terhadap kepuasan pengguna.</div>
+      </div>
+      <div style="background:#F0EDF8;border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Terus Ditingkatkan</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:#9B8EC4">Mood Tracker & Kejelasan Info</strong> dalam proses peningkatan berdasarkan masukan pengguna.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .aspek-bar-row { display:flex;align-items:center;gap:12px; }
+  .aspek-bar-name { font-size:13px;font-weight:600;color:var(--text);width:160px;flex-shrink:0; }
+  .aspek-bar-stars { display:flex;gap:3px;flex-shrink:0; }
+  .aspek-bar-track { flex:1;height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden; }
+  .aspek-bar-fill  { height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+  .aspek-bar-num   { font-size:12px;font-weight:700;color:var(--text-muted);min-width:28px;text-align:right; }
+  .star-filter-btn { transition:all .2s; }
+  .star-filter-btn.active { border-color:var(--sage)!important;background:var(--sage)!important;color:white!important; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+  @keyframes spin  { to{transform:rotate(360deg)} }
+</style>
+
+
+<!-- ═════ CTA BOTTOM ═════════════════════════════════════════ -->
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-box" data-anim="fade-up">
+      <h2>Siap untuk mulai bercerita?</h2>
+      <p>Bergabung dengan ratusan mahasiswa yang sudah merasakan manfaatnya. Tidak perlu malu, tidak perlu takut.</p>
+      <div class="cta-actions">
+        <a href="pages/konselor-list.html" class="btn-cta-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Lihat Konselor Dulu
+        </a>
+        <a href="pages/register.html" class="btn-cta-solid">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          Daftar Sekarang — Gratis
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ FOOTER ════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <div class="footer-logo-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          After<strong>Class</strong>
+        </div>
+        <p>Platform digital konseling sebaya untuk mahasiswa. Aman, anonimus, dan terpercaya.</p>
+        <p style="margin-top:0.5rem;font-size:12px;color:#8FA896">Versi MVP 1.0 · Sprint 1 &amp; 2</p>
+      </div>
+
+      <div class="footer-links">
+        <strong>Platform</strong>
+        <a href="pages/konselor-list.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Profil Konselor
+        </a>
+        <a href="pages/kuesioner.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          Kuesioner Mental
+        </a>
+        <a href="pages/login.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          Login
+        </a>
+        <a href="pages/register.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          Daftar
+        </a>
+      </div>
+
+      <div class="footer-links">
+        <strong>Admin</strong>
+        <a href="pages/admin/login-admin.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Login Admin
+        </a>
+        <a href="pages/admin/dashboard.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="pages/admin/backlog.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+          Backlog RICE
+        </a>
+      </div>
+
+      <div class="footer-links">
+        <strong>Konselor</strong>
+        <a href="pages/konselor/login-konselor.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          Login Konselor
+        </a>
+        <a href="pages/konselor/dashboard.html">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Dashboard
+        </a>
+      </div>
+
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 After Class · Mengadopsi Panduan PPKS · Semua hak dilindungi</p>
+      <p style="display:flex;align-items:center;gap:5px">
+        Dibuat dengan
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--coral)" stroke="var(--coral)" stroke-width="1"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        untuk mahasiswa Indonesia
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script>
+
+// ── Navbar smart: deteksi session aktif ──────────────────────
+(function() {
+  const user = KS.getUser();
+  if (!user.id) return; // belum login, navbar normal
+
+  // Sudah login → ganti tombol Masuk/Daftar jadi tombol Dashboard + Keluar
+  const navCta = document.querySelector('.nav-cta');
+  if (!navCta) return;
+
+  const dashURL = user.role === 'konselor'
+    ? 'pages/konselor/dashboard.html'
+    : 'pages/user/dashboard.html';
+
+  const firstName = (user.nama || 'User').split(' ')[0];
+  const inisial   = (user.nama || 'U').charAt(0).toUpperCase();
+
+  navCta.innerHTML = `
+    <a href="${dashURL}" style="
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 16px;border-radius:100px;
+      background:var(--sage-pale);color:var(--sage);
+      font-size:13px;font-weight:700;text-decoration:none;
+      border:1.5px solid rgba(124,158,138,.3);
+      transition:all .2s;
+    " onmouseover="this.style.background='var(--sage)';this.style.color='white'"
+      onmouseout="this.style.background='var(--sage-pale)';this.style.color='var(--sage)'">
+      <span style="width:26px;height:26px;border-radius:8px;background:var(--sage);
+        color:white;display:inline-flex;align-items:center;justify-content:center;
+        font-size:12px;font-weight:800">${inisial}</span>
+      ${firstName}
+    </a>
+    <button onclick="KS.logout();window.location.reload()" style="
+      padding:8px 14px;border-radius:100px;border:1.5px solid var(--border);
+      background:white;font-family:inherit;font-size:13px;font-weight:600;
+      color:var(--text-muted);cursor:pointer;transition:all .2s;
+    " onmouseover="this.style.borderColor='var(--coral)';this.style.color='var(--coral)'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+      Keluar
+    </button>`;
+
+  // Sembunyikan link Masuk/Daftar di mobile nav juga
+  const mobileNav = document.getElementById('mobileNav');
+  if (mobileNav) {
+    const existing = mobileNav.innerHTML;
+    mobileNav.innerHTML = `
+      <a href="${dashURL}">Dashboard</a>
+      <a href="pages/konselor-list.html">Lihat Konselor</a>
+      <a href="#" onclick="KS.logout();window.location.reload();return false">Keluar</a>`;
+  }
+})();
+
+// ── Helper: render bintang SVG ────────────────────────────
+function renderStarsSVG(n, total=5) {
+  return Array.from({length:total}, (_,i) =>
+    `<svg width="16" height="16" viewBox="0 0 24 24"
+      fill="${i<n?'var(--amber)':'rgba(255,255,255,0.2)'}"
+      stroke="${i<n?'var(--amber)':'rgba(255,255,255,0.3)'}"
+      stroke-width="1">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>`
+  ).join('');
+}
+
+// Isi bintang di setiap testimonial
+['stars1','stars2','stars3'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = renderStarsSVG(5);
+});
+
+// ── Konselor Preview ──────────────────────────────────────
+// ── Stats hero: kalkulasi dari DUMMY.konselor ─────────────────
+(function() {
+  if (typeof DUMMY === 'undefined') return;
+  const totalK    = DUMMY.konselor.reduce((s,k) => s + k.total_kasus, 0);
+  const totalKons = DUMMY.konselor.length;
+  const avgR      = DUMMY.konselor.reduce((s,k) => s + k.avg_rating, 0) / DUMMY.konselor.length;
+  const kepuasan  = Math.round((avgR / 5) * 100);
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const lbl = el.closest('.trust-item')?.querySelector('small')?.textContent?.toLowerCase() || '';
+    if (lbl.includes('kasus'))    { el.dataset.count = totalK;    el.textContent = '0'; }
+    if (lbl.includes('konselor')) { el.dataset.count = totalKons; el.textContent = '0'; }
+    if (lbl.includes('kepuasan')) { el.dataset.count = kepuasan;  el.textContent = '0'; }
+  });
+})();
+
+// ── Konselor Preview — top 3 dari DUMMY.konselor ──────────────
+const konselorDummy = typeof DUMMY !== 'undefined'
+  ? [...DUMMY.konselor].sort((a,b) => b.grading_score - a.grading_score).slice(0,3)
+  : [
+    { nama:'Aditya Pratama, M.Psi',    spesialisasi:['Akademik','Stres','Burnout'],     avg_rating:4.72, total_kasus:127, grading_score:193.96, inisial:'AP', color:'#EAF3EE', tc:'#7C9E8A' },
+    { nama:'Sari Dewi Lestari, S.Psi', spesialisasi:['PPKS','Kekerasan','Relasi'],      avg_rating:4.85, total_kasus:98,  grading_score:155.68, inisial:'SD', color:'#F0EDF8', tc:'#9B8EC4' },
+    { nama:'Bima Wicaksono, M.Psi',    spesialisasi:['Kecemasan','Adaptasi','Depresi'], avg_rating:4.61, total_kasus:84,  grading_score:134.01, inisial:'BW', color:'#FDF0EC', tc:'#E8836A' },
+  ];
+
+const starIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) => `
+  <div class="konselor-preview-card">
+    <div class="kp-avatar" style="background:${k.color};color:${k.tc}">${k.inisial}</div>
+    <div class="kp-rank">#${i+1}</div>
+    <h3>${k.nama}</h3>
+    <div class="kp-tags">${k.spesialisasi.map(s=>`<span>${s}</span>`).join('')}</div>
+    <div class="kp-stats">
+      <div>
+        <strong style="display:flex;align-items:center;gap:3px;justify-content:center">
+          ${starIcon} ${k.avg_rating}
+        </strong>
+        <small>Rating</small>
+      </div>
+      <div><strong>${k.total_kasus}</strong><small>Kasus</small></div>
+      <div><strong>${k.grading_score}</strong><small>Score</small></div>
+    </div>
+    <a href="pages/konselor-list.html" class="kp-btn">Lihat Profil</a>
+  </div>
+`).join('');
+
+// ── STATISTIK PLATFORM — Real-time dari Firestore ────────────
+(function() {
+  const LABELS = ['Login & Akses','Kuesioner Mental','Kejelasan Info',
+                  'Booking Jadwal','Info Konselor','Mood Tracker','Kepuasan'];
+  const KEYS   = ['login','kuesioner','kejelasan','booking','konselor','mood','kepuasan'];
+  const S_KEYS = ['s_login','s_kuesioner','s_kejelasan','s_booking','s_konselor','s_mood','s_kepuasan'];
+
+  let allData      = []; // semua data dari Firestore
+  let activeFilter = 0;  // 0 = semua, 1-5 = filter kepuasan
+
+  // ── Filter bintang ──────────────────────────────────────
+  window.filterBintang = function(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.star-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const filtered = val === 0
+      ? allData
+      : allData.filter(d => d.s_kepuasan === val || d.kepuasan === val);
+
+    const desc = val === 0
+      ? `Semua responden (${allData.length} data)`
+      : `Filter kepuasan ${val} bintang (${filtered.length} data)`;
+    const descEl = document.getElementById('filterDesc');
+    if (descEl) descEl.textContent = desc;
+
+    renderAspekBars(filtered);
+    updateStatCards(filtered);
+  };
+
+  // ── Render bar per aspek ────────────────────────────────
+  function renderAspekBars(data) {
+    const el = document.getElementById('pubAspekBars');
+    if (!el) return;
+
+    if (!data.length) {
+      el.innerHTML = `<div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">
+        Tidak ada data untuk filter ini.</div>`;
+      return;
+    }
+
+    // Hitung mean per aspek
+    const means = S_KEYS.map((key, i) => {
+      const vals = data.map(d => d[key] || d.jawaban?.[KEYS[i]]).filter(v => v);
+      return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+    });
+
+    const clrFn = v => v >= 4.3 ? 'var(--sage)' : v >= 4.0 ? '#A8C8B8' : 'var(--amber)';
+
+    el.innerHTML = LABELS.map((lbl, i) => {
+      const val  = means[i];
+      const pct  = (val / 5) * 100;
+      const clr  = clrFn(val);
+      const full = Math.floor(val);
+      const stars = Array.from({length:5}, (_,si) => {
+        const f = si < full ? 'var(--amber)' : 'var(--surface-2)';
+        const s = si < full ? 'var(--amber)' : 'var(--border)';
+        return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${f}" stroke="${s}" stroke-width="1">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }).join('');
+
+      return `<div class="aspek-bar-row">
+        <div class="aspek-bar-name">${lbl}</div>
+        <div class="aspek-bar-stars">${stars}</div>
+        <div class="aspek-bar-track">
+          <div class="aspek-bar-fill" style="width:0%;background:${clr}" data-w="${pct}"></div>
+        </div>
+        <div class="aspek-bar-num">${val > 0 ? val.toFixed(1) : '—'}</div>
+      </div>`;
+    }).join('');
+
+    // Animasi bar
+    setTimeout(() => {
+      el.querySelectorAll('.aspek-bar-fill').forEach(b => {
+        b.style.width = b.dataset.w + '%';
+      });
+    }, 100);
+  }
+
+  // ── Update stat cards ───────────────────────────────────
+  function updateStatCards(data) {
+    const total = data.length;
+    if (!total) {
+      document.getElementById('statSkorUX').textContent    = '—';
+      document.getElementById('statRataRata').textContent  = '—';
+      document.getElementById('statResponden').textContent = '0';
+      return;
+    }
+
+    // Rata-rata semua aspek
+    const allVals = data.flatMap(d =>
+      S_KEYS.map((k,i) => d[k] || d.jawaban?.[KEYS[i]]).filter(v => v)
+    );
+    const avg     = allVals.reduce((a,b)=>a+b,0) / allVals.length;
+    const skorUX  = Math.round((avg/5)*100);
+
+    document.getElementById('statSkorUX').textContent    = skorUX + '%';
+    document.getElementById('statRataRata').textContent  = avg.toFixed(1) + ' / 5';
+    document.getElementById('statResponden').textContent = total;
+  }
+
+  // ── Load dari Firestore + real-time listener ────────────
+  async function initStatistik() {
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getFirestore,
+              collection,
+              onSnapshot }    = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+      const app = initializeApp({
+        apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
+        authDomain:"after-class-671df.firebaseapp.com",
+        projectId:"after-class-671df",
+        storageBucket:"after-class-671df.firebasestorage.app",
+        messagingSenderId:"620322321596",
+        appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
+      });
+      const db = getFirestore(app);
+
+      // onSnapshot — update otomatis saat ada data baru masuk
+      onSnapshot(collection(db, 'survey_ux'), (snap) => {
+        allData = snap.docs
+          .map(d => d.data())
+          .filter(d => d.tipe === 'mahasiswa');
+
+        // Re-render dengan filter aktif
+        const filtered = activeFilter === 0
+          ? allData
+          : allData.filter(d => d.s_kepuasan === activeFilter || d.kepuasan === activeFilter);
+
+        renderAspekBars(filtered);
+        updateStatCards(filtered);
+
+        // Update desc
+        const descEl = document.getElementById('filterDesc');
+        if (descEl && activeFilter === 0) {
+          descEl.textContent = `Semua responden (${allData.length} data)`;
+        }
+      });
+
+    } catch(err) {
+      console.warn('Firestore gagal, pakai DUMMY:', err.message);
+      // Fallback ke data dummy
+      const dummyData = [
+        {s_login:4,s_kuesioner:5,s_kejelasan:4,s_booking:4,s_konselor:5,s_mood:4,s_kepuasan:5},
+        {s_login:3,s_kuesioner:4,s_kejelasan:3,s_booking:4,s_konselor:4,s_mood:3,s_kepuasan:4},
+        {s_login:5,s_kuesioner:5,s_kejelasan:4,s_booking:5,s_konselor:5,s_mood:5,s_kepuasan:5},
+        {s_login:4,s_kuesioner:3,s_kejelasan:3,s_booking:3,s_konselor:4,s_mood:3,s_kepuasan:3},
+        {s_login:5,s_kuesioner:4,s_kejelasan:5,s_booking:5,s_konselor:5,s_mood:4,s_kepuasan:5},
+        {s_login:3,s_kuesioner:3,s_kejelasan:2,s_booking:3,s_konselor:3,s_mood:2,s_kepuasan:3},
+        {s_login:4,s_kuesioner:4,s_kejelasan:4,s_booking:4,s_konselor:4,s_mood:4,s_kepuasan:4},
+        {s_login:5,s_kuesioner:5,s_kejelasan:5,s_booking:5,s_konselor:5,s_mood:5,s_kepuasan:5},
+        {s_login:3,s_kuesioner:4,s_kejelasan:3,s_booking:4,s_konselor:4,s_mood:3,s_kepuasan:4},
+        {s_login:4,s_kuesioner:4,s_kejelasan:4,s_booking:4,s_konselor:5,s_mood:4,s_kepuasan:4},
+      ];
+      allData = dummyData;
+      renderAspekBars(dummyData);
+      updateStatCards(dummyData);
+    }
+  }
+
+  // Jalankan saat section statistik masuk viewport
+  const statSection = document.getElementById('statistik');
+  if (statSection) {
+    const obs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        initStatistik();
+        obs.disconnect();
+      }
+    }, { threshold: 0.1 });
+    obs.observe(statSection);
+  }
+})();
+
+
+// ── Testimonial Auto Slide────
+let testiIdx = 0;
+function goTesti(idx) {
+  document.querySelectorAll('.testi-card').forEach((c,i) => c.classList.toggle('active', i===idx));
+  document.querySelectorAll('.testi-dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+  testiIdx = idx;
+}
+setInterval(() => goTesti((testiIdx+1) % 3), 5000);
+
+// ── FAQ override (pakai + SVG, bukan teks) ───────────────
+// toggleFaq sudah ada di main.js — tapi kita override agar
+// rotate icon SVG, bukan karakter "+"
+window.toggleFaq = function(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+  if (!isOpen) {
+    answer.classList.add('open');
+    btn.classList.add('open');
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STATISTIK UX INTERAKTIF — index.html
+//  Data dummy dari: DATA_PENGGUNA_DAN_KONSELOR_KELOMPOK_SEHARI.xlsx
+// ═══════════════════════════════════════════════════════════
+(function() {
+  // ── Data dari Excel ───────────────────────────────────────
+  const ASPEK = ['Login','Kuesioner','Kejelasan Info','Booking','Info Konselor','Mood Tracker','Kepuasan'];
+  const KEYS  = ['login','kuesioner','kejelasan','booking','konselor','mood','kepuasan'];
+  const MEAN  = [4.0, 4.1, 3.7, 4.1, 4.4, 3.7, 4.2];
+  const STDEV = [0.817, 0.738, 0.949, 0.738, 0.707, 1.0, 0.782];
+  const SKRUX = [75.0, 77.5, 67.5, 77.5, 85.0, 67.5, 80.0];
+  const FREQ  = { // [skala1..skala5]
+    login:     [0,0,3,4,3],
+    kuesioner: [0,0,2,5,3],
+    kejelasan: [0,1,3,4,2],
+    booking:   [0,0,2,5,3],
+    konselor:  [0,0,1,4,5],
+    mood:      [0,1,3,4,2],
+    kepuasan:  [0,0,2,4,4],
+  };
+  const KORELASI = [
+    {pair:'Kuesioner → Kepuasan',    r:0.916, kekuatan:'Sangat Kuat'},
+    {pair:'Booking → Kepuasan',      r:0.916, kekuatan:'Sangat Kuat'},
+    {pair:'Info Konselor → Kepuasan',r:0.846, kekuatan:'Sangat Kuat'},
+    {pair:'Kejelasan → Kepuasan',    r:0.831, kekuatan:'Sangat Kuat'},
+    {pair:'Mood Tracker → Kepuasan', r:0.831, kekuatan:'Sangat Kuat'},
+    {pair:'Login → Kuesioner',       r:0.553, kekuatan:'Sedang'},
+    {pair:'Kuesioner → Kejelasan',   r:0.683, kekuatan:'Kuat'},
+    {pair:'Booking → Info Konselor', r:0.775, kekuatan:'Kuat'},
+  ];
+  const CLR_KORELASI = {'Sangat Kuat':'var(--sage)','Kuat':'#7C9E8A','Sedang':'var(--amber)','Lemah':'#E8A87C','Sangat Lemah':'var(--coral)'};
+  const CLR_KORELASI_BG = {'Sangat Kuat':'#EAF3EE','Kuat':'#EAF3EE','Sedang':'var(--amber-pale)','Lemah':'#FDF0EC','Sangat Lemah':'var(--coral-pale)'};
+  const CLR_BAR   = 'var(--sage)';
+  const CLR_FREQ  = {1:'#E8836A',2:'#E8A87C',3:'#D4A843',4:'#7C9E8A',5:'#5C7A68'};
+
+  // ── Tab switcher ──────────────────────────────────────────
+  window.switchStatTab = function(id, btn) {
+    document.querySelectorAll('.stat-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.stat-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  };
+
+  // ── Render bar chart ──────────────────────────────────────
+  function barChart(elId, labels, values, maxVal, color, suffix, tooltipFn) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = labels.map((lbl,i) => {
+      const pct = Math.round((values[i]/maxVal)*100);
+      const tip = tooltipFn ? tooltipFn(i) : `${values[i]}${suffix}`;
+      return `
+        <div class="stat-bar-row">
+          <div class="stat-bar-label">${lbl}</div>
+          <div class="stat-bar-track" title="${tip}" style="position:relative">
+            <div class="stat-bar-fill" style="width:0%;background:${color}" data-pct="${pct}"></div>
+            <span style="position:absolute;top:-28px;left:${pct}%;transform:translateX(-50%);
+              background:var(--dark);color:white;font-size:10px;font-weight:700;
+              padding:2px 7px;border-radius:5px;white-space:nowrap;display:none" class="tip-label">${tip}</span>
+          </div>
+          <div class="stat-bar-val">${values[i]}${suffix}</div>
+        </div>`;
+    }).join('');
+    // Animate
+    requestAnimationFrame(() => {
+      el.querySelectorAll('.stat-bar-fill').forEach(b => { b.style.width = b.dataset.pct + '%'; });
+    });
+    // Tooltip hover
+    el.querySelectorAll('.stat-bar-track').forEach(t => {
+      t.addEventListener('mouseenter', () => { const tip = t.querySelector('.tip-label'); if(tip) tip.style.display='block'; });
+      t.addEventListener('mouseleave', () => { const tip = t.querySelector('.tip-label'); if(tip) tip.style.display='none'; });
+    });
+  }
+
+  // ── Render donut ──────────────────────────────────────────
+  function donutChart(elId, pct, color, size=120) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const r    = size * 0.35;
+    const circ = 2 * Math.PI * r;
+    const dash = (pct/100) * circ;
+    el.innerHTML = `
+      <div style="position:relative;width:${size}px;height:${size}px;flex-shrink:0">
+        <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="transform:rotate(-90deg)">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${r*0.45}"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${r*0.45}"
+            stroke-linecap="round"
+            stroke-dasharray="0 ${circ}"
+            style="transition:stroke-dasharray 1.4s cubic-bezier(.22,1,.36,1)"
+            data-dash="${dash}" data-total="${circ}"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-family:var(--font-serif);font-size:${size*0.175}px;font-weight:600;color:var(--dark);line-height:1">${pct}%</div>
+          <div style="font-size:${size*0.085}px;color:var(--text-muted);font-weight:600">UX Score</div>
+        </div>
+      </div>`;
+    requestAnimationFrame(() => {
+      el.querySelectorAll('circle[data-dash]').forEach(c => {
+        c.style.strokeDasharray = c.dataset.dash + ' ' + c.dataset.total;
+      });
+    });
+  }
+
+  // ── Render frekuensi ──────────────────────────────────────
+  function freqChart(elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const maxF = 5; // max responden = 10, tapi max per sel biasanya ≤5
+    el.innerHTML = `
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+        ${KEYS.map((k,i) => {
+          const bars = [1,2,3,4,5].map(s => {
+            const v   = FREQ[k][s-1];
+            const h   = Math.max(4, Math.round((v/5)*100));
+            return `<div class="freq-bar" style="width:14px;height:${h}px;background:${CLR_FREQ[s]}"
+              title="Skala ${s}: ${v} responden"></div>`;
+          }).join('');
+          return `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="display:flex;align-items:flex-end;gap:2px;height:100px">${bars}</div>
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;max-width:72px;line-height:1.3">${ASPEK[i]}</div>
+            </div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;justify-content:center">
+        ${[1,2,3,4,5].map(n => `
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)">
+            <div style="width:10px;height:10px;border-radius:3px;background:${CLR_FREQ[n]}"></div>
+            Skala ${n}
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ── Render korelasi ───────────────────────────────────────
+  function korelasiChart(elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = KORELASI.map(c => `
+      <div class="corr-row">
+        <div class="corr-label">${c.pair}</div>
+        <div class="corr-track">
+          <div class="corr-fill" style="width:0%;background:${CLR_KORELASI[c.kekuatan]}" data-pct="${c.r*100}"></div>
+        </div>
+        <div class="corr-val" style="color:${CLR_KORELASI[c.kekuatan]}">${c.r.toFixed(3)}</div>
+        <span class="corr-tag" style="background:${CLR_KORELASI_BG[c.kekuatan]};color:${CLR_KORELASI[c.kekuatan]}">${c.kekuatan}</span>
+      </div>`).join('');
+    requestAnimationFrame(() => {
+      el.querySelectorAll('.corr-fill').forEach(b => { b.style.width = b.dataset.pct + '%'; });
+    });
+  }
+
+  // ── Count-up animasi summary ──────────────────────────────
+  function countUp(el, target, suffix='') {
+    const dur  = 2000;
+    const step = target / (dur/16);
+    let cur = 0;
+    const t = setInterval(() => {
+      cur = Math.min(cur+step, target);
+      el.textContent = cur.toFixed(cur < 10 ? 2 : 0) + suffix;
+      if (cur >= target) clearInterval(t);
+    }, 16);
+  }
+
+  // ── IntersectionObserver untuk animasi saat masuk viewport ─
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      // Render semua chart
+      barChart('chartMean',   ASPEK, MEAN,  5,   CLR_BAR,        '', i => `Mean: ${MEAN[i]} | StDev: ${STDEV[i]}`);
+      barChart('chartSkorUX', ASPEK, SKRUX, 100, 'var(--amber)', '%', i => `Skor UX: ${SKRUX[i]}%`);
+      donutChart('chartDonutUX', 75.71, 'var(--sage)', 150);
+      freqChart('chartFrekuensi');
+      korelasiChart('chartKorelasi');
+      // Count-up summary
+      document.querySelectorAll('[data-count-ux]').forEach(el => {
+        countUp(el, parseFloat(el.dataset.countUx));
+        el.textContent += '%';
+      });
+      obs.disconnect();
+    });
+  }, {threshold: 0.2});
+
+  const target = document.getElementById('statistik');
+  if (target) obs.observe(target);
+})();
+</script>
+</body>
+</html>
