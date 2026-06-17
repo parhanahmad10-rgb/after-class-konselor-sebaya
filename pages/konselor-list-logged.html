@@ -30,7 +30,7 @@
   }
   .logged-topbar .tb-logo-icon {
     width: 26px; height: 26px; border-radius: 7px;
-    background: var(--sage); display: flex; align-items: center;
+    background: var(--white); display: flex; align-items: center;
     justify-content: center; color: white;
   }
   .logged-topbar .tb-user {
@@ -149,7 +149,7 @@
 
   <a href="../index.html" class="tb-logo">
     <div class="tb-logo-icon">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      <img src="../../assets/img/logo.png" style="width:20px;height:20px;object-fit:contain">
     </div>
     After<strong>Class</strong>
   </a>
@@ -262,10 +262,11 @@ const currentUser = KS.getUser();
 const userRole    = currentUser.role || 'user';
 const userName    = currentUser.nama || '';
 
-// URL kembali ke dashboard sesuai role
-const dashURL = userRole === 'konselor'
-  ? '../pages/konselor/dashboard.html'
-  : '../pages/user/dashboard.html';
+// URL kembali ke dashboard - pakai absolute path + cek localStorage role
+const storedRole = localStorage.getItem('ac_role') || userRole;
+const dashURL = storedRole === 'konselor'
+  ? '/pages/konselor/dashboard.html'
+  : '/pages/user/dashboard.html';
 
 // Set back button
 document.getElementById('backToDashboard').href = dashURL;
@@ -314,29 +315,31 @@ function getCardCTA(k, globalRank) {
   if (userRole === 'konselor') {
     // Konselor lihat dirinya sendiri
     if (currentUser.id && parseInt(currentUser.id) === k.id) {
-      return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+      return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail('${k.uid||k.id}')">
         Profil Saya
       </button>`;
     }
-    return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+    return `<button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail('${k.uid||k.id}')">
       Lihat Profil
     </button>`;
   }
   // Mahasiswa: bisa langsung booking
   return `
-    <button class="k-btn-action k-btn-primary" onclick="event.stopPropagation();bookingSesi(${k.id})">
+    <button class="k-btn-action k-btn-primary" onclick="event.stopPropagation();bookingSesi('${k.uid||k.id}')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
       Booking Sesi
     </button>
-    <button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail(${k.id})">
+    <button class="k-btn-action k-btn-secondary" onclick="event.stopPropagation();showDetail('${k.uid||k.id}')">
       Profil Lengkap
     </button>`;
 }
 
 function bookingSesi(konselorId) {
-  // Arahkan ke dashboard mahasiswa dan buka halaman kasus
-  localStorage.setItem('ks_booking_konselor_id', konselorId);
-  window.location.href = dashURL + '#kasus';
+  // Simpan konselor yang dipilih, arahkan ke form ceritakan masalah
+  localStorage.setItem('ks_booking_konselor_id', String(konselorId));
+  localStorage.setItem('ks_booking_konselor_nama', 
+    konselor.find(k=>(k.uid||k.id)===konselorId)?.nama || 'Konselor');
+  window.location.href = '/pages/user/dashboard.html#kasus';
   KS.track('konselor','booking_intent',null,{konselor_id:konselorId});
 }
 
@@ -348,7 +351,7 @@ function renderLeaderboard() {
     `<svg width="18" height="18" viewBox="0 0 24 24" fill="#CD7F32" stroke="#b06a20" stroke-width="1"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
   ];
   document.getElementById('leaderboardList').innerHTML = konselor.map((k,i) => `
-    <div class="lb-item" onclick="showDetail(${k.id})">
+    <div class="lb-item" onclick="showDetail('${k.uid||k.id}')">
       <div class="lb-pos ${['p1','p2','p3'][i]||'pn'}">${i<3?medalSVG[i]:i+1}</div>
       <div class="lb-avatar" style="background:${k.color};color:${k.tc}">${k.inisial}</div>
       <div class="lb-info">
@@ -374,7 +377,7 @@ function renderKonselor(filter='all') {
     const globalRank = konselor.findIndex(x=>x.id===k.id);
     const rankCls    = ['gold','silver','bronze'][globalRank] || '';
     return `
-    <div class="k-card" onclick="showDetail(${k.id})">
+    <div class="k-card" onclick="showDetail('${k.uid||k.id}')">
       <div class="k-top">
         <div class="k-avatar" style="background:${k.color};color:${k.tc}">${k.inisial}</div>
         <div style="flex:1">
@@ -408,8 +411,12 @@ function filterKonselor(filter, btn) {
 
 // ── Detail Modal ──────────────────────────────────────────
 function showDetail(id) {
-  activeKonselor = konselor.find(k=>k.id===id);
-  if (!activeKonselor) return;
+  // Cari dengan uid (Firestore) atau id (dummy)
+  activeKonselor = konselor.find(k => String(k.uid||k.id) === String(id));
+  if (!activeKonselor) {
+    activeKonselor = konselor.find(k => k.uid === id || String(k.id) === String(id));
+  }
+  if (!activeKonselor) { console.warn('Konselor tidak ditemukan:', id); return; }
   const k = activeKonselor;
   const dist = k.rating_distribusi || [{bintang:5,jumlah:35},{bintang:4,jumlah:5},{bintang:3,jumlah:1},{bintang:2,jumlah:1},{bintang:1,jumlah:0}];
   const maxRating = Math.max(...dist.map(r=>r.jumlah));
@@ -434,7 +441,7 @@ function showDetail(id) {
   // CTA di modal sesuai role
   const modalCTA = userRole === 'mahasiswa' || userRole === 'user'
     ? `<button class="btn btn-primary btn-full" style="margin-top:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px"
-         onclick="closeModal('konselorModal');bookingSesi(${k.id})">
+         onclick="closeModal('konselorModal');bookingSesi('${k.uid||k.id}')">
          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
          Booking Sesi dengan ${k.nama.split(',')[0]}
        </button>`
@@ -446,7 +453,11 @@ function showDetail(id) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
       <div style="display:flex;gap:1.25rem;align-items:flex-start">
-        <div class="k-avatar" style="background:${k.color};color:${k.tc};width:80px;height:80px;border-radius:20px;font-size:2rem">${k.inisial}</div>
+        <div class="k-avatar" style="background:${k.color||'#EAF3EE'};color:${k.tc||'#7C9E8A'};width:80px;height:80px;border-radius:20px;font-size:2rem;overflow:hidden">
+          ${k.foto_url
+            ? `<img src="${k.foto_url}" style="width:100%;height:100%;object-fit:cover;border-radius:20px">`
+            : (k.inisial || (k.nama||'?').charAt(0))}
+        </div>
         <div>
           <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);font-weight:600;margin-bottom:4px">${k.nama}</div>
           <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">${k.pendidikan||''}</div>
@@ -487,7 +498,7 @@ function showDetail(id) {
       <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Beri Rating Konselor Ini</h4>
       <div class="star-rating-row" id="modalStars">
         ${[1,2,3,4,5].map(n=>`
-          <button class="star-rate-btn" onclick="handleStar(${n},${k.id})" title="${n} bintang">
+          <button class="star-rate-btn" onclick="handleStar(${n},'${k.uid||k.id}')" title="${n} bintang">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--border-s)" stroke-width="1.5">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
@@ -583,5 +594,12 @@ document.head.appendChild(_s2);
 loadKonselor();
 KS.track('konselor_list_logged','page_load',null,{role:userRole});
 </script>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="../assets/js/firebase-config.js"></script>
 </body>
 </html>

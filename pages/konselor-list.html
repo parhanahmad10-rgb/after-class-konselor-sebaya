@@ -69,7 +69,23 @@
   .lb-score small { color:rgba(255,255,255,.45); font-size:11px; }
   .lb-stars { display:flex; align-items:center; gap:2px; margin-top:3px; }
 
-  /* ── Modal ── */
+  /* ── MOBILE ── */
+  @media (max-width:768px) {
+    .konselor-grid { grid-template-columns:1fr !important; gap:1rem !important; }
+    .k-card { padding:1.25rem !important; }
+    .k-avatar { width:56px !important; height:56px !important; font-size:1.4rem !important; }
+    .leaderboard-section { padding:1.5rem !important; border-radius:var(--r-lg) !important; }
+    .leaderboard-section h3 { font-size:1.3rem !important; }
+    .lb-item { padding:.75rem 1rem !important; }
+    .lb-score strong { font-size:1.1rem !important; }
+    .filter-bar { gap:.5rem !important; }
+    .filter-chip { padding:6px 12px !important; font-size:12px !important; }
+    .k-stats { padding:.875rem !important; }
+    .page-header { padding:2rem 1rem 1rem !important; }
+    .page-header h1 { font-size:1.6rem !important; }
+    .container { padding:0 1rem !important; }
+    main { padding:1.5rem 0 !important; }
+  }
   .modal-overlay { position:fixed; inset:0; background:rgba(26,40,32,.6); backdrop-filter:blur(4px); z-index:2000; display:none; align-items:center; justify-content:center; padding:1.5rem; }
   .modal-overlay.open { display:flex; animation:fadeIn .2s ease; }
   @keyframes fadeIn { from{opacity:0} to{opacity:1} }
@@ -102,8 +118,8 @@
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="../index.html" class="nav-logo">
-      <div style="width:28px;height:28px;border-radius:8px;background:var(--sage);display:flex;align-items:center;justify-content:center">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      <div style="width:28px;height:28px;border-radius:8px;background:var(--white);display:flex;align-items:center;justify-content:center">
+        <img src="../../assets/img/logo.png" style="width:20px;height:20px;object-fit:contain">
       </div>
       After<strong>Class</strong>
     </a>
@@ -287,7 +303,7 @@ function renderLeaderboard() {
   const posCls = ['p1','p2','p3'];
 
   document.getElementById('leaderboardList').innerHTML = konselor.map((k,i) => `
-    <div class="lb-item" onclick="showDetail(${k.id})">
+    <div class="lb-item" onclick="showDetail('${k.uid||k.id}')">
       <div class="lb-pos ${posCls[i]||'pn'}">
         ${i < 3 ? medalSVG[i] : i+1}
       </div>
@@ -313,7 +329,7 @@ function renderKonselor(filter = 'all') {
   );
 
   document.getElementById('konselorGrid').innerHTML = filtered.map(k => {
-    const globalRank = konselor.findIndex(x => x.id === k.id);
+    const globalRank = konselor.findIndex(x => (x.uid||x.id) === (k.uid||k.id));
     const rankCls = ['gold','silver','bronze'][globalRank] || '';
 
     return `
@@ -368,7 +384,7 @@ function filterKonselor(filter, btn) {
 
 // ── DETAIL MODAL ──────────────────────────────────────────
 function showDetail(id) {
-  activeKonselor = konselor.find(k => k.id === id);
+  activeKonselor = konselor.find(k => (k.uid||String(k.id)) === String(id));
   if (!activeKonselor) return;
   const k = activeKonselor;
 
@@ -456,7 +472,7 @@ function showDetail(id) {
       <h4 style="font-weight:700;color:var(--dark);margin-bottom:.75rem">Beri Rating Konselor Ini</h4>
       <div class="star-rating-row" id="modalStars">
         ${[1,2,3,4,5].map(n => `
-          <button class="star-rate-btn" onclick="handleStar(${n},${k.id})" title="${n} bintang">
+          <button class="star-rate-btn" onclick="handleStar(${n},'${k.uid||k.id}')" title="${n} bintang">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--surface-2)" stroke="var(--border-s)" stroke-width="1.5">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
@@ -576,5 +592,12 @@ document.head.appendChild(_s);
 
 loadKonselor();
 </script>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="../assets/js/firebase-config.js"></script>
 </body>
 </html>

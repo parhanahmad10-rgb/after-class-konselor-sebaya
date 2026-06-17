@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "chat_messages": {
+      "$roomId": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}

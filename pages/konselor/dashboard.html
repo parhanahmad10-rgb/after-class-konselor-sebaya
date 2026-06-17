@@ -4,992 +4,1713 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Konselor — After Class</title>
-<link rel="stylesheet" href="../../assets/css/main.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
 <style>
-  /* ── LAYOUT ── */
-  body { margin:0; padding:0; }
-  .app-layout { display:flex; min-height:100vh; }
-  .sidebar {
-    background:linear-gradient(180deg,#2C3A30,#1A2820);
-    position:fixed; left:0; top:0; bottom:0; width:260px;
-    display:flex; flex-direction:column;
-    padding:1.75rem 1.25rem; z-index:100; overflow-y:auto;
-    flex-shrink:0;
-  }
-  .main-area {
-    margin-left:260px;
-    width:calc(100% - 260px);
-    flex:1;
-    min-width:0;
-    background:var(--surface);
-    min-height:100vh;
-    overflow-x:hidden;
-    box-sizing:border-box;
-  }
-  .sidebar-logo { font-family:var(--font-serif); font-size:1.15rem; color:white; display:flex; align-items:center; gap:8px; margin-bottom:2rem; text-decoration:none; }
-  .sidebar-logo-icon { width:30px; height:30px; border-radius:8px; background:var(--sage); display:flex; align-items:center; justify-content:center; color:white; flex-shrink:0; }
-  .konselor-badge { background:var(--sage); color:white; font-size:9px; font-weight:800; padding:2px 7px; border-radius:100px; text-transform:uppercase; letter-spacing:0.08em; }
-  .sidebar-profile { background:rgba(124,158,138,0.15); border:1px solid rgba(124,158,138,0.25); border-radius:var(--r-lg); padding:1.25rem; margin-bottom:2rem; text-align:center; }
-  .profile-avatar { width:64px; height:64px; border-radius:18px; background:var(--sage); display:flex; align-items:center; justify-content:center; font-weight:800; color:white; font-size:24px; margin:0 auto 0.75rem; }
-  .profile-name { font-weight:700; color:white; font-size:14px; margin-bottom:2px; }
-  .profile-score { font-family:var(--font-serif); font-size:1.4rem; color:var(--sage-light); font-weight:600; }
-  .profile-score-label { font-size:10px; color:rgba(255,255,255,0.4); }
-  .sidebar-nav { display:flex; flex-direction:column; gap:2px; flex:1; }
-  .nav-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:var(--r-sm); color:rgba(255,255,255,0.55); font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; text-decoration:none; border:none; background:none; font-family:var(--font); width:100%; text-align:left; }
-  .nav-item:hover { background:rgba(255,255,255,0.08); color:white; }
-  .nav-item.active { background:var(--sage); color:white; }
-  .nav-icon { width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; opacity:0.75; }
-  .nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity:1; }
-  .nav-badge { margin-left:auto; background:var(--coral); color:white; font-size:10px; font-weight:800; padding:2px 7px; border-radius:100px; }
-  .nav-section-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:rgba(255,255,255,0.2); padding:8px 14px 4px; margin-top:0.75rem; }
-  .topbar-k { height:64px; background:white; border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 2rem; gap:1rem; position:sticky; top:0; z-index:50; }
-  .notif-btn { position:relative; width:38px; height:38px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); transition:all 0.2s; }
-  .notif-btn:hover { border-color:var(--sage); color:var(--sage); background:var(--sage-pale); }
-  .notif-dot { position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:var(--coral); border-radius:50%; font-size:9px; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; border:2px solid white; }
-  .page-content { padding:2rem; max-width:100%; box-sizing:border-box; }
-  .page { display:none; animation:fadeSlideUp 0.35s ease; }
-  .page.active { display:block; }
-  @keyframes fadeSlideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#1A2820;--sage:#5C7A68;--sage-d:#3D5A4A;--sage-pale:#EAF3EE;
+  --sage-light:#9DB5A5;--amber:#D4A843;--amber-pale:#FDF6E3;
+  --coral:#E8836A;--coral-pale:#FDF0EC;--surface:#F5F5F0;
+  --surface-2:#EEEDE8;--border:#E0E0D8;--border-s:#C8C8BE;
+  --text:#2C3A30;--text-mid:#4A5E50;--text-muted:#8A9E92;
+  --shadow:0 2px 8px rgba(26,40,32,.08);--shadow-lg:0 8px 32px rgba(26,40,32,.12);
+  --r:10px;--r-sm:7px;--r-lg:14px;--r-xl:18px;
+  --font:'Plus Jakarta Sans',sans-serif;--font-serif:'Fraunces',serif;
+}
+body{font-family:var(--font);background:var(--surface);color:var(--text)}
 
-  /* GRADING CARD */
-  .grading-card { background:linear-gradient(135deg,var(--dark),#3A5040); border-radius:var(--r-xl); padding:2.5rem; color:white; position:relative; overflow:hidden; margin-bottom:2rem; }
-  .grading-card::after { content:''; position:absolute; right:-60px; top:-60px; width:280px; height:280px; border-radius:50%; background:rgba(255,255,255,0.05); }
-  .grading-score-big { font-family:var(--font-serif); font-size:4rem; font-weight:700; color:var(--sage-light); line-height:1; }
-  .grading-formula { font-size:12px; opacity:0.5; margin-top:6px; font-family:monospace; }
+/* ── Layout ── */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:268px;
+  background:linear-gradient(180deg,#2C3A30,#1A2820);
+  display:flex;flex-direction:column;padding:1.5rem 1.1rem;
+  z-index:100;overflow-y:auto;transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+.main{margin-left:268px;flex:1;min-width:0;display:flex;flex-direction:column}
 
-  /* PIPELINE */
-  .kasus-pipeline { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
-  .pipeline-col { background:white; border:1px solid var(--border); border-radius:var(--r-lg); padding:1.25rem; }
-  .pipeline-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
-  .pipeline-title { font-weight:700; font-size:13px; display:flex; align-items:center; gap:6px; }
-  .pipeline-count { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:white; }
-  .kasus-mini { background:var(--surface-2); border-radius:var(--r-sm); padding:0.875rem; margin-bottom:0.625rem; cursor:pointer; transition:all 0.2s; border:1px solid transparent; }
-  .kasus-mini:hover { border-color:var(--border-s); background:white; box-shadow:var(--shadow); }
-  .kasus-mini-title { font-size:13px; font-weight:600; color:var(--dark); margin-bottom:4px; line-height:1.4; }
-  .kasus-mini-meta { font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
-  .urg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-  .media-icon { display:inline-flex; align-items:center; color:var(--text-muted); }
+/* ── Sidebar ── */
+.sb-logo{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:1.25rem}
+.sb-logo-icon{width:30px;height:30px;border-radius:9px;background:var(--white);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-text{font-family:var(--font-serif);font-size:1.05rem;color:white;font-weight:600}
+.konselor-badge{background:rgba(212,168,67,.25);color:var(--amber);font-size:9px;
+  font-weight:800;padding:2px 7px;border-radius:100px;letter-spacing:.06em;margin-left:auto}
 
-  /* STAT */
-  .stat-grid-k { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem; }
-  .stat-icon-wrap { width:44px; height:44px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; margin-bottom:1rem; }
+.profile-card{background:rgba(255,255,255,.07);border-radius:var(--r);padding:1.1rem;margin-bottom:1.25rem}
+.profile-av{width:52px;height:52px;border-radius:14px;background:var(--sage);
+  display:flex;align-items:center;justify-content:center;font-weight:800;
+  color:white;font-size:1.3rem;margin:0 auto .75rem}
+.profile-nama{color:white;font-weight:700;font-size:13px;text-align:center;line-height:1.3;margin-bottom:4px}
+.profile-spek{color:rgba(255,255,255,.4);font-size:10px;text-align:center;margin-bottom:.875rem}
+.profile-score{font-family:var(--font-serif);font-size:1.6rem;font-weight:600;
+  color:white;text-align:center;line-height:1}
+.profile-score-lbl{font-size:9px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.1em;color:rgba(255,255,255,.35);text-align:center;margin-bottom:.75rem}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ps-item{text-align:center}
+.ps-val{color:white;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:3px}
+.ps-lbl{color:rgba(255,255,255,.35);font-size:9px}
 
-  /* MODAL */
-  .modal-overlay { position:fixed;inset:0;background:rgba(26,40,32,0.55);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;padding:1.5rem; }
-  .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
-  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
-  .modal-box { background:white;border-radius:var(--r-xl);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;animation:bounceIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-  @keyframes bounceIn { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+.nav-lbl{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;
+  color:rgba(255,255,255,.3);padding:0 8px;margin:1rem 0 3px}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r-sm);
+  color:rgba(255,255,255,.55);font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s;background:none;border:none;font-family:inherit;width:100%;
+  text-align:left;text-decoration:none;position:relative}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.nav-btn.active{background:var(--sage);color:white}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0}
+.nav-badge{background:var(--coral);color:white;font-size:10px;font-weight:800;
+  padding:1px 6px;border-radius:100px;margin-left:auto}
+.sb-bottom{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
 
-  @media (max-width:900px) { .kasus-pipeline{grid-template-columns:1fr 1fr} }
-  @media (max-width:768px) {
-    .sidebar { transform:translateX(-100%); }
-    .sidebar.mob-open { transform:translateX(0); }
-    .main-area { margin-left:0; }
-  }
+/* ── Topbar ── */
+.topbar{height:58px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.75rem;gap:1rem;
+  position:sticky;top:0;z-index:50}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;position:relative}
+.icon-btn{width:36px;height:36px;border-radius:9px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.icon-btn:hover{background:var(--border)}
+.notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;
+  border-radius:50%;background:var(--coral);display:none}
+.notif-dot.show{display:block}
 
-  /* ── MOOD PANEL ── */
-  .mood-panel { background:white; border:1px solid var(--border); border-radius:var(--r-xl); padding:1.75rem; margin-top:1.5rem; }
-  .mood-panel-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:.75rem; }
-  .mood-user-row { display:flex; align-items:center; gap:12px; padding:.9rem 1.1rem; border:1px solid var(--border); border-radius:var(--r-lg); margin-bottom:.625rem; transition:all .2s; }
-  .mood-user-row:hover { box-shadow:var(--shadow); border-color:var(--border-s); }
-  .mu-av { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex-shrink:0; }
-  .mu-info { flex:1; min-width:0; }
-  .mu-name { font-weight:700; font-size:14px; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mu-sub  { font-size:11px; color:var(--text-muted); margin-top:1px; }
-  .mu-bars { display:flex; align-items:flex-end; gap:3px; height:28px; margin-top:4px; }
-  .mu-bar  { width:10px; border-radius:2px 2px 0 0; min-height:2px; }
-  .mu-today { text-align:center; min-width:52px; flex-shrink:0; }
-  .mu-today-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 3px; }
-  .mu-label { font-size:9.5px; font-weight:700; }
-  .mu-alert { background:var(--coral-pale); border-radius:8px; padding:5px 10px; margin-top:6px; font-size:11.5px; color:var(--coral); display:flex; align-items:center; gap:5px; }
-  .mood-period-btn { display:flex; gap:4px; }
-  .mpb { padding:5px 12px; border-radius:100px; font-size:12px; font-weight:700; border:1.5px solid var(--border); background:white; color:var(--text-muted); cursor:pointer; transition:all .2s; font-family:var(--font); }
-  .mpb.active { border-color:var(--sage); background:var(--sage-pale); color:var(--sage); }
+/* ── Hamburger ── */
+.mob-hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;
+  width:36px;height:36px;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px}
+.mob-hamburger span{display:block;height:2px;border-radius:2px;background:var(--dark)}
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;backdrop-filter:blur(2px)}
+.mob-overlay.open{display:block}
+
+/* ── Pages ── */
+.pages{flex:1}
+.page{display:none;padding:1.75rem;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── Cards ── */
+.card{background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem}
+.card-sm{background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.1rem}
+
+/* ── Grading card ── */
+.grading-card{background:linear-gradient(135deg,#2C3A30,#1A2820);border-radius:var(--r-xl);
+  padding:1.75rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem}
+.gc-score{font-family:var(--font-serif);font-size:3.5rem;font-weight:600;color:white;line-height:1}
+.gc-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:rgba(255,255,255,.35);margin-bottom:.25rem}
+.gc-formula{font-size:11px;color:rgba(255,255,255,.45);margin-top:.25rem}
+.gc-right{margin-left:auto;text-align:right}
+.gc-rating{font-family:var(--font-serif);font-size:2rem;color:var(--amber);font-weight:600}
+.gc-rank{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px}
+
+/* ── Stat grid ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:white;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.1rem;border-top:3px solid transparent}
+.stat-num{font-family:var(--font-serif);font-size:1.8rem;font-weight:600;
+  color:var(--dark);line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:11px;color:var(--text-muted)}
+.stat-sub{font-size:11px;font-weight:600;margin-top:4px}
+
+/* ── Pipeline ── */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.pipeline-col{background:var(--surface-2);border-radius:var(--r-lg);padding:1rem;min-height:200px}
+.pipeline-col-head{font-weight:700;font-size:13px;color:var(--dark);margin-bottom:.875rem;
+  display:flex;align-items:center;justify-content:space-between}
+.kasus-card{background:white;border:1px solid var(--border);border-radius:var(--r);
+  padding:.875rem;margin-bottom:.5rem;cursor:pointer;transition:all .2s}
+.kasus-card:hover{box-shadow:var(--shadow);border-color:var(--border-s)}
+.kasus-title{font-weight:700;font-size:13px;color:var(--dark);margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kasus-user{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.kasus-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kasus-kat{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px}
+.urgensi-rendah{background:#EAF3EE;color:var(--sage)}
+.urgensi-sedang{background:var(--amber-pale);color:#B08020}
+.urgensi-tinggi{background:var(--coral-pale);color:var(--coral)}
+.urgensi-kritis{background:var(--coral);color:white}
+.kasus-tgl{font-size:10px;color:var(--text-muted)}
+
+/* ── Mood mahasiswa ── */
+.mood-row{display:flex;align-items:center;gap:10px;padding:.875rem 1rem;
+  border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:.5rem;transition:all .2s}
+.mood-row:hover{box-shadow:var(--shadow);border-color:var(--border-s)}
+.mood-av{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.mood-info{flex:1;min-width:0}
+.mood-nama{font-weight:700;font-size:13px;color:var(--dark)}
+.mood-sub{font-size:11px;color:var(--text-muted)}
+.mood-bars-mini{display:flex;align-items:flex-end;gap:3px;height:24px;margin-top:3px}
+.mood-bar-mini{width:8px;border-radius:2px 2px 0 0;min-height:2px}
+.mood-alert{font-size:11px;color:var(--coral);font-weight:700;margin-top:3px}
+
+/* ── Jadwal ── */
+.jadwal-item{background:white;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1rem 1.25rem;margin-bottom:.625rem;display:flex;align-items:center;gap:1rem}
+.jadwal-date{text-align:center;min-width:52px}
+.jadwal-day{font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase}
+.jadwal-num{font-family:var(--font-serif);font-size:1.5rem;color:var(--dark);font-weight:600;line-height:1}
+.jadwal-info{flex:1}
+.jadwal-jam{font-weight:700;font-size:14px;color:var(--dark)}
+.jadwal-user{font-size:12px;color:var(--text-muted)}
+.jadwal-status{flex-shrink:0}
+
+/* ── Statistik ── */
+.stat-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.stat-bar-lbl{font-size:12px;color:var(--text-muted);width:140px;flex-shrink:0;text-align:right}
+.stat-bar-track{flex:1;height:9px;background:var(--surface-2);border-radius:100px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.stat-bar-val{font-size:12px;font-weight:700;color:var(--dark);min-width:36px}
+
+/* ── Chat ── */
+.chat-wrap{display:flex;height:calc(100vh - 120px);background:white;
+  border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden}
+.chat-rooms{width:260px;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.chat-room-item{padding:.875rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:10px}
+.chat-room-item:hover{background:var(--surface)}
+.chat-room-item.active{background:var(--sage-pale)}
+.chat-area{flex:1;display:flex;flex-direction:column}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem;
+  -webkit-overflow-scrolling:touch}
+.chat-input-wrap{padding:.75rem;border-top:1px solid var(--border);display:flex;gap:8px}
+
+/* ── Forms ── */
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.form-control{width:100%;padding:10px 13px;border:1.5px solid var(--border);
+  border-radius:var(--r);font-family:inherit;font-size:14px;color:var(--dark);
+  outline:none;transition:all .2s;background:white}
+.form-control:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(92,122,104,.12)}
+textarea.form-control{resize:vertical;min-height:80px}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:var(--sage);color:white;border:none;border-radius:100px;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary:hover:not(:disabled){background:var(--sage-d);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:white;color:var(--text-mid);border:1.5px solid var(--border-s);
+  border-radius:100px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--sage);color:var(--sage)}
+.btn-danger{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:white;color:var(--coral);border:1.5px solid var(--coral);
+  border-radius:100px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:var(--coral);color:white}
+
+/* ── Notif panel ── */
+.notif-panel{position:absolute;top:46px;right:0;width:320px;background:white;
+  border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);
+  z-index:200;display:none}
+.notif-panel.open{display:block}
+.notif-head{padding:.875rem 1.25rem;border-bottom:1px solid var(--border);
+  font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.notif-item{padding:.875rem 1.25rem;border-bottom:1px solid var(--border);
+  display:flex;gap:10px;cursor:pointer;transition:background .2s}
+.notif-item:hover{background:var(--surface)}
+.notif-item.unread{background:var(--sage-pale)}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1A2820;color:white;
+  padding:.875rem 1.25rem;border-radius:var(--r);font-size:13px;font-weight:600;
+  z-index:9999;transform:translateY(100px);opacity:0;transition:all .35s;max-width:340px}
+.toast.show{transform:none;opacity:1}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;
+  align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal-box{background:white;border-radius:var(--r-xl);max-width:540px;width:100%;
+  max-height:85vh;overflow-y:auto}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+
+/* ── Badge ── */
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px}
+.badge-menunggu{background:var(--amber-pale);color:#B08020}
+.badge-diproses{background:var(--sage-pale);color:var(--sage)}
+.badge-selesai{background:#F0EDF8;color:#9B8EC4}
+.badge-ditolak{background:var(--coral-pale);color:var(--coral)}
+.badge-kritis{background:var(--coral);color:white}
+
+/* ── Mobile ── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.mob-open{transform:translateX(0)}
+  .main{margin-left:0}
+  .mob-hamburger{display:flex}
+  .mob-overlay.open{display:block}
+  .page{padding:1rem}
+  .grading-card{flex-direction:column;gap:1rem}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:.625rem}
+  .pipeline{grid-template-columns:1fr;gap:.75rem}
+  .pipeline-col{min-height:unset}
+  .chat-rooms{width:200px}
+  .chat-wrap{height:calc(100vh - 100px)}
+  .topbar{padding:0 1rem}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .chat-wrap{flex-direction:column;height:calc(100vh - 100px)}
+  .chat-rooms{width:100%;border-right:none;border-bottom:1px solid var(--border);max-height:160px}
+}
 </style>
 </head>
 <body>
-<div class="app-layout">
 
-  <!-- ═══ SIDEBAR ═══════════════════════════════════════════ -->
-  <aside class="sidebar">
+<div class="mob-overlay" id="mobOverlay" onclick="toggleSidebar(false)"></div>
 
-    <!-- Logo -->
-    <div class="sidebar-logo">
-      <div class="sidebar-logo-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-      </div>
-      After<strong>Class</strong>
-      <span class="konselor-badge">Konselor</span>
+<div class="app">
+<!-- ═══ SIDEBAR ══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <a href="../../index.html" class="sb-logo">
+    <div class="sb-logo-icon" style="padding:2px;overflow:hidden">
+      <img src="../../assets/img/logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:7px">
     </div>
+    <span class="sb-logo-text">After<strong>Class</strong></span>
+    <span class="konselor-badge">KONSELOR</span>
+  </a>
 
-    <!-- Profile card -->
-    <div class="sidebar-profile">
-      <div class="profile-avatar" id="kAvatar">A</div>
-      <div class="profile-name" id="kName">Aditya Pratama, M.Psi</div>
-      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px">Spesialis Akademik</div>
-      <div class="profile-score">193.96</div>
-      <div class="profile-score-label">GRADING SCORE</div>
-      <div style="display:flex;justify-content:center;gap:12px;margin-top:0.75rem">
-        <div style="text-align:center">
-          <strong style="color:white;font-size:14px">127</strong>
-          <div style="font-size:10px;color:rgba(255,255,255,0.4)">Kasus</div>
-        </div>
-        <div style="text-align:center">
-          <strong style="color:white;font-size:14px;display:flex;align-items:center;gap:3px">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="#D4A843" stroke="#D4A843" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            4.72
-          </strong>
-          <div style="font-size:10px;color:rgba(255,255,255,0.4)">Rating</div>
-        </div>
-        <div style="text-align:center">
-          <strong style="color:white;font-size:14px">#1</strong>
-          <div style="font-size:10px;color:rgba(255,255,255,0.4)">Rank</div>
-        </div>
+  <!-- Profil card -->
+  <div class="profile-card">
+    <div class="profile-av" id="kAv">A</div>
+    <div class="profile-nama" id="kNama">Loading...</div>
+    <div class="profile-spek" id="kSpek">—</div>
+    <div class="profile-score" id="kScore">0</div>
+    <div class="profile-score-lbl">GRADING SCORE</div>
+    <div class="profile-stats">
+      <div class="ps-item">
+        <div class="ps-val" id="kKasus">0</div>
+        <div class="ps-lbl">Kasus</div>
       </div>
-    </div>
-
-    <!-- Nav -->
-    <nav class="sidebar-nav">
-      <div class="nav-section-label">Dashboard</div>
-
-      <button class="nav-item active" onclick="showPage('overview',this)">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-        </span>
-        Overview
-      </button>
-
-      <button class="nav-item" onclick="showPage('pipeline',this)">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-        </span>
-        Pipeline Kasus
-        <span class="nav-badge">3</span>
-      </button>
-
-      <button class="nav-item" onclick="showPage('statistik',this)">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
-        </span>
-        Statistik
-      </button>
-
-      <div class="nav-section-label">Komunikasi</div>
-
-      <a href="../../pages/chat/chat.html" class="nav-item">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-        </span>
-        Chat dengan Mahasiswa
-      </a>
-
-      <div class="nav-section-label">Aksi</div>
-
-      <button class="nav-item" onclick="showPage('profil-k',this)">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
-        Profil Saya
-      </button>
-
-      <a href="../../pages/konselor/tiptap.html" class="nav-item">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect width="20" height="5" x="2" y="7" rx="2"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        </span>
-        Pengaturan Tip-Tap
-      </a>
-
-      <a href="../../pages/konselor/jadwal.html" class="nav-item">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-        </span>
-        Jadwal Konseling
-      </a>
-
-      <a href="../../pages/konselor-list-logged.html" class="nav-item" onclick="sessionStorage.setItem('ks_from_dashboard','1')">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </span>
-        Lihat Publik
-      </a>
-
-      <button class="nav-item" onclick="doLogout()">
-        <span class="nav-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-        </span>
-        Keluar
-      </button>
-    </nav>
-  </aside>
-
-  <!-- ═══ MAIN ═══════════════════════════════════════════════ -->
-  <div class="main-area">
-
-    <!-- Topbar -->
-    <div class="topbar-k">
-      <span style="font-family:var(--font-serif);font-size:1.2rem;color:var(--dark);font-weight:600" id="kTitle">Overview</span>
-      <div style="margin-left:auto;display:flex;align-items:center;gap:1rem">
-        <div class="notif-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <div class="notif-dot">3</div>
+      <div class="ps-item">
+        <div class="ps-val" style="color:var(--amber)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="kRating">0</span>
         </div>
+        <div class="ps-lbl">Rating</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-val" id="kRank">#—</div>
+        <div class="ps-lbl">Rank</div>
       </div>
     </div>
+  </div>
 
-    <div class="page-content">
+  <div class="nav-lbl">Dashboard</div>
+  <button class="nav-btn active" id="nav-overview" onclick="gotoPage('overview',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    Overview
+  </button>
+  <button class="nav-btn" id="nav-pipeline" onclick="gotoPage('pipeline',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Pipeline Kasus
+    <span class="nav-badge" id="pipelineBadge" style="display:none">0</span>
+  </button>
+  <button class="nav-btn" id="nav-jadwal" onclick="gotoPage('jadwal',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+    Jadwal Konseling
+  </button>
+  <button class="nav-btn" id="nav-statistik" onclick="gotoPage('statistik',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+    Statistik
+  </button>
 
-      <!-- ── OVERVIEW ─────────────────────────────────────── -->
-      <div class="page active" id="page-overview">
+  <div class="nav-lbl">Komunikasi</div>
+  <button class="nav-btn" id="nav-chat" onclick="gotoPage('chat',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+    Chat
+    <span class="nav-badge" id="chatBadge" style="display:none">0</span>
+  </button>
 
-        <!-- Grading card -->
-        <div class="grading-card">
-          <div style="display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;position:relative;z-index:1">
-            <div>
-              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.5);margin-bottom:0.5rem">Grading Score Kamu</div>
-              <div class="grading-score-big">193.96</div>
-              <div class="grading-formula">= (127 kasus × 0.84 bobot) + (4.72 avg rating × 10)</div>
-              <div style="margin-top:1rem;display:flex;gap:10px;flex-wrap:wrap">
-                <span style="background:rgba(255,255,255,0.12);color:white;font-size:12px;padding:5px 12px;border-radius:100px;font-weight:600">#2 Leaderboard Minggu Ini</span>
-                <span style="background:rgba(124,158,138,0.3);color:var(--sage-light);font-size:12px;padding:5px 12px;border-radius:100px;font-weight:600;display:inline-flex;align-items:center;gap:4px">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                  +8.4 dari bulan lalu
-                </span>
+  <div class="nav-lbl">Aksi</div>
+  <button class="nav-btn" id="nav-profil" onclick="gotoPage('profil',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profil Saya
+  </button>
+  <a href="../../pages/konselor-list-logged.html" class="nav-btn" onclick="localStorage.setItem('ac_from_dashboard','konselor')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    Lihat Publik
+  </a>
+
+  <div class="sb-bottom">
+    <button class="nav-btn" onclick="doLogout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+      Keluar
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ════════════════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <button class="mob-hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <span id="pageTitle" style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark);font-weight:600">Overview</span>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="toggleNotif()" id="notifBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <div class="notif-dot" id="notifDot"></div>
+        <div class="notif-panel" id="notifPanel">
+          <div class="notif-head">
+            Notifikasi
+            <button onclick="event.stopPropagation();toggleNotif()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:20px">×</button>
+          </div>
+          <div id="notifList"><div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:13px">Belum ada notifikasi</div></div>
+        </div>
+      </div>
+      <div style="width:34px;height:34px;border-radius:9px;background:var(--sage);
+        display:flex;align-items:center;justify-content:center;font-weight:800;
+        color:white;font-size:12px" id="topAv">K</div>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- ══ OVERVIEW ══════════════════════════════════════════ -->
+    <div class="page active" id="page-overview">
+      <!-- Grading card -->
+      <div class="grading-card">
+        <div>
+          <div class="gc-label">Grading Score</div>
+          <div class="gc-score" id="ovScore">—</div>
+          <div class="gc-formula" id="ovFormula">= (kasus × bobot) + (rating × 10)</div>
+        </div>
+        <div class="gc-right">
+          <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:4px">Avg Rating</div>
+          <div class="gc-rating" id="ovRating">—</div>
+          <div class="gc-rank" id="ovRank">#— Leaderboard</div>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card" style="border-top-color:var(--sage)">
+          <div class="stat-num" id="stTotal">0</div>
+          <div class="stat-lbl">Total Kasus</div>
+        </div>
+        <div class="stat-card" style="border-top-color:var(--coral)">
+          <div class="stat-num" id="stKritis">0</div>
+          <div class="stat-lbl">Kasus Kritis</div>
+          <div class="stat-sub" style="color:var(--coral)" id="stKritisLbl"></div>
+        </div>
+        <div class="stat-card" style="border-top-color:var(--amber)">
+          <div class="stat-num" id="stDiproses">0</div>
+          <div class="stat-lbl">Diproses</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#9B8EC4">
+          <div class="stat-num" id="stSelesai">0</div>
+          <div class="stat-lbl">Selesai</div>
+        </div>
+      </div>
+
+      <!-- Kasus terbaru masuk -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div style="font-weight:700;font-size:15px;color:var(--dark);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
+          Kasus Masuk Terbaru
+          <button onclick="gotoPage('pipeline',document.getElementById('nav-pipeline'))"
+            style="font-size:12px;color:var(--sage);background:none;border:none;cursor:pointer;font-weight:700">
+            Lihat pipeline →
+          </button>
+        </div>
+        <div id="ovKasusList">
+          <div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">Belum ada kasus masuk</div>
+        </div>
+      </div>
+
+      <!-- Mood mahasiswa -->
+      <div class="card">
+        <div style="font-weight:700;font-size:15px;color:var(--dark);margin-bottom:1rem;display:flex;align-items:center;gap:7px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Kondisi Mood Mahasiswa
+        </div>
+        <div id="ovMoodList">
+          <div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Memuat...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PIPELINE ═══════════════════════════════════════════ -->
+    <div class="page" id="page-pipeline">
+      <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+        <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark)">Pipeline Kasus</h2>
+        <div style="font-size:13px;color:var(--text-muted)" id="pipelineInfo">Memuat...</div>
+      </div>
+      <div class="pipeline" id="pipelineBoard">
+        <div class="pipeline-col">
+          <div class="pipeline-col-head">
+            <span>Menunggu</span>
+            <span class="nav-badge" style="background:var(--amber-pale);color:#B08020" id="colMenunggu">0</span>
+          </div>
+          <div id="col-menunggu"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-head">
+            <span>Diproses</span>
+            <span class="nav-badge" style="background:var(--sage-pale);color:var(--sage)" id="colDiproses">0</span>
+          </div>
+          <div id="col-diproses"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-head">
+            <span style="color:var(--coral)">⚠ Kritis</span>
+            <span class="nav-badge" id="colKritis">0</span>
+          </div>
+          <div id="col-kritis"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-head">
+            <span>Selesai</span>
+            <span class="nav-badge" style="background:#F0EDF8;color:#9B8EC4" id="colSelesai">0</span>
+          </div>
+          <div id="col-selesai"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ JADWAL ═════════════════════════════════════════════ -->
+    <div class="page" id="page-jadwal">
+      <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Jadwal Konseling</h2>
+      <div id="jadwalList">
+        <div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:13px">Memuat jadwal...</div>
+      </div>
+    </div>
+
+    <!-- ══ STATISTIK ══════════════════════════════════════════ -->
+    <div class="page" id="page-statistik">
+      <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Statistik Performa</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:1rem">Kasus per Kategori</div>
+          <div id="statKategori"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:1rem">Distribusi Rating</div>
+          <div id="statRating"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:1rem">Ringkasan Performa</div>
+        <div id="statRingkasan" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+      </div>
+    </div>
+
+    <!-- ══ CHAT ══════════════════════════════════════════════ -->
+    <div class="page" id="page-chat">
+      <div class="chat-wrap">
+        <div class="chat-rooms">
+          <div style="padding:.875rem 1rem;border-bottom:1px solid var(--border);font-weight:700;font-size:13px">Percakapan</div>
+          <div id="chatRoomList" style="flex:1;overflow-y:auto">
+            <div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:13px">Belum ada percakapan</div>
+          </div>
+        </div>
+        <div class="chat-area">
+          <div id="chatEmpty" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px">
+            Pilih percakapan
+          </div>
+          <div id="chatMain" style="display:none;flex:1;flex-direction:column">
+            <div style="padding:.875rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="font-weight:700;font-size:14px" id="chatHeader">—</div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button id="btnAkhiriDariChat" onclick="akhiriSesiDariChat()"
+                  style="display:none;padding:5px 12px;background:var(--coral);color:white;
+                  border:none;border-radius:100px;font-family:inherit;font-size:11px;
+                  font-weight:700;cursor:pointer">✕ Akhiri Sesi</button>
+                <button onclick="hapusChatRoom()"
+                  style="padding:5px 12px;background:var(--surface-2);color:var(--text-muted);
+                  border:none;border-radius:100px;font-family:inherit;font-size:11px;
+                  font-weight:700;cursor:pointer" title="Hapus percakapan">🗑 Hapus</button>
               </div>
+            </div>
+            </div>
+            <div class="chat-msgs" id="chatMsgs"></div>
+            <div class="chat-input-wrap">
+              <textarea id="chatInput" rows="1" placeholder="Ketik pesan..."
+                style="flex:1;border:1.5px solid var(--border);border-radius:var(--r);padding:9px 12px;font-family:inherit;font-size:13px;resize:none;outline:none"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();kirimChat()}"></textarea>
+              <button onclick="kirimChat()" style="background:var(--sage);color:white;border:none;border-radius:var(--r);padding:0 14px;cursor:pointer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROFIL ═════════════════════════════════════════════ -->
+    <div class="page" id="page-profil">
+      <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Profil Saya</h2>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.25rem;max-width:800px">
+        <div class="card" style="text-align:center">
+          <!-- Avatar + upload foto -->
+          <div style="position:relative;width:80px;margin:0 auto 1rem">
+            <div id="profAv" style="width:80px;height:80px;border-radius:20px;background:var(--sage);
+              display:flex;align-items:center;justify-content:center;font-weight:800;
+              color:white;font-size:1.8rem;overflow:hidden">
+              <span id="profAvInitial"></span>
+              <img id="profAvImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:20px">
+            </div>
+            <label style="position:absolute;bottom:-4px;right:-4px;width:26px;height:26px;
+              background:var(--sage);border-radius:50%;display:flex;align-items:center;
+              justify-content:center;cursor:pointer;border:2px solid white" title="Ganti foto">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <input type="file" accept="image/*" style="display:none" onchange="uploadFotoKonselor(this)">
+            </label>
+          </div>
+          <div id="profNama" style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark);font-weight:600;margin-bottom:4px">—</div>
+          <div id="profEmail" style="font-size:12px;color:var(--text-muted);margin-bottom:1rem">—</div>
+          <div style="display:flex;justify-content:center;gap:1.5rem">
+            <div style="text-align:center">
+              <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark)" id="profKasus">0</div>
+              <div style="font-size:11px;color:var(--text-muted)">Kasus</div>
             </div>
             <div style="text-align:center">
-              <div style="width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--sage-light) 280deg,rgba(255,255,255,0.1) 0);display:flex;align-items:center;justify-content:center;position:relative">
-                <div style="position:absolute;width:88px;height:88px;background:var(--dark);border-radius:50%;display:flex;align-items:center;justify-content:center">
-                  <span style="font-family:var(--font-serif);font-size:1.4rem;color:white;font-weight:700">4.72</span>
-                </div>
-              </div>
-              <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:6px">Avg Rating</div>
+              <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--amber)" id="profRating">0</div>
+              <div style="font-size:11px;color:var(--text-muted)">Rating</div>
             </div>
           </div>
         </div>
-
-        <!-- Stat cards -->
-        <div class="stat-grid-k">
-          <div class="stat-card">
-            <div class="stat-icon-wrap" style="background:#EAF3EE">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-            </div>
-            <div class="stat-val">127</div>
-            <div class="stat-label">Total Kasus</div>
-            <div class="stat-change stat-up">↑ 5 bulan ini</div>
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:1rem">Informasi Profil</div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap</label>
+            <input class="form-control" id="editNama" placeholder="Nama lengkap">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pendidikan</label>
+            <input class="form-control" id="editPendidikan" placeholder="S1/S2 Psikologi - Universitas...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea class="form-control" id="editBio" placeholder="Ceritakan tentang dirimu..." rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Spesialisasi (pisah koma)</label>
+            <input class="form-control" id="editSpek" placeholder="Akademik, Stres, Burnout">
           </div>
 
-          <div class="stat-card">
-            <div class="stat-icon-wrap" style="background:#FDF0EC">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <!-- Tiptap section -->
+          <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:.5rem">
+            <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:.25rem;display:flex;align-items:center;gap:6px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Tiptap (Fitur Tip dari Mahasiswa)
             </div>
-            <div class="stat-val">2</div>
-            <div class="stat-label">Kasus Kritis Aktif</div>
-            <div class="stat-change stat-down">Perlu tindakan segera</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-icon-wrap" style="background:#FDF6E3">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem">
+              Daftarkan username Tiptap-mu agar mahasiswa bisa memberikan tip. Daftar di
+              <a href="https://tiptap.id" target="_blank" style="color:var(--sage)">tiptap.id</a>
             </div>
-            <div class="stat-val">3</div>
-            <div class="stat-label">Kasus Diproses</div>
-            <div class="stat-change stat-up">Dalam penanganan</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-icon-wrap" style="background:#F0EDF8">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--lavender)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="stat-val">119</div>
-            <div class="stat-label">Kasus Selesai</div>
-            <div class="stat-change stat-up">93.7% selesai rate</div>
-          </div>
-        </div>
-
-        <!-- Kasus terbaru -->
-        <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
-            <strong style="font-size:16px;color:var(--dark)">Kasus Masuk Terbaru</strong>
-            <button class="btn btn-secondary" style="font-size:13px;padding:8px 16px;display:inline-flex;align-items:center;gap:6px" onclick="showPage('pipeline',null)">
-              Lihat Semua
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </div>
-          <div id="kasusTerbaruList"></div>
-        </div>
-
-        <!-- ── MOOD PANEL MAHASISWA ────────────────────────── -->
-        <div class="mood-panel">
-          <div class="mood-panel-head">
-            <div>
-              <strong style="font-size:16px;color:var(--dark);display:flex;align-items:center;gap:7px;margin-bottom:3px">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Kondisi Mood Mahasiswa
-              </strong>
-              <span style="font-size:13px;color:var(--text-muted)">Dipantau otomatis setiap login mahasiswa</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <div class="mood-period-btn">
-                <button class="mpb active" onclick="setMoodPeriod(7,this)">7 Hari</button>
-                <button class="mpb" onclick="setMoodPeriod(14,this)">14 Hari</button>
-              </div>
-              <span id="moodAlertChip" style="display:none;background:var(--coral-pale);color:var(--coral);font-size:12px;font-weight:700;padding:5px 14px;border-radius:100px"></span>
-            </div>
-          </div>
-          <div id="moodMahasiswaList">
-            <div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.35"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              Memuat data mood...
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- ── PIPELINE ──────────────────────────────────────── -->
-      <div class="page" id="page-pipeline">
-        <h2 style="font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:0.5rem">Pipeline Kasus</h2>
-        <p style="color:var(--text-mid);margin-bottom:2rem">Kelola semua kasus yang ditugaskan kepadamu.</p>
-        <div class="kasus-pipeline" id="pipelineBoard"></div>
-      </div>
-
-      <!-- ── STATISTIK ──────────────────────────────────────── -->
-      <div class="page" id="page-statistik">
-        <h2 style="font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:0.5rem">Statistik Performa</h2>
-        <p style="color:var(--text-mid);margin-bottom:2rem">Analisis mendalam performa konselingmu.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
-          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem">
-            <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:4px">Kasus per Kategori</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Distribusi jenis kasus yang ditangani</div>
-            <div id="katStatChart"></div>
-          </div>
-          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem">
-            <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:4px">Distribusi Rating</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Rating dari 42 ulasan pengguna</div>
-            <div id="ratingStatChart"></div>
-            <div style="margin-top:1.5rem;background:var(--sage-pale);border-radius:var(--r);padding:1rem;text-align:center">
-              <div style="font-family:var(--font-serif);font-size:2.5rem;color:var(--sage);font-weight:700">4.72</div>
-              <div style="font-size:13px;color:var(--text-muted)">Rata-rata rating dari 42 ulasan</div>
-            </div>
-          </div>
-        </div>
-        <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem">
-          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:4px">Trend Kasus — 30 Hari Terakhir</div>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Jumlah kasus masuk per hari</div>
-          <div id="trendChart"></div>
-        </div>
-      </div>
-
-      <!-- ── PROFIL KONSELOR ────────────────────────────────── -->
-      <div class="page" id="page-profil-k">
-        <h2 style="font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:2rem">Profil Konselor</h2>
-        <div style="display:grid;grid-template-columns:1fr 2fr;gap:2rem;max-width:860px">
-          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem;text-align:center">
-            <div style="width:90px;height:90px;border-radius:24px;background:var(--sage-pale);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:800;margin:0 auto 1rem" id="profKAvatar">A</div>
-            <h3 style="font-family:var(--font-serif);font-size:1.3rem;color:var(--dark);margin-bottom:4px" id="profKName">—</h3>
-            <p style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:5px">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              Konselor Aktif Terverifikasi
-            </p>
-            <div style="background:var(--sage-pale);border-radius:var(--r);padding:1rem;margin-bottom:0.75rem">
-              <div style="font-family:var(--font-serif);font-size:2rem;color:var(--sage);font-weight:700">193.96</div>
-              <div style="font-size:12px;color:var(--text-muted)">Grading Score</div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
-              <div style="background:var(--surface-2);border-radius:var(--r-sm);padding:0.75rem">
-                <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark)">127</div>
-                <div style="font-size:11px;color:var(--text-muted)">Kasus</div>
-              </div>
-              <div style="background:var(--surface-2);border-radius:var(--r-sm);padding:0.75rem">
-                <div style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);display:flex;align-items:center;justify-content:center;gap:3px">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#D4A843" stroke="#D4A843" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  4.72
-                </div>
-                <div style="font-size:11px;color:var(--text-muted)">Rating</div>
+            <div class="form-group">
+              <label class="form-label">Username Tiptap</label>
+              <div style="display:flex;align-items:center;gap:0">
+                <span style="padding:10px 12px;background:var(--surface-2);border:1.5px solid var(--border);
+                  border-right:none;border-radius:var(--r) 0 0 var(--r);font-size:14px;
+                  color:var(--text-muted);white-space:nowrap">tiptap.id/</span>
+                <input class="form-control" id="editTiptap"
+                  placeholder="username-kamu"
+                  style="border-radius:0 var(--r) var(--r) 0;border-left:none">
               </div>
             </div>
+            <div id="tiptapPreview" style="display:none;margin-top:.5rem;padding:.75rem;
+              background:var(--amber-pale);border-radius:var(--r);font-size:13px">
+              Link tip kamu: <a id="tiptapLink" href="#" target="_blank"
+                style="color:var(--amber);font-weight:700"></a>
+            </div>
           </div>
 
-          <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem">
-            <h3 style="font-weight:700;color:var(--dark);margin-bottom:1.5rem">Edit Profil Publik</h3>
-            <div class="form-group"><label class="form-label">Nama Lengkap &amp; Gelar</label><input class="form-control" value="Aditya Pratama, M.Psi"></div>
-            <div class="form-group"><label class="form-label">Bio / Deskripsi Diri</label><textarea class="form-control" rows="4">Konselor berpengalaman 5 tahun dalam bidang psikologi pendidikan dan konseling mahasiswa.</textarea></div>
-            <div class="form-group"><label class="form-label">Spesialisasi (pisahkan dengan koma)</label><input class="form-control" value="Tekanan Akademik, Manajemen Stres, Motivasi Belajar, Prokrastinasi"></div>
-            <div class="form-group"><label class="form-label">Pendidikan Terakhir</label><input class="form-control" value="S2 Psikologi - Universitas Indonesia"></div>
-            <div style="background:var(--amber-pale);border:1px solid rgba(212,168,67,0.3);border-radius:var(--r-sm);padding:1rem;margin-bottom:1.5rem;font-size:13px;color:var(--text-mid);display:flex;gap:10px;align-items:flex-start">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-              <div><strong>Penting:</strong> Data profilmu akan diverifikasi oleh admin sebelum perubahan dipublikasikan. Ketidaksesuaian data dapat memicu review bintang 1.</div>
+          <!-- Preview update saat mengetik -->
+          <script>
+          document.addEventListener('input', function(e) {
+            if (e.target.id === 'editTiptap') {
+              const val = e.target.value.trim().replace(/^@/,'');
+              const prev = document.getElementById('tiptapPreview');
+              const link = document.getElementById('tiptapLink');
+              if (prev && link) {
+                prev.style.display = val ? 'block' : 'none';
+                link.href = `https://tiptap.id/${val}`;
+                link.textContent = `https://tiptap.id/${val}`;
+              }
+            }
+          });
+          </script>
+          <button class="btn-primary" onclick="simpanProfil()" style="margin-top:1rem">Simpan Perubahan</button>
+
+          <!-- Ganti Password -->
+          <div style="border-top:1px solid var(--border);margin-top:1.25rem;padding-top:1.25rem">
+            <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:.25rem;display:flex;align-items:center;gap:6px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Ganti Password
             </div>
-            <button class="btn btn-primary" onclick="showToast('Permohonan perubahan profil dikirim ke admin!')" style="display:inline-flex;align-items:center;gap:7px">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              Ajukan Perubahan
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:.875rem">
+              Verifikasi password lama sebelum mengganti.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password Lama</label>
+              <div style="position:relative">
+                <input class="form-control" type="password" id="kPassLama"
+                  placeholder="••••••••" style="padding-right:40px">
+                <button type="button" onclick="toggleKPass('kPassLama','kEyeLama')"
+                  style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                  background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" id="kEyeLama">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password Baru</label>
+              <div style="position:relative">
+                <input class="form-control" type="password" id="kPassBaru"
+                  placeholder="Minimal 8 karakter" style="padding-right:40px">
+                <button type="button" onclick="toggleKPass('kPassBaru','kEyeBaru')"
+                  style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                  background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" id="kEyeBaru">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Konfirmasi Password Baru</label>
+              <input class="form-control" type="password" id="kPassKonfirmasi"
+                placeholder="Ulangi password baru">
+            </div>
+            <div style="height:4px;border-radius:2px;background:var(--surface-2);margin-bottom:.875rem;overflow:hidden">
+              <div id="kPassStrengthBar" style="height:100%;border-radius:2px;transition:all .3s;width:0"></div>
+            </div>
+            <button class="btn-primary" onclick="gantiPasswordKonselor()" style="background:var(--dark)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Ganti Password
             </button>
           </div>
         </div>
       </div>
+    </div>
 
-    </div><!-- /page-content -->
-  </div><!-- /main-area -->
-</div><!-- /app-layout -->
-
-<!-- ═══ MODAL DETAIL KASUS ════════════════════════════════ -->
-<div class="modal-overlay" id="kasusModal" onclick="if(event.target===this)closeModal('kasusModal')">
-  <div class="modal-box" id="kasusModalContent"></div>
+  </div>
+</div>
 </div>
 
-<script src="../../assets/js/main.js"></script>
-<script>
-// ── Icon helper ringkas (inline SVG) ──────────────────────
-const IC = {
-  text:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`,
-  audio: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
-  video: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>`,
-  chat:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
-};
+<!-- Toast -->
+<div class="toast" id="toast"></div>
 
-// Kategori icon (SVG)
-const katSVG = {
-  akademik:         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
-  tekanan_mental:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-  konflik_dosen:    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-  relasi_sosial:    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-  kekerasan_seksual:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-  keuangan:         `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
-};
-const defaultKatSVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>`;
-
-// ── Init — load profil konselor dari Firestore ───────────────
-const _me = KS.getUser();
-let myKonselor = DUMMY.konselor[0]; // default sementara
-let myRank     = 1;
-
-async function initKonselorData() {
-  try {
-    const { initializeApp }        = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
-    const { getFirestore, doc,
-            getDoc, collection,
-            getDocs }              = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-
-    const app = initializeApp({
-      apiKey:"AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
-      authDomain:"after-class-671df.firebaseapp.com",
-      projectId:"after-class-671df",
-      storageBucket:"after-class-671df.firebasestorage.app",
-      messagingSenderId:"620322321596",
-      appId:"1:620322321596:web:fda3c7412011f64ad34cb9",
-    });
-    const db = getFirestore(app);
-
-    // Ambil profil konselor yang login
-    const kDoc = await getDoc(doc(db, 'konselor', _me.id));
-    if (kDoc.exists()) {
-      myKonselor = { ...kDoc.data(), uid: kDoc.id };
-    }
-
-    // Ambil semua konselor untuk hitung rank
-    const allSnap = await getDocs(collection(db, 'konselor'));
-    const allK    = allSnap.docs
-      .map(d => ({ ...d.data(), uid: d.id }))
-      .sort((a,b) => b.grading_score - a.grading_score);
-    myRank = allK.findIndex(k => k.uid === _me.id) + 1 || 1;
-
-  } catch(err) {
-    console.warn('Firestore gagal, pakai DUMMY:', err.message);
-    myKonselor = DUMMY.konselor.find(k => String(k.id) === String(_me.id)) || DUMMY.konselor[0];
-    const _sorted = [...DUMMY.konselor].sort((a,b) => b.grading_score - a.grading_score);
-    myRank = _sorted.findIndex(k => k.id === myKonselor.id) + 1;
-  }
-
-  // Setelah data siap, bind semua UI
-  bindKonselorUI();
-}
-
-function bindKonselorUI() {
-// Hitung stat kasus dari kasusData
-const _jKritis   = kasusData.kritis.length;
-const _jDiproses = kasusData.diproses.length;
-const _jSelesai  = kasusData.selesai.length;
-const _jTotal    = Object.values(kasusData).flat().length;
-const _selesaiPct = _jTotal > 0 ? Math.round((_jSelesai / _jTotal) * 100) : 0;
-const _bobot = myKonselor.total_kasus > 0
-  ? ((myKonselor.grading_score - myKonselor.avg_rating * 10) / myKonselor.total_kasus).toFixed(2)
-  : '0.84';
-
-// ── Sidebar ──────────────────────────────────────────────────
-document.getElementById('kAvatar').textContent = myKonselor.inisial;
-document.getElementById('kName').textContent   = myKonselor.nama;
-
-// Sidebar spesialisasi
-const _sbSpesEl = document.querySelector('.sidebar-profile div[style*="font-size:11px"]');
-if (_sbSpesEl) _sbSpesEl.textContent = myKonselor.spesialisasi[0] || '';
-
-// Sidebar grading score
-const _sbScore = document.querySelector('.profile-score');
-if (_sbScore) _sbScore.textContent = myKonselor.grading_score.toFixed(2);
-
-// Sidebar stats (kasus, rating, rank)
-const _sbStrongs = document.querySelectorAll('.sidebar-profile strong');
-if (_sbStrongs[0]) _sbStrongs[0].textContent = myKonselor.total_kasus;
-if (_sbStrongs[2]) _sbStrongs[2].textContent = '#' + myRank;
-// Rating strong punya SVG di dalamnya — ganti text node saja
-if (_sbStrongs[1]) {
-  const _svg = _sbStrongs[1].querySelector('svg');
-  _sbStrongs[1].textContent = myKonselor.avg_rating.toFixed(2);
-  if (_svg) _sbStrongs[1].insertBefore(_svg, _sbStrongs[1].firstChild);
-}
-
-// ── Grading Card ─────────────────────────────────────────────
-const _gradBig = document.querySelector('.grading-score-big');
-if (_gradBig) _gradBig.textContent = myKonselor.grading_score.toFixed(2);
-
-const _gradFormula = document.querySelector('.grading-formula');
-if (_gradFormula) _gradFormula.textContent =
-  `= (${myKonselor.total_kasus} kasus × ${_bobot} bobot) + (${myKonselor.avg_rating} avg rating × 10)`;
-
-// Rank badge
-const _allSpans = document.querySelectorAll('.grading-card span[style*="Leaderboard"], .grading-card span');
-_allSpans.forEach(el => {
-  if (el.textContent.includes('Leaderboard')) el.textContent = `#${myRank} Leaderboard Minggu Ini`;
-});
-
-// Donut avg rating di grading card
-const _donutText = document.querySelector('.grading-card [style*="font-size:1.4rem;color:white;font-weight:700"]');
-if (_donutText) _donutText.textContent = myKonselor.avg_rating.toFixed(2);
-
-// Donut conic-gradient
-const _donutWrap = document.querySelector('.grading-card [style*="conic-gradient"]');
-if (_donutWrap) {
-  const _deg = Math.round((myKonselor.avg_rating / 5) * 360);
-  _donutWrap.style.background = `conic-gradient(var(--sage-light) ${_deg}deg,rgba(255,255,255,0.1) 0)`;
-}
-
-// ── Stat Cards ────────────────────────────────────────────────
-const _statVals = document.querySelectorAll('.stat-val');
-if (_statVals[0]) _statVals[0].textContent = myKonselor.total_kasus;
-if (_statVals[1]) _statVals[1].textContent = _jKritis;
-if (_statVals[2]) _statVals[2].textContent = _jDiproses;
-if (_statVals[3]) _statVals[3].textContent = _jSelesai;
-
-// Selesai rate di stat card terakhir
-const _rateEl = document.querySelector('.stat-card:last-of-type .stat-change');
-if (_rateEl) _rateEl.textContent = `${_selesaiPct}% selesai rate`;
-
-// ── Profil page ───────────────────────────────────────────────
-document.getElementById('profKAvatar').textContent = myKonselor.inisial;
-document.getElementById('profKName').textContent   = myKonselor.nama;
-
-// Form profil — ganti value di semua input halaman profil
-setTimeout(() => {
-  const _profPage = document.getElementById('page-profil-k');
-  if (!_profPage) return;
-  // Input nama
-  _profPage.querySelectorAll('input[value]').forEach(inp => {
-    if (inp.value === 'Aditya Pratama, M.Psi') inp.value = myKonselor.nama;
-  });
-  // Angka statistik profil
-  _profPage.querySelectorAll('[style*="font-size:2.5rem"],[style*="font-size:2rem"],[style*="font-size:1.4rem"]').forEach(el => {
-    const lbl = (el.nextElementSibling?.textContent || '').toLowerCase();
-    if (lbl.includes('rating'))  el.textContent = myKonselor.avg_rating.toFixed(2);
-    if (lbl.includes('score') || lbl.includes('grading')) el.textContent = myKonselor.grading_score.toFixed(2);
-    if (lbl.includes('kasus'))   el.textContent = myKonselor.total_kasus;
-  });
-}, 0);
-
-function showPage(id, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  const titles = {
-    overview: 'Overview Konselor',
-    pipeline: 'Pipeline Kasus',
-    statistik:'Statistik Performa',
-    'profil-k':'Profil Saya',
-  };
-  document.getElementById('kTitle').textContent = titles[id] || id;
-  if (id === 'statistik') renderStatistik();
-  KS.track('konselor_dashboard', 'navigate', id);
-}
-
-function doLogout() {
-  // signOut ditangani oleh Firebase module script di bawah
-  window._firebaseSignOut();
-}
-
-// ── Data Kasus ────────────────────────────────────────────
-const kasusData = {
-  masuk: [
-    { id:19, kode:'KS-20240119', user:'Sinta Dewi',  judul:'Social Anxiety Menghambat Presentasi', kat:'tekanan_mental', urgensi:'sedang', tgl:'01 Apr', media:'text',  anonim:false },
-    { id:24, kode:'KS-20240124', user:'Anonim',      judul:'Dosen Merendahkan di Depan Kelas',     kat:'konflik_dosen',  urgensi:'tinggi', tgl:'13 Apr', media:'video', anonim:true  },
-  ],
-  diproses: [
-    { id:32, kode:'KS-20240207', user:'Bunga R.',   judul:'Insomnia Kronis karena Overthinking',  kat:'tekanan_mental', urgensi:'tinggi', tgl:'05 Feb', media:'text',  anonim:false },
-    { id:37, kode:'KS-20240212', user:'Gilang P.',  judul:'Perfeksionisme Menghambat Progress',   kat:'tekanan_mental', urgensi:'sedang', tgl:'05 Mar', media:'text',  anonim:false },
-    { id:4,  kode:'KS-20240104', user:'Anonim',     judul:'Burnout Kuliah Sambil Kerja',          kat:'tekanan_mental', urgensi:'tinggi', tgl:'22 Jan', media:'audio', anonim:true  },
-  ],
-  selesai: [
-    { id:1,  kode:'KS-20240101', user:'Andi F.',    judul:'Kesulitan Skripsi Bab 3',              kat:'akademik',       urgensi:'sedang', tgl:'15 Jan', media:'text',  anonim:false },
-    { id:26, kode:'KS-20240201', user:'Agus S.',    judul:'Kesulitan Analisis Data SPSS',         kat:'akademik',       urgensi:'rendah', tgl:'10 Jan', media:'text',  anonim:false },
-  ],
-  kritis: [
-    { id:14, kode:'KS-20240114', user:'Anonim',     judul:'Gejala Depresi Setelah Putus Cinta',   kat:'tekanan_mental', urgensi:'kritis', tgl:'05 Mar', media:'text',  anonim:true  },
-    { id:42, kode:'KS-20240217', user:'Anonim',     judul:'Pikiran Untuk Menyakiti Diri Sendiri', kat:'tekanan_mental', urgensi:'kritis', tgl:'01 Apr', media:'text',  anonim:true  },
-  ],
-};
-
-const urgColor = { rendah:'#7C9E8A', sedang:'#D4A843', tinggi:'#E8836A', kritis:'#CC3333' };
-
-function mediaLabel(media) {
-  const labels = { audio:'Audio', video:'Video', text:'Tulisan' };
-  return `<span class="media-icon">${IC[media]||IC.text}</span> ${labels[media]||'Tulisan'}`;
-}
-
-// ── Render Kasus Terbaru ──────────────────────────────────
-function renderKasusTerbaru() {
-  const all = [...kasusData.masuk, ...kasusData.kritis];
-  document.getElementById('kasusTerbaruList').innerHTML = all.map(k => `
-    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid var(--border);border-radius:var(--r);margin-bottom:0.75rem;cursor:pointer;transition:all 0.2s"
-      onclick="openKasusDetail(${k.id})"
-      onmouseover="this.style.boxShadow='var(--shadow)'"
-      onmouseout="this.style.boxShadow=''">
-      <div style="width:42px;height:42px;border-radius:12px;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        ${katSVG[k.kat] || defaultKatSVG}
-      </div>
-      <div style="flex:1">
-        <div style="font-weight:700;color:var(--dark);font-size:14px;margin-bottom:3px">${k.judul}</div>
-        <div style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span>${k.kode}</span>
-          <span>·</span>
-          <span>${k.tgl}</span>
-          <span>·</span>
-          <span>${k.user}</span>
-          <span>·</span>
-          <span style="display:inline-flex;align-items:center;gap:4px">${mediaLabel(k.media)}</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-        <span class="badge ${k.urgensi==='kritis'?'badge-danger':k.urgensi==='tinggi'?'badge-warning':'badge-dark'}">${k.urgensi}</span>
-        <button class="btn btn-secondary" style="padding:5px 12px;font-size:11px" onclick="event.stopPropagation();openKasusDetail(${k.id})">Tangani</button>
-      </div>
+<!-- Modal detail kasus -->
+<div class="modal-bg" id="kasusModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark)">Detail Kasus</span>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:22px">×</button>
     </div>
-  `).join('');
-}
+    <div id="kasusModalContent" style="padding:1.5rem"></div>
+    <div id="kasusModalActions" style="padding:0 1.5rem 1.5rem;display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+</div>
 
-// ── Render Pipeline ───────────────────────────────────────
-function renderPipeline() {
-  const colSVG = {
-    masuk:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
-    diproses:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-    selesai: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
-    kritis:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
-  };
-  const cols = [
-    { key:'masuk',   title:'Masuk',    color:'#378ADD', bg:'#E6F1FB' },
-    { key:'diproses',title:'Diproses', color:'#D4A843', bg:'#FDF6E3' },
-    { key:'selesai', title:'Selesai',  color:'#7C9E8A', bg:'#EAF3EE' },
-    { key:'kritis',  title:'Kritis',   color:'#CC3333', bg:'#FCEBEB' },
-  ];
-  document.getElementById('pipelineBoard').innerHTML = cols.map(col => `
-    <div class="pipeline-col">
-      <div class="pipeline-header">
-        <div class="pipeline-title" style="color:${col.color}">
-          <span style="color:${col.color}">${colSVG[col.key]}</span>
-          ${col.title}
-        </div>
-        <div class="pipeline-count" style="background:${col.color}">${kasusData[col.key].length}</div>
-      </div>
-      ${kasusData[col.key].map(k => `
-        <div class="kasus-mini" onclick="openKasusDetail(${k.id})">
-          <div class="kasus-mini-title">${k.judul}</div>
-          <div class="kasus-mini-meta">
-            <div class="urg-dot" style="background:${urgColor[k.urgensi]}"></div>
-            <span>${k.user}</span>
-            <span>·</span>
-            <span>${k.tgl}</span>
-            <span style="margin-left:auto;display:inline-flex;align-items:center">${IC[k.media]||IC.text}</span>
-          </div>
-        </div>
-      `).join('')}
+<!-- Firebase SDKs -->
+<!-- Modal Akhiri Sesi -->
+<div class="modal-bg" id="modalAkhiriSesi">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-head">
+      <span style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark)">Akhiri Sesi Konseling</span>
+      <button onclick="document.getElementById('modalAkhiriSesi').classList.remove('open')"
+        style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:22px">×</button>
     </div>
-  `).join('');
-}
-
-// ── Detail Kasus Modal ────────────────────────────────────
-function openKasusDetail(id) {
-  const all = Object.values(kasusData).flat();
-  const k   = all.find(x => x.id === id);
-  if (!k) return;
-
-  const kritisAlert = k.urgensi === 'kritis' ? `
-    <div style="background:var(--coral-pale);border:1px solid rgba(232,131,106,0.4);border-radius:var(--r);padding:1rem;margin-bottom:1.5rem;font-size:13px;color:var(--coral);display:flex;gap:10px;align-items:flex-start">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" style="flex-shrink:0;margin-top:1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-      <div><strong>Kasus Kritis!</strong> Segera tangani dan pastikan keselamatan pengguna. Jika diperlukan, rujuk ke profesional.</div>
-    </div>` : '';
-
-  const rujukBtn = k.urgensi === 'kritis' ? `
-    <button class="btn btn-danger" onclick="showToast('Rujukan darurat dikirim!')" style="display:inline-flex;align-items:center;gap:6px">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      Rujuk Segera
-    </button>` : '';
-
-  document.getElementById('kasusModalContent').innerHTML = `
-    <div style="padding:2rem 2rem 1.5rem;border-bottom:1px solid var(--border)">
-      <button style="float:right;background:none;border:none;cursor:pointer;color:var(--text-muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .2s"
-        onclick="closeModal('kasusModal')"
-        onmouseover="this.style.background='var(--surface-2)'"
-        onmouseout="this.style.background='none'">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
-        <span class="badge ${k.urgensi==='kritis'?'badge-danger':k.urgensi==='tinggi'?'badge-warning':'badge-dark'}">${k.urgensi.toUpperCase()}</span>
-        <span style="font-size:13px;color:var(--text-muted)">${k.kode} · ${k.tgl}</span>
-        ${k.anonim ? '<span class="badge badge-info">Anonim</span>' : ''}
-        <span style="font-size:13px;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px">${IC[k.media]||IC.text} ${k.media==='audio'?'Audio':k.media==='video'?'Video':'Tulisan'}</span>
-      </div>
-      <h3 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark)">${k.judul}</h3>
-      <p style="font-size:13px;color:var(--text-muted);margin-top:4px">User: ${k.user} · Kategori: ${k.kat}</p>
-    </div>
-    <div style="padding:1.75rem 2rem">
-      ${kritisAlert}
-      <div class="form-group">
-        <label class="form-label">Catatan Konselor</label>
-        <textarea class="form-control" rows="5" placeholder="Tulis catatan penanganan, perkembangan kasus, dan rekomendasi..."></textarea>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-        <div class="form-group">
-          <label class="form-label">Update Status</label>
-          <select class="form-control" id="updateStatus">
-            <option value="diproses">Diproses</option>
-            <option value="selesai">Selesai</option>
-            <option value="ditutup">Ditutup</option>
-            <option value="dirujuk">Dirujuk</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Bobot Keberhasilan (0–1)</label>
-          <input class="form-control" type="number" step="0.05" min="0" max="1" placeholder="0.85" id="updateBobot">
-        </div>
+    <div style="padding:1.5rem">
+      <div style="background:var(--surface);border-radius:var(--r);padding:1rem;margin-bottom:1.25rem;font-size:13px;color:var(--text-mid)">
+        <strong style="display:block;color:var(--dark);margin-bottom:4px" id="akhiriJudul">—</strong>
+        Kamu akan mengakhiri sesi ini. Chat akan menjadi <strong>read-only</strong> dan mahasiswa akan mendapat notifikasi.
       </div>
       <div class="form-group">
-        <label class="form-label">Durasi Sesi (menit)</label>
-        <input class="form-control" type="number" placeholder="120">
+        <label class="form-label">Catatan Akhir Sesi <span style="font-weight:400;text-transform:none;letter-spacing:0">(terlihat oleh mahasiswa)</span></label>
+        <textarea class="form-control" id="akhiriCatatan" rows="4"
+          placeholder="Tulis ringkasan sesi, rekomendasi, atau langkah selanjutnya untuk mahasiswa..."></textarea>
       </div>
-      <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="updateKasus(${k.id})" style="display:inline-flex;align-items:center;gap:6px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
-          Simpan &amp; Update
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn-secondary"
+          onclick="document.getElementById('modalAkhiriSesi').classList.remove('open')">
+          Batal
         </button>
-        <button class="btn btn-secondary" onclick="closeModal('kasusModal')">Batal</button>
-        ${rujukBtn}
+        <button class="btn-primary" id="btnAkhiriSesi"
+          onclick="konfirmasiAkhiriSesi()"
+          style="background:var(--coral);border-color:var(--coral)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Akhiri Sesi
+        </button>
       </div>
     </div>
-  `;
-  openModal('kasusModal');
-  KS.track('konselor_dashboard', 'view_kasus', null, { kasus_id: id });
-}
+    <input type="hidden" id="akhiriKasusId">
+    <input type="hidden" id="akhiriUserId">
+  </div>
+</div>
 
-function updateKasus(id) {
-  const status = document.getElementById('updateStatus').value;
-  KS.track('konselor_dashboard', 'update_kasus', null, { kasus_id: id, status });
-  showToast('Kasus #' + id + ' berhasil diupdate ke status: ' + status);
-  closeModal('kasusModal');
-}
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="../../assets/js/firebase-config.js"></script>
+<script>
+// ── State ─────────────────────────────────────────────────────
+let session      = AC.getSession();
+let myKonselor   = null;
+let allKasus     = [];
+let chatRooms    = [];
+let activeChatRoom = null;
+let chatListener = null;
+let unsubscribers = [];
 
-// ── Statistik Charts ──────────────────────────────────────
-function renderStatistik() {
-  const katStat = [
-    ['Akademik',      58, '#7C9E8A'],
-    ['Tekanan Mental',31, '#9B8EC4'],
-    ['Relasi Sosial', 18, '#E8836A'],
-    ['Konflik Dosen', 12, '#D4A843'],
-    ['Lainnya',        8, '#8FA896'],
-  ];
-  const maxKat = 58;
-  document.getElementById('katStatChart').innerHTML = katStat.map(([l,n,c]) => `
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      <span style="font-size:13px;color:var(--text-mid);min-width:120px">${l}</span>
-      <div style="flex:1;height:10px;background:var(--surface-2);border-radius:100px;overflow:hidden">
-        <div style="width:${(n/maxKat)*100}%;height:100%;background:${c};border-radius:100px;transition:width 0.8s ease"></div>
-      </div>
-      <span style="font-size:12px;font-weight:700;color:var(--text-mid);min-width:24px">${n}</span>
-    </div>
-  `).join('');
-
-  const rStat = [[5,35,'#D4A843'],[4,5,'#7C9E8A'],[3,1,'#9B8EC4'],[2,1,'#E8836A'],[1,0,'#CC3333']];
-  document.getElementById('ratingStatChart').innerHTML = rStat.map(([s,n,c]) => `
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-      <span style="min-width:22px;font-size:12px;font-weight:700;color:var(--text-muted)">${s}★</span>
-      <div style="flex:1;height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden">
-        <div style="width:${(n/35)*100}%;height:100%;background:${c};border-radius:100px;transition:width 0.8s ease"></div>
-      </div>
-      <span style="min-width:24px;font-size:12px;color:var(--text-muted)">${n}</span>
-    </div>
-  `).join('');
-
-  const vals  = Array.from({length:30}, () => Math.floor(Math.random()*8)+1);
-  const maxV  = Math.max(...vals);
-  document.getElementById('trendChart').innerHTML = `
-    <div style="display:flex;align-items:flex-end;gap:4px;height:100px">
-      ${vals.map((v,i) => `
-        <div style="flex:1;background:var(--sage);border-radius:3px 3px 0 0;height:${(v/maxV)*90}px;opacity:0.7;transition:height 0.6s ease"
-          title="Hari ${i+1}: ${v} kasus"></div>
-      `).join('')}
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px">
-      <span>1 Apr</span><span>15 Apr</span><span>30 Apr</span>
-    </div>
-  `;
-}
-
-// ── MOOD PANEL ─────────────────────────────────────────────
-const MK_CLR = {1:'#E8836A',2:'#D4A843',3:'#9DB5A5',4:'#7C9E8A',5:'#5C7A68'};
-const MK_LBL = {1:'Sangat Buruk',2:'Buruk',3:'Biasa',4:'Baik',5:'Sangat Baik'};
-const MK_IC  = {
-  1:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8836A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  2:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4A843" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  3:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9DB5A5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  4:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C9E8A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  5:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C7A68" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
+const MOOD_CLR = {1:'#E8836A',2:'#D4A843',3:'#9DB5A5',4:'#7C9E8A',5:'#5C7A68'};
+const MOOD_LBL = {1:'😢',2:'😕',3:'😐',4:'🙂',5:'😊'};
+const KAT_LBL  = {
+  akademik:'Akademik',tekanan_mental:'Mental',relasi_sosial:'Relasi',
+  kekerasan_seksual:'PPKS',keuangan:'Keuangan',konflik_dosen:'Konflik Dosen',lainnya:'Lainnya'
 };
-const MK_AVC = [['#EAF3EE','#7C9E8A'],['#F0EDF8','#9B8EC4'],['#FDF6E3','#D4A843'],['#FDF0EC','#E8836A']];
-let moodPeriod = 7;
+const PAGE_TITLES = {
+  overview:'Overview',pipeline:'Pipeline Kasus',
+  jadwal:'Jadwal Konseling',statistik:'Statistik',
+  chat:'Chat',profil:'Profil Saya',
+};
 
-function setMoodPeriod(hari, btn) {
-  moodPeriod = hari;
-  document.querySelectorAll('.mpb').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  loadMoodPanel();
-}
-
-// Jalankan init
-initKonselorData();
-}
-
-async function loadMoodPanel() {
-  let data = [];
-  try {
-    const r = await fetch(`../../api/mood.php?action=semua_user&konselor_id=${myKonselor.id}&hari=${moodPeriod}`);
-    const d = await r.json();
-    if (d.success) data = d.data;
-  } catch(_) {
-    // Demo data
-    data = [
-      { user_id:1, nama_user:'Andi Firmansyah',  nim:'2021001001', mood_level:3, mood_label:'Biasa',        catatan:'Agak lelah',         riwayat_array:[2,1,2,3,4,4,3] },
-      { user_id:2, nama_user:'Bunga Ramadhani',   nim:'2021001002', mood_level:4, mood_label:'Baik',          catatan:null,                 riwayat_array:[3,3,4,4,5,4,4] },
-      { user_id:7, nama_user:'Gilang Prayoga',    nim:'2023003002', mood_level:1, mood_label:'Sangat Buruk',  catatan:'Sangat overwhelmed', riwayat_array:[3,2,2,1,1,1,1] },
-      { user_id:9, nama_user:'Irfan Maulana',     nim:'2023003004', mood_level:2, mood_label:'Buruk',         catatan:null,                 riwayat_array:[4,3,3,2,2,2,2] },
-      { user_id:12,nama_user:'Lina Hartati',      nim:'2021001004', mood_level:null,mood_label:null,          catatan:null,                 riwayat_array:[3,4,3,3,4,3] },
-    ];
-  }
-  renderMoodPanel(data);
-}
-
-function renderMoodPanel(data) {
-  const list = document.getElementById('moodMahasiswaList');
-  const chip = document.getElementById('moodAlertChip');
-
-  const perlu = data.filter(d => d.mood_level !== null && d.mood_level <= 2).length;
-  chip.style.display = perlu > 0 ? 'block' : 'none';
-  if (perlu > 0) chip.textContent = `⚠ ${perlu} mahasiswa perlu perhatian`;
-
-  if (!data.length) {
-    list.innerHTML = `<div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">Belum ada data mood dari mahasiswamu.</div>`;
+// ── Auth guard ────────────────────────────────────────────────
+AC.auth.onAuthStateChanged(async function(user) {
+  if (!user) {
+    AC.clearSession();
+    localStorage.setItem('ac_just_logout','1');
+    window.location.replace('../../pages/login.html');
     return;
   }
 
-  data.sort((a,b) => {
-    if (a.mood_level===null && b.mood_level===null) return 0;
-    if (a.mood_level===null) return 1;
-    if (b.mood_level===null) return -1;
-    return a.mood_level - b.mood_level;
-  });
+  localStorage.removeItem('ac_from_dashboard');
 
-  list.innerHTML = data.map((d,i) => {
-    const [bg,tc] = MK_AVC[i % MK_AVC.length];
-    const bars = (d.riwayat_array||[]).map(lv =>
-      `<div class="mu-bar" style="height:${Math.round((lv/5)*24)}px;background:${MK_CLR[lv]};opacity:.85" title="${MK_LBL[lv]}"></div>`
-    ).join('');
+  try {
+    myKonselor = await AC.getKonselor(user.uid);
 
-    const todayEl = d.mood_level
-      ? `<div class="mu-today">
-           <div class="mu-today-icon" style="background:${MK_CLR[d.mood_level]}22">${MK_IC[d.mood_level]}</div>
-           <div class="mu-label" style="color:${MK_CLR[d.mood_level]}">${d.mood_label}</div>
-         </div>`
-      : `<div class="mu-today" style="opacity:.4">
-           <div class="mu-today-icon" style="background:var(--surface-2)">
-             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-           </div>
-           <div class="mu-label" style="color:var(--text-muted)">Belum isi</div>
-         </div>`;
+    // Kalau dokumen konselor tidak ada, arahkan ke login
+    // (user ini mungkin mahasiswa yang salah masuk)
+    if (!myKonselor) {
+      console.warn('Dokumen konselor tidak ditemukan untuk UID:', user.uid);
+      await firebase.auth().signOut();
+      localStorage.clear();
+      localStorage.setItem('ac_just_logout','1');
+      window.location.replace('../../pages/login.html');
+      return;
+    }
 
-    const alertRow = (d.mood_level !== null && d.mood_level <= 2)
-      ? `<div class="mu-alert">
-           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-           Mood rendah${d.catatan ? ` — "${d.catatan}"` : ''}. Pertimbangkan untuk menjangkau.
-         </div>` : '';
+    session = { uid: user.uid, nama: myKonselor.nama, role: 'konselor' };
+    AC.saveSession(user.uid, myKonselor.nama, 'konselor');
+    initDashboard();
 
-    return `
-      <div class="mood-user-row">
-        <div class="mu-av" style="background:${bg};color:${tc}">${(d.nama_user||'?').charAt(0)}</div>
-        <div class="mu-info">
-          <div class="mu-name">${d.nama_user}</div>
-          <div class="mu-sub">${moodPeriod} hari terakhir</div>
-          <div class="mu-bars">${bars||'<span style="font-size:10px;color:var(--text-muted)">Belum ada data</span>'}</div>
-          ${alertRow}
-        </div>
-        ${todayEl}
-      </div>`;
-  }).join('');
-}
-
-// ── Init ─────────────────────────────────────────────────
-renderKasusTerbaru();
-loadMoodPanel();
-renderPipeline();
-KS.track('konselor_dashboard', 'page_load');
-</script>
-
-<!-- Firebase Auth untuk logout & session check -->
-<script type="module">
-import { initializeApp }      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signOut,
-         onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey:            "AIzaSyD5VcAvqF4SBf_sVjdX4q3bw9jV9p7viRY",
-  authDomain:        "after-class-671df.firebaseapp.com",
-  projectId:         "after-class-671df",
-  storageBucket:     "after-class-671df.firebasestorage.app",
-  messagingSenderId: "620322321596",
-  appId:             "1:620322321596:web:fda3c7412011f64ad34cb9",
-  databaseURL:       "https://after-class-671df-default-rtdb.asia-southeast1.firebasedatabase.app",
-};
-
-const app  = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-// ── Cek session: kalau tidak login, paksa ke halaman login ────
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    KS.logout();
-    window.location.replace('../../pages/login.html');
+  } catch(e) {
+    console.error('Konselor auth error:', e);
+    // Kalau Firestore error (misal rules), tetap coba init dengan data minimal
+    const namaFallback = user.email?.split('@')[0] || 'Konselor';
+    myKonselor = {
+      uid:        user.uid,
+      nama:       namaFallback,
+      email:      user.email,
+      inisial:    namaFallback.slice(0,2).toUpperCase(),
+      spesialisasi: [],
+      avg_rating: 0,
+      total_kasus: 0,
+      grading_score: 0,
+    };
+    session = { uid: user.uid, nama: namaFallback, role: 'konselor' };
+    AC.saveSession(user.uid, namaFallback, 'konselor');
+    initDashboard();
   }
 });
 
-// ── Expose signOut ke fungsi global ──────────────────────────
-window._firebaseSignOut = function() {
-  signOut(auth)
-    .then(() => {
-      KS.logout();
-      window.location.replace('../../pages/login.html');
-    })
-    .catch(() => {
-      KS.logout();
-      window.location.replace('../../pages/login.html');
+// ── Logout ────────────────────────────────────────────────────
+function doLogout() {
+  unsubscribers.forEach(u => typeof u === 'function' && u());
+  AC.logout().then(() => { localStorage.setItem('ac_just_logout','1'); window.location.replace('../../pages/login.html'); });
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function gotoPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[id] || id;
+  if (window.innerWidth <= 768) toggleSidebar(false);
+  if (id === 'jadwal')    loadJadwal();
+  if (id === 'statistik') loadStatistik();
+  if (id === 'chat')      loadChatRooms();
+  if (id === 'profil')    loadProfil();
+}
+
+function toggleSidebar(force) {
+  const sb  = document.getElementById('sidebar');
+  const ov  = document.getElementById('mobOverlay');
+  const open = force !== undefined ? !!force : !sb.classList.contains('mob-open');
+  sb.classList.toggle('mob-open', open);
+  ov.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+function showToast(msg, dur = 3200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function closeModal() {
+  document.getElementById('kasusModal').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+async function initDashboard() {
+  // Isi profil sidebar
+  const nama = myKonselor.nama || 'Konselor';
+  const inisial = myKonselor.inisial || AC.initials(nama);
+
+  document.getElementById('kAv').textContent    = inisial;
+  document.getElementById('kNama').textContent  = nama;
+  document.getElementById('kSpek').textContent  = (myKonselor.spesialisasi||[]).slice(0,2).join(', ');
+  document.getElementById('kScore').textContent = (myKonselor.grading_score||0).toFixed(2);
+  document.getElementById('kKasus').textContent = myKonselor.total_kasus || 0;
+  document.getElementById('kRating').textContent= (myKonselor.avg_rating||0).toFixed(2);
+  document.getElementById('topAv').textContent  = inisial;
+
+  // Hitung rank
+  const allK = await AC.getAllKonselor();
+  const sorted = allK.sort((a,b) => (b.grading_score||0) - (a.grading_score||0));
+  const rank   = sorted.findIndex(k => k.uid === session.uid) + 1;
+  document.getElementById('kRank').textContent   = '#' + rank;
+  document.getElementById('ovScore').textContent = (myKonselor.grading_score||0).toFixed(2);
+  document.getElementById('ovRating').textContent= (myKonselor.avg_rating||0).toFixed(1);
+  document.getElementById('ovRank').textContent  = `#${rank} Leaderboard`;
+  document.getElementById('ovFormula').textContent = `= (${myKonselor.total_kasus||0} kasus × bobot) + (${(myKonselor.avg_rating||0).toFixed(2)} × 10)`;
+
+  // Listen semua kasus (pipeline)
+  const unsubKasus = AC.db.collection('kasus')
+    .orderBy('created_at','desc')
+    .onSnapshot(snap => {
+      allKasus = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPipeline(allKasus);
+      renderOvKasus(allKasus);
+      updateStatCards(allKasus);
+      updatePipelineBadge(allKasus);
     });
-};
+  unsubscribers.push(unsubKasus);
+
+  // Listen notifikasi konselor
+  const unsubNotif = AC.listenNotif(session.uid, renderNotif);
+  unsubscribers.push(unsubNotif);
+
+  // Listen pesan chat baru (notifikasi real-time)
+  listenPesanBaru();
+
+  // Load mood mahasiswa
+  loadMoodMahasiswa();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════════════════════════════
+function updateStatCards(kasus) {
+  const mine = kasus.filter(k => k.konselor_id === session.uid || !k.konselor_id);
+  document.getElementById('stTotal').textContent   = mine.length;
+  document.getElementById('stKritis').textContent  = mine.filter(k=>k.status==='kritis').length;
+  document.getElementById('stDiproses').textContent= mine.filter(k=>k.status==='diproses').length;
+  document.getElementById('stSelesai').textContent = mine.filter(k=>k.status==='selesai').length;
+  const kritis = mine.filter(k=>k.status==='kritis').length;
+  document.getElementById('stKritisLbl').textContent = kritis > 0 ? 'Perlu tindakan segera' : '';
+}
+
+function renderOvKasus(kasus) {
+  const el   = document.getElementById('ovKasusList');
+  const baru = kasus.filter(k => k.status === 'menunggu').slice(0,3);
+  if (!baru.length) {
+    el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Tidak ada kasus baru</div>';
+    return;
+  }
+  el.innerHTML = baru.map(k => kasusCardMini(k)).join('');
+}
+
+function kasusCardMini(k) {
+  const urgensiCls = {rendah:'urgensi-rendah',sedang:'urgensi-sedang',tinggi:'urgensi-tinggi',kritis:'urgensi-kritis'}[k.urgensi]||'urgensi-sedang';
+  return `
+    <div style="display:flex;align-items:center;gap:10px;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:.5rem;cursor:pointer"
+      onclick="showKasusDetail('${k.id}')">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${k.judul||'—'}</div>
+        <div style="font-size:11px;color:var(--text-muted)">${k.nama_user||'Anonim'} · ${KAT_LBL[k.kategori]||k.kategori||'—'}</div>
+      </div>
+      <span class="kasus-kat ${urgensiCls}">${k.urgensi||'sedang'}</span>
+    </div>`;
+}
+
+async function loadMoodMahasiswa() {
+  const el = document.getElementById('ovMoodList');
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate()-7);
+    const snap = await AC.db.collection('mood_logs')
+      .where('tanggal','>=',weekAgo.toISOString().split('T')[0])
+      .orderBy('tanggal','desc').get();
+
+    // Group by user
+    const byUser = {};
+    snap.docs.forEach(d => {
+      const data = d.data();
+      if (!byUser[data.user_id]) byUser[data.user_id] = [];
+      byUser[data.user_id].push(data);
+    });
+
+    if (!Object.keys(byUser).length) {
+      el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Belum ada data mood</div>';
+      return;
+    }
+
+    // Load nama user
+    const entries = Object.entries(byUser).slice(0,5);
+    const rows = await Promise.all(entries.map(async ([uid, moods]) => {
+      let nama = uid;
+      try {
+        const uSnap = await AC.db.collection('users').doc(uid).get();
+        if (uSnap.exists) nama = uSnap.data().nama || uid;
+      } catch(_) {}
+      const todayMood = moods.find(m => m.tanggal === today);
+      const riwayat   = moods.sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(-7);
+      const needsAttention = todayMood && todayMood.mood_level <= 2;
+      return { uid, nama, moods: riwayat, todayMood, needsAttention };
+    }));
+
+    el.innerHTML = rows.map(r => `
+      <div class="mood-row">
+        <div class="mood-av" style="background:${r.needsAttention?'var(--coral-pale)':'var(--sage-pale)'};color:${r.needsAttention?'var(--coral)':'var(--sage)'}">
+          ${r.nama.charAt(0).toUpperCase()}
+        </div>
+        <div class="mood-info">
+          <div class="mood-nama">${r.nama}</div>
+          <div class="mood-bars-mini">
+            ${r.moods.map(m=>`<div class="mood-bar-mini" style="height:${(m.mood_level/5)*20}px;background:${MOOD_CLR[m.mood_level]}" title="${m.tanggal}: ${m.mood_label}"></div>`).join('')}
+          </div>
+          ${r.needsAttention ? `<div class="mood-alert">⚠ Mood rendah hari ini — perlu perhatian</div>` : ''}
+        </div>
+        <div style="font-size:1.2rem">${r.todayMood ? MOOD_LBL[r.todayMood.mood_level] : '—'}</div>
+      </div>`).join('');
+
+  } catch(e) {
+    el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Gagal memuat data mood</div>';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PIPELINE
+// ══════════════════════════════════════════════════════════════
+function updatePipelineBadge(kasus) {
+  const baru = kasus.filter(k => k.status === 'menunggu').length;
+  const badge = document.getElementById('pipelineBadge');
+  badge.textContent = baru;
+  badge.style.display = baru > 0 ? 'block' : 'none';
+}
+
+function renderPipeline(kasus) {
+  const cols = { menunggu:[], diproses:[], kritis:[], selesai:[] };
+  kasus.forEach(k => {
+    if (cols[k.status]) cols[k.status].push(k);
+    else cols.menunggu.push(k);
+  });
+
+  Object.entries(cols).forEach(([status, list]) => {
+    const el = document.getElementById('col-' + status);
+    const badge = document.getElementById('col' + status.charAt(0).toUpperCase() + status.slice(1));
+    if (badge) badge.textContent = list.length;
+    if (!el) return;
+    el.innerHTML = list.length
+      ? list.map(k => kasusCardPipeline(k)).join('')
+      : `<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:12px;opacity:.6">Kosong</div>`;
+  });
+
+  document.getElementById('pipelineInfo').textContent = `${kasus.length} total kasus`;
+}
+
+function kasusCardPipeline(k) {
+  const urgensiCls = {rendah:'urgensi-rendah',sedang:'urgensi-sedang',tinggi:'urgensi-tinggi',kritis:'urgensi-kritis'}[k.urgensi]||'urgensi-sedang';
+  return `
+    <div class="kasus-card" onclick="showKasusDetail('${k.id}')">
+      <div class="kasus-title">${k.judul||'—'}</div>
+      <div class="kasus-user">${k.nama_user||'Anonim'}</div>
+      <div class="kasus-meta">
+        <span class="kasus-kat ${urgensiCls}">${k.urgensi||'sedang'}</span>
+        <span class="kasus-tgl">${k.tanggal_sesi||'—'}</span>
+      </div>
+    </div>`;
+}
+
+function showKasusDetail(kasusId) {
+  const k = allKasus.find(x => x.id === kasusId);
+  if (!k) return;
+
+  const statusBadge = {
+    menunggu: '<span class="badge badge-menunggu">Menunggu</span>',
+    diproses: '<span class="badge badge-diproses">Diproses</span>',
+    selesai:  '<span class="badge badge-selesai">Selesai</span>',
+    ditolak:  '<span class="badge badge-ditolak">Ditolak</span>',
+    kritis:   '<span class="badge badge-kritis">Kritis</span>',
+  }[k.status] || '';
+
+  document.getElementById('kasusModalContent').innerHTML = `
+    <div style="margin-bottom:1rem">${statusBadge}</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.15rem;color:var(--dark);margin-bottom:.5rem">${k.judul||'—'}</h3>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem">
+      Dari: <strong>${k.nama_user||'Anonim'}</strong> · ${KAT_LBL[k.kategori]||k.kategori||'—'} · ${k.urgensi||'—'}
+      ${k.tanggal_sesi ? ` · 📅 ${k.tanggal_sesi} ${k.jam_sesi||''}` : ''}
+    </div>
+    <div style="background:var(--surface);border-radius:var(--r);padding:1rem;font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:1.25rem">
+      ${k.isi_kasus||'—'}
+    </div>
+    ${k.status === 'menunggu' ? `
+      <div class="form-group">
+        <label class="form-label">Catatan (opsional)</label>
+        <textarea class="form-control" id="catatanKonselor" placeholder="Catatan untuk mahasiswa..." rows="2"></textarea>
+      </div>` : ''}`;
+
+  const actions = document.getElementById('kasusModalActions');
+  actions.innerHTML = '';
+
+  if (k.status === 'menunggu') {
+    const btnAcc = document.createElement('button');
+    btnAcc.className = 'btn-primary';
+    btnAcc.innerHTML = '✅ Terima Kasus';
+    btnAcc.onclick   = () => accKasus(k);
+    actions.appendChild(btnAcc);
+
+    const btnTolak = document.createElement('button');
+    btnTolak.className = 'btn-danger';
+    btnTolak.innerHTML = '❌ Tolak';
+    btnTolak.onclick   = () => tolakKasus(k);
+    actions.appendChild(btnTolak);
+  }
+
+  if (k.status === 'diproses') {
+    if (k.chat_room_id) {
+      const btnChat = document.createElement('button');
+      btnChat.className = 'btn-primary';
+      btnChat.innerHTML = '💬 Buka Chat';
+      btnChat.onclick   = () => { closeModal(); bukaChat(k.chat_room_id, k); };
+      actions.appendChild(btnChat);
+    }
+
+    const btnSelesai = document.createElement('button');
+    btnSelesai.className = 'btn-secondary';
+    btnSelesai.innerHTML = '✔ Akhiri Sesi';
+    btnSelesai.onclick   = () => selesaikanKasus(k);
+    actions.appendChild(btnSelesai);
+  }
+
+  document.getElementById('kasusModal').classList.add('open');
+}
+
+async function accKasus(k) {
+  const catatan = document.getElementById('catatanKonselor')?.value?.trim() || '';
+  try {
+    // Buat chat room
+    const roomId = await AC.buatChatRoom(k.id, k.user_id, session.uid);
+
+    // Update status kasus
+    await AC.updateKasus(k.id, {
+      status:          'diproses',
+      konselor_id:     session.uid,
+      konselor_nama:   myKonselor.nama,
+      catatan_konselor: catatan,
+      chat_room_id:    roomId,
+    });
+
+    // Notifikasi ke mahasiswa
+    await AC.kirimNotif(k.user_id, {
+      judul: '✅ Kasus Diterima!',
+      pesan: `${myKonselor.nama} telah menerima kasusmu "${k.judul}". Sesi dijadwalkan: ${k.tanggal_sesi||'—'} ${k.jam_sesi||''}`,
+      tipe:  'sukses',
+      link:  '/pages/user/dashboard.html#riwayat',
+    });
+
+    // Update stat konselor
+    await AC.db.collection('konselor').doc(session.uid).update({
+      total_kasus: firebase.firestore.FieldValue.increment(1),
+    });
+
+    showToast('✅ Kasus diterima! Chat room dibuat.');
+    closeModal();
+
+    // Refresh profil konselor
+    myKonselor = await AC.getKonselor(session.uid);
+    document.getElementById('kKasus').textContent = myKonselor.total_kasus || 0;
+
+  } catch(e) {
+    showToast('Gagal menerima kasus: ' + e.message);
+    console.error(e);
+  }
+}
+
+async function tolakKasus(k) {
+  const alasan = prompt('Alasan penolakan (opsional):') || '';
+  try {
+    await AC.updateKasus(k.id, { status: 'ditolak', catatan_konselor: alasan });
+    await AC.kirimNotif(k.user_id, {
+      judul: '❌ Kasus Ditolak',
+      pesan: `Maaf, kasusmu "${k.judul}" tidak dapat ditangani saat ini.${alasan ? ' Alasan: ' + alasan : ''}`,
+      tipe:  'warning',
+    });
+    showToast('Kasus ditolak.');
+    closeModal();
+  } catch(e) { showToast('Gagal menolak kasus'); }
+}
+
+function selesaikanKasus(k) {
+  // Tampilkan modal akhiri sesi dengan input catatan
+  closeModal();
+  document.getElementById('akhiriKasusId').value    = k.id;
+  document.getElementById('akhiriUserId').value     = k.user_id;
+  document.getElementById('akhiriJudul').textContent = k.judul || '—';
+  document.getElementById('akhiriCatatan').value    = '';
+  document.getElementById('modalAkhiriSesi').classList.add('open');
+}
+
+async function konfirmasiAkhiriSesi() {
+  const kasusId = document.getElementById('akhiriKasusId').value;
+  const userId  = document.getElementById('akhiriUserId').value;
+  const catatan = document.getElementById('akhiriCatatan').value.trim();
+  const judul   = document.getElementById('akhiriJudul').textContent;
+  const btn     = document.getElementById('btnAkhiriSesi');
+
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+
+  try {
+    await AC.updateKasus(kasusId, {
+      status:             'selesai',
+      catatan_akhir:      catatan || null,
+      tanggal_selesai:    new Date().toISOString(),
+    });
+
+    // Notifikasi ke mahasiswa
+    await AC.kirimNotif(userId, {
+      judul: '🎉 Sesi Konseling Selesai',
+      pesan: `Sesi konseling "${judul}" telah berakhir.${catatan ? ' Catatan konselor: ' + catatan : ''} Berikan penilaianmu di halaman Riwayat.`,
+      tipe:  'sukses',
+      link:  '/pages/user/dashboard.html#riwayat',
+    });
+
+    document.getElementById('modalAkhiriSesi').classList.remove('open');
+    showToast('✅ Sesi konseling telah diakhiri.');
+
+  } catch(e) {
+    showToast('Gagal mengakhiri sesi: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Akhiri Sesi';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  JADWAL
+// ══════════════════════════════════════════════════════════════
+async function loadJadwal() {
+  const el = document.getElementById('jadwalList');
+  el.innerHTML = '<div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">Memuat...</div>';
+  try {
+    // Ambil kasus yang diproses milik konselor ini
+    const snap = await AC.db.collection('kasus')
+      .where('konselor_id','==',session.uid)
+      .get();
+
+    const jadwal = snap.docs.map(d => d.data())
+      .filter(k => ['diproses','selesai'].includes(k.status))
+      .sort((a,b) => (a.tanggal_sesi||'').localeCompare(b.tanggal_sesi||''));
+    if (!jadwal.length) {
+      el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:13px">Belum ada jadwal konseling.</div>';
+      return;
+    }
+
+    el.innerHTML = jadwal.map(k => {
+      const tgl = k.tanggal_sesi ? new Date(k.tanggal_sesi) : null;
+      const hari = tgl ? tgl.toLocaleDateString('id-ID',{weekday:'short'}) : '—';
+      const num  = tgl ? tgl.getDate() : '—';
+      const bulan = tgl ? tgl.toLocaleDateString('id-ID',{month:'short'}) : '';
+      return `
+        <div class="jadwal-item">
+          <div class="jadwal-date">
+            <div class="jadwal-day">${hari}</div>
+            <div class="jadwal-num">${num}</div>
+            <div style="font-size:10px;color:var(--text-muted)">${bulan}</div>
+          </div>
+          <div class="jadwal-info">
+            <div class="jadwal-jam">${k.jam_sesi||'—'} · ${k.metode||'chat'}</div>
+            <div class="jadwal-user">${k.nama_user||'Anonim'} · ${k.judul||'—'}</div>
+          </div>
+          <div class="jadwal-status">
+            <span class="badge ${k.status==='selesai'?'badge-selesai':'badge-diproses'}">
+              ${k.status==='selesai'?'Selesai':'Aktif'}
+            </span>
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = '<div style="color:var(--coral);font-size:13px;padding:1rem">Gagal memuat jadwal. Coba lagi.</div>';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  STATISTIK
+// ══════════════════════════════════════════════════════════════
+async function loadStatistik() {
+  try {
+    const snap = await AC.db.collection('kasus')
+      .where('konselor_id','==',session.uid).get();
+    const kasus = snap.docs.map(d => d.data());
+
+    // Per kategori
+    const perKat = {};
+    kasus.forEach(k => { perKat[k.kategori] = (perKat[k.kategori]||0)+1; });
+    const maxKat = Math.max(...Object.values(perKat),1);
+    document.getElementById('statKategori').innerHTML = Object.entries(perKat)
+      .sort((a,b)=>b[1]-a[1])
+      .map(([kat,n]) => `
+        <div class="stat-bar-row">
+          <div class="stat-bar-lbl">${KAT_LBL[kat]||kat}</div>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:${(n/maxKat)*100}%;background:var(--sage)"></div>
+          </div>
+          <div class="stat-bar-val">${n}</div>
+        </div>`).join('') || '<div style="color:var(--text-muted);font-size:13px">Belum ada data</div>';
+
+    // Rating
+    const ratingSnap = await AC.db.collection('rating_konselor')
+      .where('konselor_id','==',session.uid).get();
+    const ratings = ratingSnap.docs.map(d => d.data().bintang);
+    const dist    = {1:0,2:0,3:0,4:0,5:0};
+    ratings.forEach(r => dist[r] = (dist[r]||0)+1);
+    const maxR = Math.max(...Object.values(dist),1);
+    document.getElementById('statRating').innerHTML = [5,4,3,2,1].map(n => `
+      <div class="stat-bar-row">
+        <div class="stat-bar-lbl" style="color:var(--amber)">★ ${n}</div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${(dist[n]/maxR)*100}%;background:var(--amber)"></div>
+        </div>
+        <div class="stat-bar-val">${dist[n]}</div>
+      </div>`).join('');
+
+    // Ringkasan
+    const avg = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(2) : '—';
+    const selesai = kasus.filter(k=>k.status==='selesai').length;
+    const rate    = kasus.length ? Math.round((selesai/kasus.length)*100) : 0;
+    document.getElementById('statRingkasan').innerHTML = [
+      { num: kasus.length, lbl: 'Total Kasus', clr: 'var(--sage)' },
+      { num: avg,          lbl: 'Rata-rata Rating', clr: 'var(--amber)' },
+      { num: rate + '%',   lbl: 'Tingkat Selesai',  clr: '#9B8EC4' },
+    ].map(s => `
+      <div style="text-align:center;padding:1.25rem;background:var(--surface);border-radius:var(--r-lg)">
+        <div style="font-family:var(--font-serif);font-size:1.8rem;font-weight:600;color:${s.clr}">${s.num}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${s.lbl}</div>
+      </div>`).join('');
+
+  } catch(e) { console.error(e); }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════════════════════════════
+async function loadChatRooms() {
+  try {
+    const snap = await AC.db.collection('chat_rooms')
+      .where('konselor_id','==',session.uid).get();
+    chatRooms = await Promise.all(snap.docs.map(async d => {
+      const data = d.data();
+      let user_nama = 'Mahasiswa', user_foto = null;
+      try {
+        const uSnap = await AC.db.collection('users').doc(data.user_id).get();
+        if (uSnap.exists) {
+          user_nama = uSnap.data().nama || 'Mahasiswa';
+          user_foto = uSnap.data().foto_url || null;
+        }
+      } catch(_) {}
+      return { id: d.id, ...data, user_nama, user_foto };
+    }));
+    renderChatRooms();
+  } catch(e) { console.error(e); }
+}
+
+function renderChatRooms() {
+  const el = document.getElementById('chatRoomList');
+  if (!chatRooms.length) {
+    el.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:13px">Belum ada percakapan</div>';
+    return;
+  }
+  el.innerHTML = chatRooms.map(r => `
+    <div class="chat-room-item ${activeChatRoom===r.id?'active':''}" onclick="bukaChat('${r.id}')">
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--sage-pale);color:var(--sage);
+        display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;overflow:hidden">
+        ${r.user_foto
+          ? `<img src="${r.user_foto}" style="width:36px;height:36px;object-fit:cover;border-radius:10px">`
+          : AC.initials(r.user_nama)}
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:var(--dark)">${r.user_nama}</div>
+        <div style="font-size:11px;color:var(--text-muted)">Tap untuk buka</div>
+      </div>
+    </div>`).join('');
+}
+
+function bukaChat(roomId, kasusData) {
+  activeChatRoom = roomId;
+  if (chatListener) chatListener();
+
+  const room = chatRooms.find(r => r.id === roomId);
+  document.getElementById('chatEmpty').style.display  = 'none';
+  const chatMain = document.getElementById('chatMain');
+  chatMain.style.display = 'flex';
+  document.getElementById('chatHeader').textContent = room?.user_nama || 'Mahasiswa';
+
+  renderChatRooms();
+
+  // Cek status kasus dari Firestore — blokir input jika sudah selesai
+  AC.db.collection('kasus').where('chat_room_id', '==', roomId).get()
+    .then(snap => {
+      const kasus = snap.docs[0]?.data();
+      const isSelesai = kasus?.status === 'selesai';
+      const inp  = document.getElementById('chatInput');
+      const btn  = document.querySelector('.chat-input-wrap button');
+      const wrap = document.querySelector('.chat-input-wrap');
+      if (isSelesai) {
+        if (wrap) {
+          wrap.innerHTML = '<div style="padding:.75rem 1rem;text-align:center;font-size:13px;color:var(--text-muted)">🔒 Sesi telah berakhir. Chat read-only.</div>';
+        }
+        // Sembunyikan tombol akhiri sesi
+        const btnAkhiri = document.getElementById('btnAkhiriDariChat');
+        if (btnAkhiri) btnAkhiri.style.display = 'none';
+      } else {
+        // Tampilkan tombol akhiri sesi
+        const btnAkhiri = document.getElementById('btnAkhiriDariChat');
+        if (btnAkhiri) btnAkhiri.style.display = 'flex';
+      }
+    }).catch(e => console.warn('Chat kasus check:', e.message));
+
+  chatListener = AC.listenPesan(roomId, msgs => {
+    const el = document.getElementById('chatMsgs');
+    if (!msgs.length) { el.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:1rem">Mulai percakapan...</div>'; return; }
+    const room = chatRooms.find(r => r.id === activeChatRoom) || {};
+    el.innerHTML = msgs.map(m => {
+      const isMe  = m.sender_id === session.uid || m.sender_role === 'konselor';
+      const jam   = m.created_at ? new Date(m.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '';
+      const avFoto = isMe ? myKonselor?.foto_url : room.user_foto;
+      const avNama = isMe ? (myKonselor?.nama||'Konselor') : (room.user_nama||'Mahasiswa');
+      const avHtml = avFoto
+        ? `<img src="${avFoto}" style="width:30px;height:30px;object-fit:cover;border-radius:8px;flex-shrink:0">`
+        : `<div style="width:30px;height:30px;border-radius:8px;background:${isMe?'var(--sage)':'var(--sage-pale)'};
+            color:${isMe?'white':'var(--sage)'};display:flex;align-items:center;justify-content:center;
+            font-weight:800;font-size:11px;flex-shrink:0">${AC.initials(avNama)}</div>`;
+      return `
+        <div style="display:flex;align-items:flex-end;gap:6px;justify-content:${isMe?'flex-end':'flex-start'}">
+          ${!isMe ? avHtml : ''}
+          <div style="max-width:68%;padding:8px 12px;border-radius:${isMe?'14px 14px 4px 14px':'14px 14px 14px 4px'};
+            background:${isMe?'var(--sage)':'var(--surface-2)'};color:${isMe?'white':'var(--dark)'};font-size:13px;line-height:1.5">
+            <div>${m.pesan}</div>
+            <div style="font-size:10px;opacity:.6;margin-top:3px;text-align:${isMe?'right':'left'}">${jam}</div>
+          </div>
+          ${isMe ? avHtml : ''}
+        </div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  });
+
+  if (!document.getElementById('page-chat').classList.contains('active')) {
+    gotoPage('chat', document.getElementById('nav-chat'));
+  }
+}
+
+function akhiriSesiDariChat() {
+  // Cari kasus yang terhubung ke chat room ini
+  const kasus = allKasus.find(k => k.chat_room_id === activeChatRoom);
+  if (!kasus) { showToast('Kasus tidak ditemukan'); return; }
+  if (kasus.status === 'selesai') { showToast('Sesi sudah berakhir'); return; }
+  selesaikanKasus(kasus);
+}
+
+async function hapusChatRoom() {
+  if (!activeChatRoom) return;
+  if (!confirm('Hapus percakapan ini? Semua pesan akan dihapus permanen.')) return;
+  try {
+    // Hapus pesan dari RTDB
+    await AC.rtdb.ref(`chat_messages/${activeChatRoom}`).remove();
+    // Hapus chat room dari Firestore
+    await AC.db.collection('chat_rooms').doc(activeChatRoom).delete();
+    // Reset UI
+    activeChatRoom = null;
+    if (chatListener) { chatListener(); chatListener = null; }
+    document.getElementById('chatMain').style.display = 'none';
+    document.getElementById('chatEmpty').style.display = 'flex';
+    showToast('✅ Percakapan dihapus.');
+    // Reload rooms
+    await loadChatRooms();
+  } catch(e) { showToast('Gagal hapus: ' + e.message); }
+}
+
+async function kirimChat() {
+  const inp  = document.getElementById('chatInput');
+  const teks = inp.value.trim();
+  if (!teks || !activeChatRoom) return;
+  inp.value = '';
+  try {
+    await AC.kirimPesan(activeChatRoom, teks, session.uid, 'konselor');
+  } catch(e) { showToast('Gagal kirim pesan'); }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PROFIL
+// ══════════════════════════════════════════════════════════════
+function loadProfil() {
+  if (!myKonselor) return;
+  const inisial = myKonselor.inisial || AC.initials(myKonselor.nama||'');
+  const inisialEl = document.getElementById('profAvInitial');
+  const imgEl     = document.getElementById('profAvImg');
+  if (inisialEl) inisialEl.textContent = inisial;
+  if (imgEl && myKonselor.foto_url) {
+    imgEl.src = myKonselor.foto_url;
+    imgEl.style.display = 'block';
+    if (inisialEl) inisialEl.style.display = 'none';
+  }
+  document.getElementById('profAv').setAttribute('data-loaded','1');
+  document.getElementById('profNama').textContent    = myKonselor.nama || '—';
+  document.getElementById('profEmail').textContent   = myKonselor.email || '—';
+  document.getElementById('profKasus').textContent   = myKonselor.total_kasus || 0;
+  document.getElementById('profRating').textContent  = (myKonselor.avg_rating||0).toFixed(2);
+  document.getElementById('editNama').value          = myKonselor.nama || '';
+  document.getElementById('editPendidikan').value    = myKonselor.pendidikan || '';
+  document.getElementById('editBio').value           = myKonselor.bio || '';
+  document.getElementById('editSpek').value          = (myKonselor.spesialisasi||[]).join(', ');
+  document.getElementById('editTiptap').value        = myKonselor.tiptap_username || '';
+  // Tampilkan preview
+  const tiptapPrev = document.getElementById('tiptapPreview');
+  const tiptapLink = document.getElementById('tiptapLink');
+  if (myKonselor.tiptap_username && tiptapPrev && tiptapLink) {
+    tiptapPrev.style.display = 'block';
+    const url = `https://tiptap.id/${myKonselor.tiptap_username}`;
+    tiptapLink.href = url;
+    tiptapLink.textContent = url;
+  }
+}
+
+async function uploadFotoKonselor(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 500 * 1024) { showToast('Foto maksimal 500KB'); return; }
+  showToast('⏳ Mengupload foto...');
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result;
+    try {
+      await AC.db.collection('konselor').doc(session.uid).update({ foto_url: base64 });
+      myKonselor = { ...myKonselor, foto_url: base64 };
+      // Update semua avatar di halaman
+      const imgEl  = document.getElementById('profAvImg');
+      const iniEl  = document.getElementById('profAvInitial');
+      if (imgEl) { imgEl.src = base64; imgEl.style.display = 'block'; }
+      if (iniEl) iniEl.style.display = 'none';
+      // Sidebar avatar
+      const kAv = document.getElementById('kAv');
+      if (kAv) kAv.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
+      const topAv = document.getElementById('topAv');
+      if (topAv) topAv.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;border-radius:9px">`;
+      showToast('✅ Foto profil diperbarui!');
+    } catch(err) { showToast('Gagal upload: ' + err.message); }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Toggle password visibility ───────────────────────────────
+function toggleKPass(fieldId, iconId) {
+  const inp  = document.getElementById(fieldId);
+  const icon = document.getElementById(iconId);
+  const show = inp.type === 'password';
+  inp.type   = show ? 'text' : 'password';
+  if (icon) icon.innerHTML = show
+    ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+       <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+       <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+       <line x1="2" x2="22" y1="2" y2="22"/>`
+    : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+       <circle cx="12" cy="12" r="3"/>`;
+}
+
+// Password strength untuk konselor
+document.addEventListener('input', function(e) {
+  if (e.target.id !== 'kPassBaru') return;
+  const v = e.target.value;
+  let score = 0;
+  if (v.length >= 8)           score++;
+  if (/[A-Z]/.test(v))         score++;
+  if (/[0-9]/.test(v))         score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const colors = ['','#E8836A','#D4A843','#7C9E8A','#5C7A68'];
+  const widths  = ['0%','25%','50%','75%','100%'];
+  const bar = document.getElementById('kPassStrengthBar');
+  if (bar) { bar.style.width = widths[score]||'0%'; bar.style.background = colors[score]||''; }
+});
+
+// ── Ganti password konselor ───────────────────────────────────
+async function gantiPasswordKonselor() {
+  const passLama       = document.getElementById('kPassLama')?.value || '';
+  const passBaru       = document.getElementById('kPassBaru')?.value || '';
+  const passKonfirmasi = document.getElementById('kPassKonfirmasi')?.value || '';
+
+  if (!passLama)               { showToast('⚠️ Masukkan password lama'); return; }
+  if (passBaru.length < 8)     { showToast('⚠️ Password baru minimal 8 karakter'); return; }
+  if (passBaru !== passKonfirmasi) { showToast('⚠️ Konfirmasi password tidak cocok'); return; }
+
+  try {
+    const user  = firebase.auth().currentUser;
+    const cred  = firebase.auth.EmailAuthProvider.credential(user.email, passLama);
+
+    // Re-authenticate
+    await user.reauthenticateWithCredential(cred);
+
+    // Update password
+    await user.updatePassword(passBaru);
+
+    // Bersihkan field
+    ['kPassLama','kPassBaru','kPassKonfirmasi'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const bar = document.getElementById('kPassStrengthBar');
+    if (bar) bar.style.width = '0%';
+
+    showToast('✅ Password berhasil diubah!');
+  } catch(e) {
+    let msg = 'Gagal mengubah password.';
+    if (e.code === 'auth/wrong-password')       msg = '⚠️ Password lama salah.';
+    if (e.code === 'auth/weak-password')         msg = '⚠️ Password baru terlalu lemah.';
+    if (e.code === 'auth/requires-recent-login') msg = '⚠️ Sesi terlalu lama. Logout dan login ulang.';
+    showToast(msg);
+  }
+}
+
+async function simpanProfil() {
+  const nama      = document.getElementById('editNama').value.trim();
+  const pendidikan= document.getElementById('editPendidikan').value.trim();
+  const bio       = document.getElementById('editBio').value.trim();
+  const spekStr   = document.getElementById('editSpek').value.trim();
+  const spesialisasi = spekStr ? spekStr.split(',').map(s=>s.trim()).filter(Boolean) : [];
+
+  if (!nama) { showToast('Nama tidak boleh kosong'); return; }
+  try {
+    const tiptapUsername = document.getElementById('editTiptap').value.trim().replace(/^@/,'');
+    const updateData = {
+      nama, pendidikan, bio, spesialisasi,
+      inisial: AC.initials(nama),
+      tiptap_username: tiptapUsername || null,
+      tiptap_url: tiptapUsername ? `https://tiptap.id/${tiptapUsername}` : null,
+    };
+    await AC.db.collection('konselor').doc(session.uid).update(updateData);
+    myKonselor = { ...myKonselor, ...updateData };
+
+    // Update preview tiptap
+    const prev = document.getElementById('tiptapPreview');
+    const link = document.getElementById('tiptapLink');
+    if (prev && link && tiptapUsername) {
+      prev.style.display = 'block';
+      link.href = `https://tiptap.id/${tiptapUsername}`;
+      link.textContent = `https://tiptap.id/${tiptapUsername}`;
+    }
+    myKonselor = { ...myKonselor, nama, pendidikan, bio, spesialisasi };
+    document.getElementById('kNama').textContent  = nama;
+    document.getElementById('kSpek').textContent  = spesialisasi.slice(0,2).join(', ');
+    document.getElementById('kAv').textContent    = AC.initials(nama);
+    document.getElementById('topAv').textContent  = AC.initials(nama);
+    showToast('✅ Profil berhasil disimpan!');
+  } catch(e) { showToast('Gagal menyimpan profil'); }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  NOTIFIKASI
+// ══════════════════════════════════════════════════════════════
+// ── Listen pesan baru di semua chat room konselor ini ────────
+async function listenPesanBaru() {
+  try {
+    const snap = await AC.db.collection('chat_rooms')
+      .where('konselor_id', '==', session.uid).get();
+
+    snap.docs.forEach(d => {
+      const roomId = d.id;
+      let lastMsgCount = 0;
+      let initialized  = false;
+
+      AC.rtdb.ref(`chat_messages/${roomId}`).on('value', snap => {
+        if (!snap.exists()) { initialized = true; return; }
+        const msgs  = Object.values(snap.val());
+        const count = msgs.length;
+
+        if (!initialized) { lastMsgCount = count; initialized = true; return; }
+
+        // Ada pesan baru dari mahasiswa
+        if (count > lastMsgCount) {
+          const newMsgs = msgs.sort((a,b)=>(a.timestamp||0)-(b.timestamp||0))
+            .slice(lastMsgCount);
+          const fromMahasiswa = newMsgs.filter(m => m.sender_role === 'mahasiswa');
+
+          if (fromMahasiswa.length && activeChatRoom !== roomId) {
+            // Update badge chat
+            const cb = document.getElementById('chatBadge');
+            const cur = parseInt(cb.textContent||'0') + fromMahasiswa.length;
+            cb.textContent = cur;
+            cb.style.display = 'block';
+
+            // Toast notifikasi
+            showToast(`💬 Pesan baru dari mahasiswa`, 4000);
+          }
+          lastMsgCount = count;
+        }
+      });
+    });
+  } catch(e) { console.warn('listenPesanBaru error:', e.message); }
+}
+
+function renderNotif(notifs) {
+  const unread = notifs.filter(n => !n.dibaca).length;
+  const dot = document.getElementById('notifDot');
+  dot.classList.toggle('show', unread > 0);
+
+  const list = document.getElementById('notifList');
+  if (!notifs.length) {
+    list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:13px">Belum ada notifikasi</div>';
+    return;
+  }
+  list.innerHTML = notifs.map(n => `
+    <div class="notif-item ${n.dibaca?'':'unread'}" onclick="AC.tandaiDibaca('${n.id}')">
+      <div style="font-size:1.2rem">${{info:'ℹ️',sukses:'✅',warning:'⚠️',error:'❌'}[n.tipe]||'🔔'}</div>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:var(--dark);margin-bottom:2px">${n.judul}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${n.pesan}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleNotif() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notifBtn')) {
+    document.getElementById('notifPanel').classList.remove('open');
+  }
+});
 </script>
 </body>
 </html>

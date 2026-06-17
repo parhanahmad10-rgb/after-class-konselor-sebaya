@@ -1,187 +1,227 @@
-# 🌿 Konselor Sebaya — Platform Digital Konseling Mahasiswa
-**Version:** MVP 1.0 | **Sprint:** 1 & 2 selesai
+# 🌿 After Class
+> Platform Konseling Sebaya Mahasiswa — Ruang aman untuk bercerita
+
+[![Firebase](https://img.shields.io/badge/Firebase-Hosting-orange?logo=firebase)](https://after-class-671df.web.app)
+[![Status](https://img.shields.io/badge/Status-Live-brightgreen)]()
+[![License](https://img.shields.io/badge/License-MIT-blue)]()
 
 ---
 
-## 📁 Struktur File
+## 📖 Tentang
+
+**After Class** adalah platform digital konseling sebaya (*peer counseling*) yang menghubungkan mahasiswa dengan konselor terlatih. Dibangun sebagai ruang aman, anonim, dan terpercaya untuk mahasiswa berbagi cerita dan mendapatkan dukungan.
+
+Platform ini mengadopsi panduan **Satgas PPKS** (Pencegahan dan Penanganan Kekerasan Seksual) untuk memastikan keamanan setiap pengguna.
+
+🔗 **Live:** [after-class-671df.web.app](https://after-class-671df.web.app)
+
+---
+
+## ✨ Fitur Utama
+
+### Untuk Mahasiswa
+- 📋 **Booking Konseling** — Pilih konselor, jadwal, dan metode sesi
+- 💬 **Chat Real-time** — Sesi konseling via chat dengan konselor
+- 📁 **Google Drive** — Kirim file/dokumen ke konselor
+- 📊 **Mood Tracker** — Pantau kondisi emosi harian
+- 📝 **Kuesioner Mental** — Cek kondisi kesehatan mental (tanpa login)
+- ⭐ **Rating Konselor** — Berikan penilaian setelah sesi selesai
+- 💝 **Tip Konselor** — Apresiasi konselor via Tiptap
+- 🔒 **Mode Anonim** — Identitas terlindungi dari konselor
+
+### Untuk Konselor
+- 📌 **Pipeline Kasus** — Kelola kasus (Menunggu → Diproses → Selesai)
+- 📅 **Jadwal Konseling** — Lihat semua jadwal sesi
+- 📈 **Statistik Performa** — Grading score, rating, distribusi kasus
+- 🔔 **Notifikasi Real-time** — Alert pesan baru dari mahasiswa
+- 💬 **Dashboard Chat** — Balas pesan dan akhiri sesi dengan catatan
+
+### Untuk Admin
+- 👥 **Kelola Konselor** — Tambah, hapus, dan review pendaftar
+- 📋 **Review Pendaftar** — Setujui/tolak calon konselor
+- 📊 **Statistik UX** — Analisis kepuasan pengguna (Likert 1–5)
+- 🎓 **Data Mahasiswa** — Pantau semua pengguna terdaftar
+
+---
+
+## 🛠️ Tech Stack
+
+| Teknologi | Kegunaan |
+|-----------|---------|
+| **HTML5 + CSS3** | Struktur & tampilan |
+| **Vanilla JavaScript** | Logic frontend (tanpa framework) |
+| **Firebase Auth** | Autentikasi email/password |
+| **Cloud Firestore** | Database utama (kasus, profil, notifikasi) |
+| **Firebase Realtime Database** | Chat real-time |
+| **Firebase Hosting** | Deployment & CDN |
+
+---
+
+## 📁 Struktur Folder
 
 ```
-konselor-sebaya/
-├── index.html                        ← Halaman Landing (Branding)
-├── config/
-│   ├── database.sql                  ← Schema + 45 data dummy + stored procedures
-│   └── db.php                        ← Koneksi MySQL PDO + helpers
-├── api/
-│   ├── auth.php                      ← Login/Register/Logout (User, Konselor, Admin)
-│   ├── konselor.php                  ← List, Detail, Leaderboard, Rating, Grading
-│   └── kasus.php                     ← Submit, Update Status, Kuesioner, Statistik
+after-class/
+│
+├── assets/
+│   ├── css/
+│   │   └── main.css              # CSS global
+│   ├── js/
+│   │   ├── firebase-config.js    # ⭐ Fondasi — semua Firebase helpers (AC object)
+│   │   └── main.js               # Fungsi umum landing page
+│   └── img/
+│       └── logo.png              # Logo platform
+│
 ├── pages/
-│   ├── login.html                    ← Login (pilih role: Mahasiswa/Konselor/Admin)
-│   ├── register.html                 ← Registrasi 3-step (Data Diri → Akademik → Keamanan)
-│   ├── konselor-list.html            ← Profil Konselor + Leaderboard + Modal Detail
-│   ├── kuesioner.html                ← Kuesioner standalone (10 pertanyaan, anonim)
+│   ├── login.html                # Login + lupa password
+│   ├── register.html             # Registrasi mahasiswa
+│   ├── daftar-konselor.html      # Form pendaftaran calon konselor
+│   ├── konselor-list.html        # Daftar konselor (publik)
+│   ├── konselor-list-logged.html # Daftar konselor + booking
+│   ├── kuesioner.html            # Kuesioner kesehatan mental (publik)
+│   │
 │   ├── user/
-│   │   └── dashboard.html            ← Dashboard Mahasiswa (Beranda, Kuesioner, Kasus, Riwayat, Feedback)
+│   │   └── dashboard.html        # Dashboard mahasiswa
+│   │
 │   ├── konselor/
-│   │   └── dashboard.html            ← Dashboard Konselor (Overview, Pipeline Kanban, Statistik)
+│   │   └── dashboard.html        # Dashboard konselor
+│   │
 │   └── admin/
-│       └── dashboard.html            ← Admin Panel (Dashboard, Analytics, Responden, Backlog RICE)
-└── assets/
-    ├── css/
-    │   └── main.css                  ← Design System lengkap (vars, components, responsive)
-    └── js/
-        └── main.js                   ← Core JS (Analytics tracker, DUMMY data, helpers)
+│       ├── login.html            # Login admin
+│       └── dashboard.html        # Dashboard admin
+│
+├── index.html                    # Beranda publik
+├── firebase.json                 # Konfigurasi Firebase
+├── firestore.rules               # Security rules Firestore
+├── firestore.indexes.json        # Index query Firestore
+├── database.rules.json           # Security rules Realtime DB
+└── README.md
 ```
 
 ---
 
-## 🚀 Cara Setup (Localhost)
+## 🚀 Cara Menjalankan Lokal
 
-### 1. Database MySQL
+### Prasyarat
+- [XAMPP](https://www.apachefriends.org/) atau web server lokal lainnya
+- [Firebase CLI](https://firebase.google.com/docs/cli) (`npm install -g firebase-tools`)
+- Akun Firebase dengan project yang sudah dikonfigurasi
+
+### Langkah
+
+**1. Clone repository**
 ```bash
-# Jalankan di terminal
-mysql -u root -p < config/database.sql
+git clone https://github.com/USERNAME/after-class.git
+cd after-class
 ```
 
-### 2. Web Server
-**Opsi A: PHP Built-in**
+**2. Taruh di folder XAMPP**
+```
+C:\xampp\htdocs\after-class\
+```
+
+**3. Konfigurasi Firebase**
+
+Buka `assets/js/firebase-config.js` dan pastikan konfigurasi Firebase sudah benar:
+```javascript
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  // ...
+};
+```
+
+**4. Update Firestore Rules**
+
+Di Firebase Console → Firestore → Rules, paste isi `firestore.rules`.
+
+**5. Jalankan XAMPP**
+
+Start Apache → buka browser:
+```
+http://localhost/after-class/
+```
+
+---
+
+## 🌐 Deployment ke Firebase Hosting
+
 ```bash
-cd konselor-sebaya
-php -S localhost:8000
-```
+# Login ke Firebase
+firebase login
 
-**Opsi B: XAMPP / Laragon**
-- Copy folder ke `htdocs/konselor-sebaya` (XAMPP) atau `www/konselor-sebaya` (Laragon)
-- Akses: `http://localhost/konselor-sebaya`
+# Deploy semua (hosting + rules + indexes)
+firebase deploy
 
-### 3. Konfigurasi DB
-Edit `config/db.php`:
-```php
-define('DB_USER', 'root');      // Username MySQL kamu
-define('DB_PASS', '');          // Password MySQL kamu
-```
+# Deploy hanya hosting
+firebase deploy --only hosting
 
-### 4. Tanpa PHP (Demo Mode)
-Buka langsung `index.html` di browser. Semua fitur berjalan dengan **dummy data JavaScript** — tidak perlu server.
-
----
-
-## 🔑 Akun Demo
-
-| Role | Email | Password |
-|------|-------|----------|
-| Mahasiswa | `andi.f@student.ac.id` | `password123` |
-| Konselor | `aditya@konselorsebaya.id` | `password123` |
-| Admin | `admin@konselorsebaya.id` | `Admin@KS2025` |
-
-> **Catatan:** Dalam demo mode (tanpa PHP), semua login diterima jika password ≥ 6 karakter.
-
----
-
-## 📊 Fitur yang Diimplementasikan
-
-### ✅ Sprint 1 (MVP)
-- [x] Landing page branding + edukasi layanan
-- [x] Halaman profil konselor (Pre-Registration Discovery)
-- [x] Leaderboard konselor dengan grading formula
-- [x] Kuesioner 10 pertanyaan mental health
-- [x] Form submit kasus (teks/audio/video)
-- [x] Login 3 role (mahasiswa/konselor/admin)
-- [x] Registrasi 3-step dengan validasi
-- [x] Dashboard Admin (statistik, responden, backlog RICE)
-- [x] Dashboard Konselor (pipeline kanban, grading card)
-- [x] Dashboard User (riwayat, feedback, konten)
-- [x] Trigger bintang 1 → backlog otomatis
-- [x] Analytics activity tracker (KS.track)
-- [x] User Journey funnel visualization
-- [x] 30 data dummy user + 5 konselor + 45 kasus
-
-### ✅ Sprint 2 (Dalam Pengembangan)
-- [x] RICE Assessment backlog prioritization
-- [x] Validasi data profil konselor
-- [x] Sistem enkripsi end-to-end (backend)
-- [ ] Real-time notification (WebSocket)
-- [ ] Upload audio/video file (backend handler)
-
----
-
-## 🧮 Formula Grading Konselor
-
-```
-Grading Score = (Total Kasus Selesai × Avg Bobot Keberhasilan) + (Avg Rating × 10)
-```
-
-**Contoh:**
-- Hendra Saputra: `(143 × 0.79) + (4.68 × 10)` = `113 + 46.8` = **217.76** ← #1
-
----
-
-## 🎯 RICE Assessment
-
-```
-RICE Score = (Reach × Impact × Confidence%) / Effort (person-months)
-```
-
-| Skor | Prioritas |
-|------|-----------|
-| ≥ 1000 | Critical 🔴 |
-| ≥ 500 | High 🟠 |
-| ≥ 100 | Medium 🟡 |
-| < 100 | Low 🟢 |
-
----
-
-## 🔒 Keamanan & Privasi (PPKS)
-
-- Password: bcrypt dengan cost 12
-- Data sensitif: Opsi anonim berlapis
-- Kasus kekerasan seksual: Terpisah dari kasus biasa
-- Trigger bintang 1: Auto-masuk backlog pengembangan
-- Activity log: Setiap klik tercatat dengan session ID
-- Mengadopsi panduan PPKS (Satgas Pencegahan & Penanganan Kekerasan Seksual)
-
----
-
-## 📡 API Endpoints
-
-```
-POST /api/auth.php?action=login_user      ← Login mahasiswa
-POST /api/auth.php?action=login_konselor  ← Login konselor
-POST /api/auth.php?action=login_admin     ← Login admin
-POST /api/auth.php?action=register        ← Daftar user baru
-GET  /api/konselor.php?action=list        ← Semua konselor
-GET  /api/konselor.php?action=leaderboard ← Top konselor
-GET  /api/konselor.php?action=detail&id=X ← Detail satu konselor
-POST /api/konselor.php?action=rating      ← Submit rating
-POST /api/kasus.php?action=submit         ← Submit kasus baru
-POST /api/kasus.php?action=kuesioner      ← Simpan hasil kuesioner
-GET  /api/kasus.php?action=admin_stats    ← Statistik admin
-PUT  /api/kasus.php?action=update_status  ← Update status kasus
+# Deploy hanya Firestore rules & indexes
+firebase deploy --only firestore
 ```
 
 ---
 
-## 🎨 Design System
+## 👤 Akses Admin
 
-- **Font Display:** Fraunces (serif, italics untuk aksen)
-- **Font Body:** Plus Jakarta Sans
-- **Warna Utama:** Sage Green `#7C9E8A`
-- **Aksen:** Coral `#E8836A`, Lavender `#9B8EC4`, Amber `#D4A843`
-- **Animasi:** CSS keyframes + Intersection Observer
+```
+URL: /pages/admin/login.html
+```
 
----
-
-## 🔧 Tech Stack
-
-| Layer | Teknologi |
-|-------|-----------|
-| Frontend | HTML5, CSS3, Vanilla JS |
-| Backend | PHP 8.0+ |
-| Database | MySQL 8.0+ (PDO) |
-| Analytics | Custom Activity Logger + GA4 ready |
-| Auth | PHP Sessions + bcrypt |
-| Demo Mode | JavaScript Dummy Data (tanpa server) |
+Akun admin harus terdaftar di Firestore collection `admins` dengan ID dokumen = UID Firebase Auth admin.
 
 ---
 
-*Dibuat sebagai MVP Platform Konselor Sebaya Mahasiswa · 2025*
+## 🔐 Alur Penggunaan
+
+```
+Mahasiswa daftar → Login → Pilih konselor → Booking sesi
+        ↓
+Konselor terima notifikasi → Review → Terima/Tolak
+        ↓
+Chat room dibuat → Sesi berlangsung
+        ↓
+Konselor akhiri sesi + tulis catatan
+        ↓
+Mahasiswa beri rating + bisa beri tip via Tiptap
+        ↓
+Data masuk riwayat kedua pihak
+```
+
+---
+
+## 📊 Hasil Evaluasi UX
+
+Berdasarkan survei pengguna mahasiswa (skala Likert 1–5):
+
+| Aspek | Skor |
+|-------|------|
+| Info Konselor | 4.4 / 5 |
+| Booking Jadwal | 4.1 / 5 |
+| Kuesioner Mental | 4.1 / 5 |
+| Login & Akses | 4.0 / 5 |
+| Kepuasan Keseluruhan | 4.2 / 5 |
+
+**Skor UX Keseluruhan: 75.71%**
+
+---
+
+## 🤝 Kontribusi
+
+Pull request dan issue sangat welcome! Untuk perubahan besar, buka issue terlebih dahulu untuk didiskusikan.
+
+---
+
+## 📄 Lisensi
+
+MIT License © 2026 After Class
+
+---
+
+<div align="center">
+  Dibuat dengan 💚 untuk mahasiswa Indonesia
+  <br><br>
+  <a href="https://after-class-671df.web.app">🌐 Live Demo</a> ·
+  <a href="https://after-class-671df.web.app/pages/kuesioner.html">📝 Cek Kondisi Mental</a> ·
+  <a href="https://after-class-671df.web.app/pages/konselor-list.html">👥 Lihat Konselor</a>
+</div>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — After Class</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#1A2820;--sage:#5C7A68;--sage-d:#3D5A4A;--sage-pale:#EAF3EE;
+  --amber:#D4A843;--amber-pale:#FDF6E3;--coral:#E8836A;--coral-pale:#FDF0EC;
+  --surface:#F5F5F0;--surface-2:#EEEDE8;--border:#E0E0D8;--border-s:#C8C8BE;
+  --text:#2C3A30;--text-mid:#4A5E50;--text-muted:#8A9E92;
+  --r:10px;--r-lg:14px;--r-xl:18px;
+  --font:'Plus Jakarta Sans',sans-serif;--font-serif:'Fraunces',serif;
+}
+body{font-family:var(--font);background:var(--surface);color:var(--text)}
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;
+  background:linear-gradient(180deg,#2C3A30,#1A2820);
+  display:flex;flex-direction:column;padding:1.5rem 1rem;z-index:100}
+.main{margin-left:240px;flex:1}
+.sb-logo{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:1.5rem}
+.sb-logo-icon{width:28px;height:28px;border-radius:8px;background:var(--white);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-text{font-family:var(--font-serif);font-size:1rem;color:white}
+.admin-pill{background:rgba(212,168,67,.25);color:var(--amber);font-size:9px;
+  font-weight:800;padding:2px 7px;border-radius:100px;margin-left:auto}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:8px;
+  color:rgba(255,255,255,.55);font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s;background:none;border:none;font-family:inherit;width:100%;
+  text-align:left;text-decoration:none;margin-bottom:2px}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.nav-btn.active{background:var(--sage);color:white}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0}
+.nav-badge{background:var(--coral);color:white;font-size:10px;font-weight:800;
+  padding:1px 6px;border-radius:100px;margin-left:auto}
+.sb-bottom{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
+.topbar{height:56px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.75rem;position:sticky;top:0;z-index:50}
+.page{display:none;padding:1.75rem;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:white;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.1rem;border-top:3px solid transparent}
+.stat-num{font-family:var(--font-serif);font-size:1.8rem;color:var(--dark);line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:11px;color:var(--text-muted)}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.form-control{width:100%;padding:10px 13px;border:1.5px solid var(--border);
+  border-radius:var(--r);font-family:inherit;font-size:14px;color:var(--dark);
+  outline:none;transition:all .2s;background:white}
+.form-control:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(92,122,104,.12)}
+textarea.form-control{resize:vertical;min-height:80px}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:var(--sage);color:white;border:none;border-radius:100px;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary:hover:not(:disabled){background:var(--sage-d)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:white;color:var(--text-mid);border:1.5px solid var(--border-s);
+  border-radius:100px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.btn-danger{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+  background:white;color:var(--coral);border:1.5px solid var(--coral);
+  border-radius:100px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.btn-danger:hover{background:var(--coral);color:white}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:.06em;padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--border)}
+td{padding:.875rem 1rem;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-mid)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface)}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px}
+.badge-menunggu{background:var(--amber-pale);color:#B08020}
+.badge-aktif{background:var(--sage-pale);color:var(--sage)}
+.badge-ditolak{background:var(--coral-pale);color:var(--coral)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal-box{background:white;border-radius:var(--r-xl);max-width:540px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1A2820;color:white;
+  padding:.875rem 1.25rem;border-radius:var(--r);font-size:13px;font-weight:600;
+  z-index:9999;transform:translateY(100px);opacity:0;transition:all .35s;max-width:360px;word-break:break-word}
+.toast.show{transform:none;opacity:1}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:768px){
+  .sidebar{
+    transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    display:flex !important;
+    width:260px;
+    z-index:200;
+  }
+  .sidebar.mob-open{transform:translateX(0)}
+  /* Fix: class yang dipakai toggleSidebar adalah mob-open */
+  .main{margin-left:0}
+  #mobHamburger{display:flex !important}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:.75rem}
+  .form-row{grid-template-columns:1fr}
+  .page{padding:1rem}
+  .card{padding:1rem}
+  .table-wrap{font-size:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  th,td{padding:.5rem .625rem;white-space:nowrap}
+  .modal-bg.open{align-items:flex-end;padding:0}
+  .modal-box{
+    border-radius:var(--r-xl) var(--r-xl) 0 0;
+    max-height:88vh;
+    max-width:100%;
+    width:100%;
+  }
+  .btn-primary,.btn-secondary,.btn-danger{padding:9px 14px;font-size:12px}
+  h2{font-size:1.2rem !important}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<!-- Mobile overlay -->
+<div id="mobOverlay" onclick="toggleSidebar()"
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:99;backdrop-filter:blur(2px)"></div>
+
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <a href="../../index.html" class="sb-logo">
+    <div class="sb-logo-icon" style="padding:2px;overflow:hidden">
+      <img src="../../assets/img/logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:7px">
+    </div>
+    <span class="sb-logo-text">After<strong>Class</strong></span>
+    <span class="admin-pill">ADMIN</span>
+  </a>
+  <button class="nav-btn active" id="nav-overview" onclick="gotoPage('overview',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    Overview
+  </button>
+  <button class="nav-btn" id="nav-pendaftar" onclick="gotoPage('pendaftar',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+    Pendaftar Konselor
+    <span class="nav-badge" id="pendaftarBadge" style="display:none">0</span>
+  </button>
+  <button class="nav-btn" id="nav-konselor" onclick="gotoPage('konselor',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Kelola Konselor
+  </button>
+  <button class="nav-btn" id="nav-users" onclick="gotoPage('users',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Mahasiswa
+  </button>
+  <button class="nav-btn" id="nav-statistik" onclick="gotoPage('statistik',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+    Statistik UX
+  </button>
+  <div class="sb-bottom">
+    <button class="nav-btn" onclick="doLogout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+      Keluar
+    </button>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <!-- Hamburger mobile -->
+    <button onclick="toggleSidebar()" id="mobHamburger"
+      style="display:none;flex-direction:column;justify-content:center;gap:5px;
+      width:36px;height:36px;background:none;border:none;cursor:pointer;padding:6px;
+      border-radius:8px;flex-shrink:0">
+      <span style="display:block;height:2px;border-radius:2px;background:var(--dark)"></span>
+      <span style="display:block;height:2px;border-radius:2px;background:var(--dark)"></span>
+      <span style="display:block;height:2px;border-radius:2px;background:var(--dark)"></span>
+    </button>
+    <span id="pageTitle" style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark);font-weight:600">Overview</span>
+    <span style="margin-left:auto;font-size:12px;color:var(--text-muted)" id="adminEmail">admin</span>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="page active" id="page-overview">
+    <div class="stat-grid">
+      <div class="stat-card" style="border-top-color:var(--sage)"><div class="stat-num" id="stUsers">0</div><div class="stat-lbl">Total Mahasiswa</div></div>
+      <div class="stat-card" style="border-top-color:var(--amber)"><div class="stat-num" id="stKonselor">0</div><div class="stat-lbl">Konselor Aktif</div></div>
+      <div class="stat-card" style="border-top-color:#9B8EC4"><div class="stat-num" id="stKasus">0</div><div class="stat-lbl">Total Kasus</div></div>
+      <div class="stat-card" style="border-top-color:var(--coral)"><div class="stat-num" id="stPendaftar">0</div><div class="stat-lbl">Pendaftar Menunggu</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:15px;color:var(--dark);margin-bottom:1rem">Pendaftar Konselor Terbaru</div>
+      <div id="ovPendaftar"><div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Belum ada pendaftar</div></div>
+    </div>
+  </div>
+
+  <!-- PENDAFTAR -->
+  <div class="page" id="page-pendaftar">
+    <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Pendaftar Konselor</h2>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Nama</th><th>Email</th><th>Spesialisasi</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="pendaftarTable"><tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Memuat...</td></tr></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- KONSELOR -->
+  <div class="page" id="page-konselor">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+      <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark)">Kelola Konselor</h2>
+      <button class="btn-primary" onclick="openModalKonselor()">+ Tambah Konselor</button>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Konselor</th><th>Email</th><th>Spesialisasi</th><th>Rating</th><th>Kasus</th><th>Aksi</th></tr></thead>
+      <tbody id="konselorTable"><tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Memuat...</td></tr></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- USERS -->
+  <div class="page" id="page-users">
+    <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Daftar Mahasiswa</h2>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Nama</th><th>Email</th><th>Fakultas</th><th>Angkatan</th><th>Bergabung</th></tr></thead>
+      <tbody id="usersTable"><tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Memuat...</td></tr></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- STATISTIK -->
+  <div class="page" id="page-statistik">
+    <h2 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:1.25rem">Statistik UX</h2>
+    <div class="stat-grid">
+      <div class="stat-card" style="border-top-color:var(--sage)"><div class="stat-num" id="uxTotal">0</div><div class="stat-lbl">Total Responden</div></div>
+      <div class="stat-card" style="border-top-color:var(--amber)"><div class="stat-num" id="uxAvg">—</div><div class="stat-lbl">Rata-rata Kepuasan</div></div>
+      <div class="stat-card" style="border-top-color:#9B8EC4"><div class="stat-num" id="uxSkor">—</div><div class="stat-lbl">Skor UX</div></div>
+      <div class="stat-card" style="border-top-color:var(--coral)"><div class="stat-num" id="uxBintang5">0</div><div class="stat-lbl">Penilaian ★5</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:1rem">Rata-rata per Aspek</div>
+      <div id="uxBars"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modal Tambah Konselor -->
+<div class="modal-bg" id="modalKonselor">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark)">Tambah Konselor Baru</span>
+      <button onclick="closeModalKonselor()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:22px">×</button>
+    </div>
+    <div style="padding:1.5rem">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Lengkap *</label><input class="form-control" id="kNama" placeholder="Nama, Gelar"></div>
+        <div class="form-group"><label class="form-label">Email *</label><input class="form-control" id="kEmail" type="email" placeholder="nama@afterclass.id"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input class="form-control" id="kPassword" type="password" placeholder="Min 8 karakter">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Konselor bisa ganti setelah login pertama</div>
+        </div>
+        <div class="form-group"><label class="form-label">Pendidikan</label><input class="form-control" id="kPendidikan" placeholder="S2 Psikologi — Univ..."></div>
+      </div>
+      <div class="form-group"><label class="form-label">Spesialisasi (pisah koma)</label><input class="form-control" id="kSpek" placeholder="Akademik, Stres, Burnout"></div>
+      <div class="form-group"><label class="form-label">Bio</label><textarea class="form-control" id="kBio" placeholder="Deskripsi singkat konselor..."></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Sertifikasi (satu per baris)</label>
+        <textarea class="form-control" id="kSertif" rows="2" placeholder="CBT Practitioner 2022"></textarea>
+      </div>
+      <div id="modalKonselorErr" style="display:none;background:var(--coral-pale);border-radius:var(--r);padding:.75rem 1rem;font-size:13px;color:var(--coral);margin-bottom:1rem"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn-secondary" onclick="closeModalKonselor()">Batal</button>
+        <button class="btn-primary" id="btnSimpanKonselor" onclick="simpanKonselor()">Buat Akun Konselor</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Review Pendaftar -->
+<div class="modal-bg" id="modalReview">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span style="font-family:var(--font-serif);font-size:1.1rem;color:var(--dark)">Review Pendaftar</span>
+      <button onclick="document.getElementById('modalReview').classList.remove('open')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:22px">×</button>
+    </div>
+    <div style="padding:1.5rem" id="reviewContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="../../assets/js/firebase-config.js"></script>
+<script>
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('mobOverlay');
+  const open = !sb.classList.contains('mob-open');
+  sb.classList.toggle('mob-open', open);
+  ov.style.display = open ? 'block' : 'none';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+const PAGE_TITLES = {overview:'Overview',pendaftar:'Pendaftar Konselor',konselor:'Kelola Konselor',users:'Mahasiswa',statistik:'Statistik UX'};
+
+AC.auth.onAuthStateChanged(async function(user) {
+  if (!user) { window.location.replace('login.html'); return; }
+  try {
+    const snap = await AC.db.collection('admins').doc(user.uid).get();
+    if (!snap.exists) { await firebase.auth().signOut(); window.location.replace('login.html'); return; }
+    document.getElementById('adminEmail').textContent = user.email;
+    initAdmin();
+  } catch(e) { console.error(e); }
+});
+
+function doLogout() {
+  firebase.auth().signOut().then(() => { localStorage.setItem('ac_just_logout','1'); localStorage.clear(); window.location.replace('login.html'); });
+}
+
+function gotoPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  // Tutup sidebar mobile setelah navigasi
+  if (window.innerWidth <= 768) toggleSidebar();
+  document.getElementById('page-'+id)?.classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[id]||id;
+  if(id==='konselor') loadKonselor();
+  if(id==='users') loadUsers();
+  if(id==='statistik') loadStatistik();
+  if(id==='pendaftar') loadPendaftar();
+}
+
+function showToast(msg, dur=4000) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+async function initAdmin() {
+  try {
+    const [uS,kS,kasS,pS] = await Promise.all([
+      AC.db.collection('users').get(),
+      AC.db.collection('konselor').where('is_active','==',true).get(),
+      AC.db.collection('kasus').get(),
+      AC.db.collection('pendaftar_konselor').where('status','==','menunggu').get(),
+    ]);
+    document.getElementById('stUsers').textContent=uS.size;
+    document.getElementById('stKonselor').textContent=kS.size;
+    document.getElementById('stKasus').textContent=kasS.size;
+    document.getElementById('stPendaftar').textContent=pS.size;
+    const b=document.getElementById('pendaftarBadge');
+    b.textContent=pS.size; b.style.display=pS.size>0?'block':'none';
+    renderOvPendaftar(pS.docs);
+    AC.db.collection('pendaftar_konselor').where('status','==','menunggu').onSnapshot(snap=>{
+      const n=snap.size;
+      b.textContent=n; b.style.display=n>0?'block':'none';
+      document.getElementById('stPendaftar').textContent=n;
+      renderOvPendaftar(snap.docs);
+    });
+  } catch(e){console.error(e);}
+}
+
+function renderOvPendaftar(docs) {
+  const el=document.getElementById('ovPendaftar');
+  if(!docs.length){el.innerHTML='<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:13px">Belum ada pendaftar menunggu</div>';return;}
+  el.innerHTML=docs.slice(0,3).map(d=>{
+    const p=d.data();
+    return `<div style="display:flex;align-items:center;gap:10px;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:.5rem">
+      <div style="flex:1"><div style="font-weight:700;font-size:13px;color:var(--dark)">${p.nama}</div><div style="font-size:11px;color:var(--text-muted)">${p.email}</div></div>
+      <button onclick="reviewPendaftar('${d.id}')" class="btn-primary" style="padding:6px 14px;font-size:12px">Review</button>
+    </div>`;
+  }).join('');
+}
+
+async function loadPendaftar() {
+  const tbody=document.getElementById('pendaftarTable');
+  tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Memuat...</td></tr>';
+  const snap=await AC.db.collection('pendaftar_konselor').get();
+  const docs=snap.docs.sort((a,b)=>(b.data().created_at?.seconds||0)-(a.data().created_at?.seconds||0));
+  if(!docs.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Belum ada pendaftar</td></tr>';return;}
+  tbody.innerHTML=docs.map(d=>{
+    const p=d.data();
+    const tgl=p.created_at?new Date(p.created_at.seconds*1000).toLocaleDateString('id-ID'):'—';
+    const badge={menunggu:`<span class="badge badge-menunggu">Menunggu</span>`,disetujui:`<span class="badge badge-aktif">Disetujui</span>`,ditolak:`<span class="badge badge-ditolak">Ditolak</span>`}[p.status]||'';
+    return `<tr><td><strong>${p.nama}</strong></td><td>${p.email}</td><td>${p.spesialisasi||'—'}</td><td>${tgl}</td><td>${badge}</td>
+      <td>${p.status==='menunggu'?`<button onclick="reviewPendaftar('${d.id}')" class="btn-primary" style="padding:5px 12px;font-size:11px">Review</button>`:'—'}</td></tr>`;
+  }).join('');
+}
+
+async function reviewPendaftar(docId) {
+  const snap=await AC.db.collection('pendaftar_konselor').doc(docId).get();
+  const p=snap.data();
+  document.getElementById('reviewContent').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem;font-size:13px">
+      <div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Nama</div><strong>${p.nama}</strong></div>
+      <div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Email</div>${p.email}</div>
+      <div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Pendidikan</div>${p.pendidikan||'—'}</div>
+      <div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Spesialisasi</div>${p.spesialisasi||'—'}</div>
+    </div>
+    ${p.bio?`<div style="background:var(--surface);border-radius:var(--r);padding:1rem;font-size:13px;color:var(--text-mid);margin-bottom:1rem;line-height:1.6">${p.bio}</div>`:''}
+    ${p.pengalaman?`<div style="font-size:13px;color:var(--text-mid);margin-bottom:1rem"><strong>Pengalaman:</strong> ${p.pengalaman}</div>`:''}
+    <div class="form-group"><label class="form-label">Password Sementara</label>
+      <input class="form-control" id="tempPassword" value="AfterClass@2024">
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Konselor bisa ganti setelah login</div>
+    </div>
+    <div class="form-group"><label class="form-label">Alasan (jika ditolak)</label>
+      <textarea class="form-control" id="alasanReview" rows="2" placeholder="Alasan penolakan..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-danger" onclick="prosesReview('${docId}','tolak')">❌ Tolak</button>
+      <button class="btn-primary" onclick="prosesReview('${docId}','setujui')">✅ Setujui & Buat Akun</button>
+    </div>`;
+  document.getElementById('modalReview').classList.add('open');
+}
+
+async function prosesReview(docId, aksi) {
+  const snap=await AC.db.collection('pendaftar_konselor').doc(docId).get();
+  const p=snap.data();
+  if(aksi==='setujui') {
+    const pw=document.getElementById('tempPassword')?.value||'AfterClass@2024';
+    try {
+      const cred=await AC.auth.createUserWithEmailAndPassword(p.email,pw);
+      const uid=cred.user.uid;
+      const spekArr=(p.spesialisasi||'').split(',').map(s=>s.trim()).filter(Boolean);
+      await AC.db.collection('konselor').doc(uid).set({
+        uid,nama:p.nama,email:p.email,pendidikan:p.pendidikan||'',bio:p.bio||'',
+        spesialisasi:spekArr,sertifikasi:[],
+        inisial:p.nama.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),
+        color:'#EAF3EE',tc:'#7C9E8A',role:'konselor',
+        is_active:true,is_verified:true,avg_rating:0,total_kasus:0,grading_score:0,
+        tiptap_username:null,tiptap_url:null,createdAt:new Date().toISOString(),
+      });
+      await AC.db.collection('pendaftar_konselor').doc(docId).update({status:'disetujui',uid});
+      showToast(`✅ ${p.nama} disetujui! Password: ${pw}`);
+      document.getElementById('modalReview').classList.remove('open');
+      loadPendaftar();
+    } catch(e){showToast('Gagal: '+e.message);}
+  } else {
+    const alasan=document.getElementById('alasanReview')?.value?.trim()||'';
+    await AC.db.collection('pendaftar_konselor').doc(docId).update({status:'ditolak',alasan});
+    showToast('Pendaftar ditolak.');
+    document.getElementById('modalReview').classList.remove('open');
+    loadPendaftar();
+  }
+}
+
+async function loadKonselor() {
+  const tbody=document.getElementById('konselorTable');
+  tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Memuat...</td></tr>';
+  const snap=await AC.db.collection('konselor').get();
+  const docs=snap.docs.sort((a,b)=>a.data().nama?.localeCompare(b.data().nama||'')||0);
+  tbody.innerHTML=docs.map(d=>{
+    const k=d.data();
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div style="width:34px;height:34px;border-radius:9px;background:${k.color||'#EAF3EE'};color:${k.tc||'#7C9E8A'};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;overflow:hidden;flex-shrink:0">
+          ${k.foto_url?`<img src="${k.foto_url}" style="width:34px;height:34px;object-fit:cover;border-radius:9px">`:(k.inisial||'?')}
+        </div><strong>${k.nama}</strong></div></td>
+      <td>${k.email}</td>
+      <td>${(k.spesialisasi||[]).slice(0,2).join(', ')}</td>
+      <td>★ ${(k.avg_rating||0).toFixed(1)}</td>
+      <td>${k.total_kasus||0}</td>
+      <td><button onclick="hapusKonselor('${d.id}','${k.nama}')" class="btn-danger">Hapus</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function hapusKonselor(uid,nama) {
+  if(!confirm(`Hapus konselor ${nama}?`)) return;
+  await AC.db.collection('konselor').doc(uid).delete();
+  showToast(`✅ ${nama} dihapus. Hapus akun Auth-nya manual di Firebase Console.`,6000);
+  loadKonselor();
+}
+
+function openModalKonselor() {
+  ['kNama','kEmail','kPassword','kPendidikan','kSpek','kBio','kSertif'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('modalKonselorErr').style.display='none';
+  document.getElementById('btnSimpanKonselor').disabled=false;
+  document.getElementById('btnSimpanKonselor').textContent='Buat Akun Konselor';
+  document.getElementById('modalKonselor').classList.add('open');
+}
+function closeModalKonselor(){document.getElementById('modalKonselor').classList.remove('open');}
+
+async function simpanKonselor() {
+  const nama=document.getElementById('kNama').value.trim();
+  const email=document.getElementById('kEmail').value.trim();
+  const pw=document.getElementById('kPassword').value;
+  const pendidikan=document.getElementById('kPendidikan').value.trim();
+  const spekStr=document.getElementById('kSpek').value.trim();
+  const bio=document.getElementById('kBio').value.trim();
+  const sertifStr=document.getElementById('kSertif').value.trim();
+  const errEl=document.getElementById('modalKonselorErr');
+  const btn=document.getElementById('btnSimpanKonselor');
+  if(!nama||!email||pw.length<8){errEl.textContent='Nama, email, dan password (min 8 karakter) wajib diisi.';errEl.style.display='block';return;}
+  errEl.style.display='none';btn.disabled=true;btn.textContent='Membuat...';
+  try {
+    const cred=await AC.auth.createUserWithEmailAndPassword(email,pw);
+    const uid=cred.user.uid;
+    const spesialisasi=spekStr?spekStr.split(',').map(s=>s.trim()).filter(Boolean):[];
+    const sertifikasi=sertifStr?sertifStr.split('\n').map(s=>s.trim()).filter(Boolean):[];
+    await AC.db.collection('konselor').doc(uid).set({
+      uid,nama,email,pendidikan,bio,spesialisasi,sertifikasi,
+      inisial:nama.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),
+      color:'#EAF3EE',tc:'#7C9E8A',role:'konselor',is_active:true,is_verified:true,
+      avg_rating:0,total_kasus:0,grading_score:0,tiptap_username:null,tiptap_url:null,
+      createdAt:new Date().toISOString(),
+    });
+    showToast(`✅ Konselor ${nama} dibuat! Email: ${email} | Pass: ${pw}`,6000);
+    closeModalKonselor();loadKonselor();
+  } catch(e){
+    let msg=e.message;
+    if(e.code==='auth/email-already-in-use') msg='Email sudah terdaftar.';
+    errEl.textContent=msg;errEl.style.display='block';
+    btn.disabled=false;btn.textContent='Buat Akun Konselor';
+  }
+}
+
+async function loadUsers() {
+  const tbody=document.getElementById('usersTable');
+  const snap=await AC.db.collection('users').get();
+  const docs=snap.docs.sort((a,b)=>a.data().nama?.localeCompare(b.data().nama||'')||0);
+  tbody.innerHTML=docs.map(d=>{
+    const u=d.data();
+    const tgl=u.createdAt?new Date(u.createdAt).toLocaleDateString('id-ID'):'—';
+    return `<tr><td><strong>${u.nama||'—'}</strong></td><td>${u.email||'—'}</td><td>${u.fakultas||'—'}</td><td>${u.angkatan||'—'}</td><td>${tgl}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center">Belum ada mahasiswa</td></tr>';
+}
+
+async function loadStatistik() {
+  const snap=await AC.db.collection('survey_ux').get();
+  const data=snap.docs.map(d=>d.data()).filter(d=>d.tipe==='mahasiswa');
+  const KEYS=['s_login','s_kuesioner','s_kejelasan','s_booking','s_konselor','s_mood','s_kepuasan'];
+  const LBLS=['Login','Kuesioner','Kejelasan','Booking','Info Konselor','Mood Tracker','Kepuasan'];
+  document.getElementById('uxTotal').textContent=data.length;
+  if(!data.length) return;
+  const means=KEYS.map(k=>{
+    const vals=data.map(d=>Number(d[k]||d.jawaban?.[k.replace('s_','')])).filter(v=>v>0);
+    return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+  });
+  const avgAll=means.reduce((a,b)=>a+b,0)/means.length;
+  document.getElementById('uxAvg').textContent=avgAll.toFixed(2);
+  document.getElementById('uxSkor').textContent=Math.round((avgAll/5)*100)+'%';
+  document.getElementById('uxBintang5').textContent=data.filter(d=>Number(d.s_kepuasan||0)===5).length;
+  document.getElementById('uxBars').innerHTML=LBLS.map((lbl,i)=>`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <div style="width:130px;font-size:12px;color:var(--text-muted);text-align:right;flex-shrink:0">${lbl}</div>
+      <div style="flex:1;height:9px;background:var(--surface-2);border-radius:100px;overflow:hidden">
+        <div style="height:100%;width:${(means[i]/5)*100}%;background:var(--sage);border-radius:100px"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--dark);min-width:32px">${means[i].toFixed(1)}</div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>

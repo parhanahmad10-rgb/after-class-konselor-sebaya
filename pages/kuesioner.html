@@ -3,354 +3,583 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuesioner Mental — After Class</title>
-<link rel="stylesheet" href="../assets/css/main.css">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<title>Kuesioner Kesehatan Mental — After Class</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
 <style>
-  .quiz-shell {
-    min-height:100vh;
-    background:linear-gradient(135deg,#EAF3EE 0%,#F0EDF8 60%,#FDF0EC 100%);
-    padding:100px 1.5rem 4rem;
-  }
-  .quiz-inner { max-width:680px; margin:0 auto; }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#1A2820;--sage:#5C7A68;--sage-d:#3D5A4A;--sage-pale:#EAF3EE;
+  --sage-light:#9DB5A5;--amber:#D4A843;--amber-pale:#FDF6E3;
+  --coral:#E8836A;--coral-pale:#FDF0EC;
+  --surface:#F5F5F0;--surface-2:#EEEDE8;--border:#E0E0D8;
+  --text:#2C3A30;--text-mid:#4A5E50;--text-muted:#8A9E92;
+  --r:12px;--r-lg:16px;--r-xl:20px;
+  --font:'Plus Jakarta Sans',sans-serif;--serif:'Fraunces',serif;
+  --shadow:0 2px 12px rgba(26,40,32,.08);--shadow-lg:0 8px 32px rgba(26,40,32,.12);
+}
+body{font-family:var(--font);background:var(--surface);color:var(--text);min-height:100vh}
 
-  .q-card {
-    background:white; border:1px solid var(--border);
-    border-radius:var(--r-xl); padding:2.25rem;
-    box-shadow:var(--shadow-lg); animation:fadeSlideUp .4s ease;
-  }
-  @keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+/* Nav */
+.nav{position:sticky;top:0;z-index:100;background:rgba(245,245,240,.92);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+  padding:.875rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-logo-icon{width:28px;height:28px;border-radius:8px;background:var(--white);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo-text{font-family:var(--serif);font-size:1rem;color:var(--dark);font-weight:700}
+.back-btn{margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--text-muted);text-decoration:none;
+  padding:6px 14px;border-radius:100px;border:1px solid var(--border);
+  background:white;transition:all .2s}
+.back-btn:hover{border-color:var(--sage);color:var(--sage)}
 
-  .prog-wrap {
-    background:rgba(255,255,255,.6); border-radius:100px;
-    height:6px; margin-bottom:.75rem; overflow:hidden;
-  }
-  .prog-bar {
-    height:100%; background:linear-gradient(90deg,var(--sage),#A8C8B8);
-    border-radius:100px; transition:width .5s cubic-bezier(.65,0,.35,1);
-  }
+/* Hero */
+.hero{background:linear-gradient(135deg,#2C3A30,#1A2820);
+  padding:3rem 1.5rem;text-align:center}
+.hero-title{font-family:var(--serif);font-size:2rem;color:white;
+  line-height:1.25;margin-bottom:.75rem}
+.hero-title em{color:var(--sage-light);font-style:italic}
+.hero-sub{color:rgba(255,255,255,.6);font-size:14px;line-height:1.7;
+  max-width:480px;margin:0 auto 1.5rem}
+.hero-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.hero-tag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);
+  font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;
+  border:1px solid rgba(255,255,255,.15)}
 
-  /* Opsi jawaban */
-  .opt-btn {
-    display:flex; align-items:center; gap:12px;
-    padding:15px 18px; border:1.5px solid var(--border);
-    border-radius:var(--r); background:white; cursor:pointer;
-    transition:all .25s cubic-bezier(.34,1.56,.64,1);
-    font-family:var(--font); font-size:14px; color:var(--text);
-    text-align:left; font-weight:500; width:100%; margin-bottom:8px;
-  }
-  .opt-btn:hover { border-color:var(--sage); background:var(--sage-pale); transform:translateX(5px); }
-  .opt-btn.selected { border-color:var(--sage); background:var(--sage-pale); }
-  .opt-btn.selected .opt-ind { background:var(--sage); border-color:var(--sage); color:white; }
-  .opt-ind {
-    width:28px; height:28px; border-radius:50%;
-    border:1.5px solid var(--border-s); display:flex;
-    align-items:center; justify-content:center;
-    font-size:11px; font-weight:700; flex-shrink:0;
-    color:var(--text-muted); transition:all .2s;
-  }
+/* Main */
+.main{max-width:680px;margin:0 auto;padding:2rem 1.25rem}
 
-  /* Tombol navigasi */
-  .quiz-nav-row {
-    display:flex; justify-content:space-between;
-    align-items:center; margin-top:1.5rem; gap:8px;
-  }
+/* Progress */
+.progress-wrap{background:white;border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem}
+.progress-bar-bg{flex:1;height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--sage),var(--sage-d));
+  border-radius:100px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.progress-label{font-size:13px;font-weight:700;color:var(--sage);white-space:nowrap}
 
-  /* Result ring */
-  .result-ring {
-    width:130px; height:130px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    margin:1.5rem auto; position:relative;
-  }
-  .result-ring::after {
-    content:''; position:absolute; width:96px; height:96px;
-    background:white; border-radius:50%;
-  }
-  .result-ring-num {
-    font-size:1.6rem; font-weight:800; color:var(--dark);
-    position:relative; z-index:1;
-  }
+/* Section header */
+.section-header{margin-bottom:1rem}
+.section-cat{font-size:11px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--sage);margin-bottom:.25rem}
+.section-title{font-family:var(--serif);font-size:1.3rem;color:var(--dark)}
+.section-desc{font-size:13px;color:var(--text-muted);margin-top:.25rem;line-height:1.6}
 
-  /* Result icon wrapper */
-  .result-icon-wrap {
-    width:80px; height:80px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    margin:0 auto 1rem;
-  }
+/* Question card */
+.q-card{background:white;border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:1.5rem;margin-bottom:.875rem;transition:all .25s}
+.q-card:hover{box-shadow:var(--shadow)}
+.q-text{font-size:14px;font-weight:600;color:var(--dark);line-height:1.6;margin-bottom:1rem}
+.q-num{font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:.375rem}
 
-  /* Rekomendasi box */
-  .rekomendasi-box {
-    border-radius:var(--r); padding:1.25rem 1.5rem;
-    margin:1.5rem 0; text-align:left;
-    display:flex; gap:12px; align-items:flex-start;
-  }
-  .rekomendasi-icon {
-    width:32px; height:32px; border-radius:9px;
-    display:flex; align-items:center; justify-content:center;
-    flex-shrink:0;
-  }
+/* Likert options */
+.likert-wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.likert-opt{border:1.5px solid var(--border);border-radius:var(--r);
+  padding:.625rem .25rem;text-align:center;cursor:pointer;transition:all .2s;
+  background:white}
+.likert-opt:hover{border-color:var(--sage-light);background:var(--sage-pale)}
+.likert-opt.selected{border-color:var(--sage);background:var(--sage);color:white}
+.likert-opt.selected .opt-num{color:white}
+.likert-opt.selected .opt-lbl{color:rgba(255,255,255,.8)}
+.opt-num{font-weight:800;font-size:14px;color:var(--dark)}
+.opt-lbl{font-size:9px;color:var(--text-muted);margin-top:3px;line-height:1.2}
+.likert-legend{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--text-muted);margin-top:.375rem;padding:0 2px}
+
+/* Yes/No */
+.yn-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
+.yn-opt{border:1.5px solid var(--border);border-radius:var(--r);
+  padding:.75rem;text-align:center;cursor:pointer;transition:all .2s;
+  background:white;font-size:13px;font-weight:600;color:var(--text-mid)}
+.yn-opt:hover{border-color:var(--sage-light)}
+.yn-opt.selected{border-color:var(--sage);background:var(--sage);color:white}
+
+/* Navigation buttons */
+.nav-btns{display:flex;gap:.75rem;margin-top:1.5rem;justify-content:space-between;align-items:center}
+.btn-prev{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;
+  background:white;color:var(--text-mid);border:1.5px solid var(--border-s);
+  border-radius:100px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-prev:hover{border-color:var(--sage);color:var(--sage)}
+.btn-next{display:inline-flex;align-items:center;gap:6px;padding:11px 28px;
+  background:var(--sage);color:white;border:none;border-radius:100px;
+  font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-next:hover:not(:disabled){background:var(--sage-d);transform:translateY(-1px)}
+.btn-next:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.q-answered{font-size:12px;color:var(--text-muted)}
+
+/* Result */
+.result-wrap{display:none}
+.result-card{background:white;border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:2rem;text-align:center;margin-bottom:1.25rem}
+.result-score{font-family:var(--serif);font-size:4rem;color:var(--sage);
+  line-height:1;margin-bottom:.5rem}
+.result-label{font-size:1.1rem;font-weight:700;color:var(--dark);margin-bottom:.5rem}
+.result-desc{font-size:14px;color:var(--text-muted);line-height:1.7;max-width:440px;margin:0 auto}
+.result-bar{height:12px;border-radius:100px;background:var(--surface-2);
+  overflow:hidden;margin:1.25rem 0}
+.result-bar-fill{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.result-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.25rem}
+.result-cat{background:var(--surface);border-radius:var(--r-lg);padding:1rem;text-align:center}
+.result-cat-score{font-family:var(--serif);font-size:1.5rem;color:var(--dark)}
+.result-cat-lbl{font-size:11px;color:var(--text-muted);margin-top:3px}
+.result-actions{display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem}
+.btn-cta{display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px;border-radius:100px;font-family:inherit;font-size:14px;font-weight:700;
+  cursor:pointer;text-decoration:none;transition:all .2s}
+.btn-cta-primary{background:var(--sage);color:white;border:none}
+.btn-cta-primary:hover{background:var(--sage-d)}
+.btn-cta-outline{background:white;color:var(--sage);border:1.5px solid rgba(92,122,104,.3)}
+.btn-cta-outline:hover{background:var(--sage-pale)}
+.disclaimer{font-size:12px;color:var(--text-muted);text-align:center;
+  padding:1rem;line-height:1.6;border-top:1px solid var(--border);margin-top:1.25rem}
+
+/* Mobile */
+@media(max-width:600px){
+  .hero{padding:2rem 1rem}
+  .hero-title{font-size:1.6rem}
+  .main{padding:1.25rem 1rem}
+  .likert-wrap{gap:.375rem}
+  .opt-lbl{display:none}
+  .result-cats{grid-template-columns:1fr}
+  .progress-wrap{padding:1rem}
+}
 </style>
 </head>
 <body>
 
-<!-- ═══ NAVBAR ══════════════════════════════════════════════ -->
-<nav class="navbar" id="navbar">
-  <div class="nav-inner">
-    <a href="../index.html" class="nav-logo">
-      <div style="width:28px;height:28px;border-radius:8px;background:var(--sage);display:flex;align-items:center;justify-content:center">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-      </div>
-      After<strong>Class</strong>
-    </a>
-    <div class="nav-links">
-      <a href="../index.html">Beranda</a>
-      <a href="konselor-list.html">Konselor</a>
-      <a href="kuesioner.html" style="color:var(--sage);font-weight:600">Kuesioner</a>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">
+    <div class="nav-logo-icon">
+      <img src="../../assets/img/logo.png" style="width:20px;height:20px;object-fit:contain">
     </div>
-    <div class="nav-cta">
-      <a href="login.html" class="btn-outline-sm">Masuk</a>
-      <a href="register.html" class="btn-solid-sm">Daftar</a>
-    </div>
-  </div>
+    <span class="nav-logo-text">After<strong>Class</strong></span>
+  </a>
+  <a href="../index.html" class="back-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    Beranda
+  </a>
 </nav>
 
-<!-- ═══ QUIZ SHELL ═══════════════════════════════════════════ -->
-<div class="quiz-shell">
-  <div class="quiz-inner">
-
-    <!-- Header -->
-    <div style="text-align:center;margin-bottom:2.5rem">
-      <div class="section-label" style="margin-bottom:.75rem">Gratis &amp; Anonim</div>
-      <h1 style="font-family:var(--font-serif);font-size:2.5rem;color:var(--dark);margin-bottom:.5rem">
-        Kuesioner Kesehatan Mental
-      </h1>
-      <p style="color:var(--text-mid);font-size:1rem;line-height:1.7;max-width:480px;margin:0 auto">
-        10 pertanyaan tervalidasi untuk membantu memahami kondisi mentalmu. Tidak ada jawaban benar atau salah.
-      </p>
-    </div>
-
-    <div id="quizArea"></div>
-    <div id="resultArea" style="display:none"></div>
-
+<div class="hero">
+  <h1 class="hero-title">Kuesioner<br><em>Kesehatan Mental</em></h1>
+  <p class="hero-sub">Cek kondisi mentalmu dengan kuesioner tervalidasi. Gratis, anonim, dan hanya butuh 5 menit.</p>
+  <div class="hero-tags">
+    <span class="hero-tag">✅ Gratis</span>
+    <span class="hero-tag">🔒 Anonim</span>
+    <span class="hero-tag">⏱ 5 menit</span>
+    <span class="hero-tag">📊 Hasil langsung</span>
   </div>
 </div>
 
-<script src="../assets/js/main.js"></script>
-<script>
-let qIdx = 0, qAns = {};
-const qs = DUMMY.kuesionerQuestions;
+<div class="main">
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 21</div>
+  </div>
 
-// ── SVG icons ─────────────────────────────────────────────
-const IC = {
-  arrowLeft:  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
-  arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
-  sparkles:   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>`,
-  refresh:    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`,
-  // Mood icons untuk hasil
-  smile:      `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  meh:        `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  frown:      `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-  zap:        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-  heart:      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
-  users:      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-};
+  <!-- Form kuesioner -->
+  <div id="kuesionerForm">
+    <!-- Sections akan di-render oleh JS -->
+  </div>
 
-// ── Render pertanyaan ─────────────────────────────────────
-function renderQ() {
-  const q   = qs[qIdx];
-  const pct = Math.round(((qIdx+1)/qs.length)*100);
+  <!-- Tombol navigasi -->
+  <div class="nav-btns" id="navBtns">
+    <button class="btn-prev" id="btnPrev" onclick="prevSection()" style="visibility:hidden">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      Kembali
+    </button>
+    <span class="q-answered" id="qAnswered"></span>
+    <button class="btn-next" id="btnNext" onclick="nextSection()">
+      Lanjut
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
 
-  document.getElementById('quizArea').innerHTML = `
-    <div style="margin-bottom:.75rem">
-      <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
-        <span>Pertanyaan ${qIdx+1} dari ${qs.length}</span>
-        <span>${pct}%</span>
+  <!-- Hasil -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-card">
+      <div style="font-size:2rem;margin-bottom:.75rem" id="resultEmoji">😊</div>
+      <div class="result-score" id="resultScore">—</div>
+      <div class="result-label" id="resultLabel">—</div>
+      <div class="result-bar">
+        <div class="result-bar-fill" id="resultBarFill" style="width:0%"></div>
       </div>
+      <p class="result-desc" id="resultDesc">—</p>
+      <div class="result-cats" id="resultCats"></div>
     </div>
 
-    <div class="q-card">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--sage);margin-bottom:.75rem;display:flex;align-items:center;gap:6px">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-        Pertanyaan ${qIdx+1}
-      </div>
-      <div style="font-size:1.15rem;font-weight:600;color:var(--dark);line-height:1.5;margin-bottom:1.75rem">${q.text}</div>
-      <div>
-        ${q.opts.map((o,i)=>`
-          <button class="opt-btn ${qAns[qIdx]===i?'selected':''}" onclick="pick(${i})">
-            <div class="opt-ind">${String.fromCharCode(65+i)}</div>${o}
-          </button>`).join('')}
-      </div>
-      <div class="quiz-nav-row">
-        <button class="btn btn-secondary" onclick="prev()"
-          ${qIdx===0?'style="visibility:hidden"':''}
-          style="${qIdx===0?'visibility:hidden;':''}display:inline-flex;align-items:center;gap:7px">
-          ${IC.arrowLeft} Sebelumnya
-        </button>
-        <button class="btn btn-primary" id="nb" onclick="next()"
-          ${!(qIdx in qAns)?'disabled':''}
-          style="display:inline-flex;align-items:center;gap:7px">
-          ${qIdx===qs.length-1
-            ? `Lihat Hasil ${IC.sparkles}`
-            : `Selanjutnya ${IC.arrowRight}`}
-        </button>
-      </div>
+    <div class="result-actions">
+      <a href="login.html" class="btn-cta btn-cta-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        Konsultasi dengan Konselor
+      </a>
+      <button class="btn-cta btn-cta-outline" onclick="ulangKuesioner()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 1-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Isi Ulang Kuesioner
+      </button>
+    </div>
+
+    <div class="disclaimer">
+      ⚠️ Hasil kuesioner ini bukan diagnosis medis. Jika kamu mengalami gejala yang mengganggu, sebaiknya berkonsultasi dengan profesional kesehatan mental.
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data Kuesioner ────────────────────────────────────────────
+// Berdasarkan PHQ-9 (depresi), GAD-7 (kecemasan), dan DASS stress scale
+// Ditambah pertanyaan kontekstual untuk mahasiswa Indonesia
+
+const SECTIONS = [
+  {
+    id: 'mood',
+    kategori: 'Suasana Hati',
+    title: 'Bagaimana perasaanmu belakangan ini?',
+    desc: 'Pilih seberapa sering kamu merasakan hal berikut dalam 2 minggu terakhir.',
+    type: 'likert',
+    opts: ['Tidak pernah','Beberapa hari','Lebih dari separuh waktu','Hampir setiap hari'],
+    pertanyaan: [
+      'Merasa sedih, murung, atau putus asa',
+      'Kurang tertarik atau tidak bisa menikmati hal yang biasanya menyenangkan',
+      'Merasa lelah atau tidak punya energi meski tidak banyak beraktivitas',
+      'Merasa tidak berharga atau menyalahkan diri sendiri',
+      'Sulit berkonsentrasi saat belajar, membaca, atau mengerjakan tugas',
+    ],
+    weight: 1.2,
+  },
+  {
+    id: 'anxietas',
+    kategori: 'Kecemasan',
+    title: 'Seberapa sering kamu merasa cemas?',
+    desc: 'Pilih seberapa sering kamu mengalami hal berikut dalam 2 minggu terakhir.',
+    type: 'likert',
+    opts: ['Tidak pernah','Beberapa hari','Lebih dari separuh waktu','Hampir setiap hari'],
+    pertanyaan: [
+      'Merasa gugup, cemas, atau was-was berlebihan',
+      'Tidak bisa menghentikan atau mengendalikan rasa khawatir',
+      'Khawatir berlebihan tentang berbagai hal (akademik, masa depan, hubungan)',
+      'Jantung berdebar, sulit bernapas, atau tubuh terasa tegang tanpa sebab jelas',
+      'Sulit rileks walaupun sedang tidak ada tekanan besar',
+    ],
+    weight: 1.0,
+  },
+  {
+    id: 'stres',
+    kategori: 'Stres Akademik',
+    title: 'Bagaimana kondisi stresmu terkait perkuliahan?',
+    desc: 'Jawab sesuai kondisimu dalam 1 bulan terakhir.',
+    type: 'likert',
+    opts: ['Tidak pernah','Kadang-kadang','Cukup sering','Sangat sering'],
+    pertanyaan: [
+      'Merasa tertekan atau overwhelmed dengan beban tugas dan deadline',
+      'Kesulitan mengatur waktu antara kuliah, tugas, dan kehidupan pribadi',
+      'Merasa tidak mampu memenuhi harapan dosen, orang tua, atau diri sendiri',
+      'Tidur terganggu karena memikirkan masalah akademik',
+      'Menghindari atau menunda mengerjakan tugas karena rasa takut atau cemas',
+    ],
+    weight: 0.9,
+  },
+  {
+    id: 'sosial',
+    kategori: 'Hubungan Sosial',
+    title: 'Bagaimana kondisi hubungan sosialmu?',
+    desc: 'Jawab berdasarkan kondisimu saat ini.',
+    type: 'likert',
+    opts: ['Sangat tidak setuju','Tidak setuju','Setuju','Sangat setuju'],
+    pertanyaan: [
+      'Aku merasa sulit untuk memulai atau mempertahankan pertemanan',
+      'Aku sering merasa kesepian walau berada di lingkungan yang ramai',
+      'Aku merasa ada jarak emosional antara aku dan orang-orang di sekitarku',
+      'Aku menghindari situasi sosial karena takut dinilai atau dihakimi',
+      'Aku merasa tidak ada yang benar-benar memahami perasaanku',
+    ],
+    weight: 0.8,
+  },
+  {
+    id: 'fisik',
+    kategori: 'Kesehatan Fisik & Kebiasaan',
+    title: 'Bagaimana kondisi fisik dan kebiasaan harianmu?',
+    desc: 'Gejala fisik sering menjadi indikator kondisi mental.',
+    type: 'yn_plus',
+    pertanyaan: [
+      { teks: 'Apakah kamu sering mengalami sakit kepala, sakit perut, atau nyeri lain tanpa sebab medis jelas?', weight: 0.8 },
+      { teks: 'Apakah pola tidurmu terganggu (susah tidur, tidur berlebihan, atau kualitas tidur buruk)?', weight: 1.0 },
+      { teks: 'Apakah nafsu makanmu berubah drastis belakangan ini (sangat berkurang atau meningkat)?', weight: 0.7 },
+      { teks: 'Apakah kamu merasa sulit untuk bangun dan memulai hari?', weight: 0.9 },
+      { teks: 'Apakah kamu melakukan aktivitas fisik atau olahraga minimal 2x seminggu?', weight: -0.5, invert: true },
+    ],
+  },
+  {
+    id: 'dukungan',
+    kategori: 'Dukungan & Bantuan',
+    title: 'Satu langkah terakhir',
+    desc: 'Pertanyaan ini membantu kami memberikan saran yang tepat untukmu.',
+    type: 'yn_plus',
+    pertanyaan: [
+      { teks: 'Apakah kamu memiliki seseorang yang bisa kamu ajak bicara saat menghadapi masalah?', weight: -0.8, invert: true },
+      { teks: 'Apakah kamu pernah merasa ingin menyakiti diri sendiri atau tidak ingin ada lagi?', weight: 2.0, critical: true },
+      { teks: 'Apakah kondisi mentalmu sudah mengganggu kemampuan belajar atau aktivitas sehari-hari?', weight: 1.2 },
+      { teks: 'Apakah kamu pernah mencari bantuan profesional (psikolog/konselor) sebelumnya?', weight: 0 },
+      { teks: 'Apakah kamu bersedia mencoba sesi konseling dengan After Class secara anonim?', weight: 0 },
+    ],
+  },
+];
+
+// ── State ─────────────────────────────────────────────────────
+let currentSection = 0;
+let answers = {}; // { sectionId_qIdx: value }
+let totalQuestions = SECTIONS.reduce((s,sec) => s + sec.pertanyaan.length, 0);
+let isCritical = false;
+
+// ── Init ──────────────────────────────────────────────────────
+renderSection(currentSection);
+updateProgress();
+
+function renderSection(idx) {
+  const sec = SECTIONS[idx];
+  const el  = document.getElementById('kuesionerForm');
+
+  let html = `
+    <div class="section-header">
+      <div class="section-cat">${sec.kategori}</div>
+      <div class="section-title">${sec.title}</div>
+      <div class="section-desc">${sec.desc}</div>
     </div>`;
 
-  KS.track('kuesioner','view_question',null,{q_index:qIdx});
+  if (sec.type === 'likert') {
+    sec.pertanyaan.forEach((q, qi) => {
+      const qKey = `${sec.id}_${qi}`;
+      html += `
+        <div class="q-card" id="qcard_${qKey}">
+          <div class="q-num">Pertanyaan ${getQNum(idx, qi)}</div>
+          <div class="q-text">${q}</div>
+          <div class="likert-wrap">
+            ${sec.opts.map((opt, oi) => `
+              <div class="likert-opt ${answers[qKey] === oi ? 'selected' : ''}"
+                onclick="selectAnswer('${qKey}', ${oi}, this)">
+                <div class="opt-num">${oi}</div>
+                <div class="opt-lbl">${opt}</div>
+              </div>`).join('')}
+          </div>
+          <div class="likert-legend">
+            <span>${sec.opts[0]}</span>
+            <span>${sec.opts[sec.opts.length-1]}</span>
+          </div>
+        </div>`;
+    });
+  } else if (sec.type === 'yn_plus') {
+    sec.pertanyaan.forEach((q, qi) => {
+      const teks = typeof q === 'string' ? q : q.teks;
+      const qKey = `${sec.id}_${qi}`;
+      html += `
+        <div class="q-card" id="qcard_${qKey}">
+          <div class="q-num">Pertanyaan ${getQNum(idx, qi)}</div>
+          <div class="q-text">${teks}</div>
+          <div class="yn-wrap">
+            <div class="yn-opt ${answers[qKey] === 0 ? 'selected' : ''}"
+              onclick="selectAnswer('${qKey}', 0, this)">
+              ✓ Ya
+            </div>
+            <div class="yn-opt ${answers[qKey] === 1 ? 'selected' : ''}"
+              onclick="selectAnswer('${qKey}', 1, this)">
+              ✗ Tidak
+            </div>
+          </div>
+        </div>`;
+    });
+  }
+
+  el.innerHTML = html;
+  updateNavBtns();
+  updateQAnswered();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function pick(i) { qAns[qIdx]=i; renderQ(); }
-function prev()  { if(qIdx>0){qIdx--;renderQ();} }
-function next()  {
-  if (qIdx===qs.length-1) { showResult(); return; }
-  qIdx++; renderQ();
+function getQNum(secIdx, qIdx) {
+  let num = 1;
+  for (let i = 0; i < secIdx; i++) num += SECTIONS[i].pertanyaan.length;
+  return num + qIdx;
 }
 
-// ── Render hasil ──────────────────────────────────────────
+function selectAnswer(key, value, el) {
+  answers[key] = value;
+  // Update UI
+  el.closest('.q-card').querySelectorAll('.likert-opt, .yn-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  updateProgress();
+  updateQAnswered();
+  updateNavBtns();
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((answered / totalQuestions) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} / ${totalQuestions}`;
+}
+
+function updateQAnswered() {
+  const sec = SECTIONS[currentSection];
+  const total = sec.pertanyaan.length;
+  const answered = sec.pertanyaan.filter((_, qi) => answers[`${sec.id}_${qi}`] !== undefined).length;
+  document.getElementById('qAnswered').textContent = `${answered} dari ${total} dijawab`;
+}
+
+function updateNavBtns() {
+  const sec      = SECTIONS[currentSection];
+  const allDone  = sec.pertanyaan.every((_, qi) => answers[`${sec.id}_${qi}`] !== undefined);
+  const btnNext  = document.getElementById('btnNext');
+  const btnPrev  = document.getElementById('btnPrev');
+  const isLast   = currentSection === SECTIONS.length - 1;
+
+  btnNext.disabled = !allDone;
+  btnNext.innerHTML = isLast
+    ? `Lihat Hasil <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    : `Lanjut <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+
+  btnPrev.style.visibility = currentSection > 0 ? 'visible' : 'hidden';
+}
+
+function nextSection() {
+  if (currentSection < SECTIONS.length - 1) {
+    currentSection++;
+    renderSection(currentSection);
+  } else {
+    showResult();
+  }
+}
+
+function prevSection() {
+  if (currentSection > 0) {
+    currentSection--;
+    renderSection(currentSection);
+  }
+}
+
+// ── Hitung Skor ───────────────────────────────────────────────
 function showResult() {
-  const totalW = Object.entries(qAns).reduce((s,[qi,ai])=>s+qs[qi].weights[ai],0);
-  const score  = Math.round((1-totalW/(qs.length*3))*100);
+  // Hitung skor per kategori
+  const scores = {};
+  SECTIONS.forEach(sec => {
+    let secScore = 0;
+    let maxScore = 0;
 
-  let moodIcon, moodBg, moodStroke, title, desc, kat, tagClass, ringColor, rekIcon, rekBg, rekText;
+    sec.pertanyaan.forEach((q, qi) => {
+      const key = `${sec.id}_${qi}`;
+      const val = answers[key] ?? 0;
+      const qObj = typeof q === 'object' ? q : null;
 
-  if (score >= 70) {
-    moodIcon   = IC.smile;
-    moodBg     = 'var(--sage-pale)';
-    moodStroke = 'var(--sage)';
-    title      = 'Kondisimu Baik!';
-    kat        = 'Sehat';
-    tagClass   = 'badge-success';
-    ringColor  = `conic-gradient(var(--sage) ${score*3.6}deg,var(--surface-2) 0)`;
-    desc       = 'Kondisi mentalmu saat ini terbilang sehat. Tetap jaga pola hidup seimbang, istirahat cukup, dan jangan ragu untuk cerita jika ada yang mengganjal.';
-    rekIcon    = IC.heart;
-    rekBg      = 'var(--sage-pale)';
-    rekText    = 'Lanjutkan kebiasaan positifmu! Kamu juga bisa mencoba fitur relaksasi dan artikel tips kami.';
-  } else if (score >= 45) {
-    moodIcon   = IC.meh;
-    moodBg     = 'var(--amber-pale)';
-    moodStroke = 'var(--amber)';
-    title      = 'Perlu Perhatian';
-    kat        = 'Perlu Perhatian';
-    tagClass   = 'badge-warning';
-    ringColor  = `conic-gradient(var(--amber) ${score*3.6}deg,var(--surface-2) 0)`;
-    desc       = 'Ada beberapa area yang perlu diperhatikan. Cobalah untuk berbicara dengan seseorang yang kamu percaya, atau hubungi konselor kami.';
-    rekIcon    = IC.zap;
-    rekBg      = 'var(--amber-pale)';
-    rekText    = 'Pertimbangkan untuk berbicara dengan konselor kami. Layanan ini gratis dan terjaga privasinya.';
-  } else {
-    moodIcon   = IC.frown;
-    moodBg     = 'var(--coral-pale)';
-    moodStroke = 'var(--coral)';
-    title      = 'Kamu Butuh Dukungan';
-    kat        = 'Perlu Bantuan';
-    tagClass   = 'badge-danger';
-    ringColor  = `conic-gradient(var(--coral) ${score*3.6}deg,var(--surface-2) 0)`;
-    desc       = 'Kamu sedang melewati masa yang berat, dan itu tidak apa-apa. Segera hubungi konselor kami — kamu tidak perlu menghadapinya sendirian.';
-    rekIcon    = IC.users;
-    rekBg      = 'var(--coral-pale)';
-    rekText    = 'Kami sangat menganjurkanmu untuk segera menghubungi konselor. Tekan tombol di bawah ini.';
+      if (sec.type === 'likert') {
+        const maxOpts = sec.opts.length - 1;
+        secScore += val;
+        maxScore += maxOpts;
+      } else {
+        // yn_plus: Ya=0 (skor 1), Tidak=1 (skor 0)
+        const isInvert = qObj?.invert;
+        const isCrit   = qObj?.critical;
+        const w        = Math.abs(qObj?.weight || 1);
+
+        if (isCrit && val === 0) {
+          isCritical = true;
+        }
+
+        if (isInvert) {
+          secScore += (val === 1 ? w : 0);
+        } else {
+          secScore += (val === 0 ? w : 0);
+        }
+        maxScore += w;
+      }
+    });
+
+    const weight = sec.weight || 1;
+    scores[sec.id] = {
+      raw:   secScore,
+      max:   maxScore,
+      pct:   maxScore > 0 ? secScore / maxScore : 0,
+      weight,
+      label: sec.kategori,
+    };
+  });
+
+  // Total skor tertimbang
+  const totalW = Object.values(scores).reduce((s, v) => s + v.weight, 0);
+  const totalPct = Object.values(scores).reduce((s, v) => s + (v.pct * v.weight), 0) / totalW;
+
+  // Level kesehatan
+  const LEVELS = [
+    { max: 0.25, label: 'Kondisi Baik',      emoji: '😊', color: '#5C7A68', desc: 'Kondisi mentalmu saat ini cukup baik. Pertahankan gaya hidup sehat dan terus jaga keseimbangan antara akademik dan istirahat.' },
+    { max: 0.45, label: 'Perlu Perhatian',   emoji: '🤔', color: '#D4A843', desc: 'Ada beberapa hal yang perlu diperhatikan. Tidak apa-apa untuk mencari dukungan — bicara dengan teman, keluarga, atau konselor bisa sangat membantu.' },
+    { max: 0.65, label: 'Butuh Dukungan',    emoji: '😔', color: '#E8836A', desc: 'Kamu tampaknya sedang menghadapi beban yang cukup berat. Sangat dianjurkan untuk berbicara dengan konselor atau profesional kesehatan mental.' },
+    { max: 1.01, label: 'Perlu Bantuan Segera', emoji: '🆘', color: '#C94040', desc: 'Kondisimu membutuhkan perhatian lebih. Jangan ragu untuk menghubungi konselor atau layanan kesehatan mental segera. Kamu tidak sendirian.' },
+  ];
+
+  const level = LEVELS.find(l => totalPct <= l.max) || LEVELS[LEVELS.length-1];
+  const scoreDisplay = Math.round((1 - totalPct) * 100); // Inversi: 100 = paling sehat
+
+  // Render hasil
+  document.getElementById('resultEmoji').textContent = level.emoji;
+  document.getElementById('resultScore').textContent = scoreDisplay;
+  document.getElementById('resultLabel').textContent = level.label;
+  document.getElementById('resultDesc').textContent  = level.desc;
+  document.getElementById('resultBarFill').style.width = scoreDisplay + '%';
+  document.getElementById('resultBarFill').style.background =
+    `linear-gradient(90deg, ${level.color}, ${level.color}88)`;
+
+  // Kategori scores
+  const catEntries = ['mood','anxietas','stres','sosial'].map(id => scores[id]).filter(Boolean);
+  document.getElementById('resultCats').innerHTML = catEntries.map(s => {
+    const catScore = Math.round((1 - s.pct) * 100);
+    return `
+      <div class="result-cat">
+        <div class="result-cat-score" style="color:${catScore > 60 ? 'var(--sage)' : catScore > 40 ? 'var(--amber)' : 'var(--coral)'}">
+          ${catScore}
+        </div>
+        <div class="result-cat-lbl">${s.label}</div>
+      </div>`;
+  }).join('');
+
+  // Warning jika critical
+  if (isCritical) {
+    document.getElementById('resultCats').insertAdjacentHTML('afterend', `
+      <div style="background:var(--coral-pale);border:1.5px solid rgba(232,131,106,.3);
+        border-radius:var(--r-lg);padding:1rem 1.25rem;margin-top:1rem;
+        font-size:13px;color:var(--coral);line-height:1.6">
+        <strong style="display:block;margin-bottom:.25rem">⚠️ Perlu Perhatian Khusus</strong>
+        Dari jawabanmu, ada indikasi yang membutuhkan perhatian segera.
+        Hubungi konselor atau orang terpercaya sekarang.
+        Kamu bisa menghubungi <strong>Into The Light Indonesia: 119 ext 8</strong>
+      </div>`);
   }
 
-  // CTA berdasarkan status login & role
-  const _ksUser  = KS.getUser();
-  const _isLogin = !!_ksUser.id;
-  const _role    = _ksUser.role || '';
+  // Tampilkan hasil, sembunyikan form
+  document.getElementById('kuesionerForm').style.display = 'none';
+  document.getElementById('navBtns').style.display       = 'none';
+  document.getElementById('resultWrap').style.display    = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  let ctaHref, ctaLabel;
-  if (score < 70) {
-    // Kondisi perlu bantuan
-    if (_isLogin && _role === 'user') {
-      ctaHref  = 'user/dashboard.html';
-      ctaLabel = 'Hubungi Konselor di Dashboard';
-    } else if (_isLogin && _role === 'konselor') {
-      // Konselor isi kuesioner → ke konselor-list, bukan redirect ke dashboard sendiri
-      ctaHref  = 'konselor-list.html';
-      ctaLabel = 'Lihat Konselor Lain';
-    } else {
-      // Belum login
-      ctaHref  = 'register.html';
-      ctaLabel = 'Hubungi Konselor';
-    }
-  } else {
-    // Kondisi baik
-    if (_isLogin && _role === 'user') {
-      ctaHref  = 'user/dashboard.html';
-      ctaLabel = 'Kembali ke Dashboard';
-    } else if (_isLogin && _role === 'konselor') {
-      ctaHref  = 'konselor/dashboard.html';
-      ctaLabel = 'Dashboard Konselor';
-    } else {
-      ctaHref  = 'konselor-list.html';
-      ctaLabel = 'Lihat Konselor';
-    }
-  }
-
-    document.getElementById('quizArea').style.display   = 'none';
-  document.getElementById('resultArea').style.display = 'block';
-  document.getElementById('resultArea').innerHTML = `
-    <div class="q-card" style="text-align:center;padding:3rem 2.5rem;animation:bounceIn .5s ease">
-
-      <!-- Mood icon -->
-      <div class="result-icon-wrap" style="background:${moodBg};color:${moodStroke}">
-        ${moodIcon.replace('stroke="currentColor"', `stroke="${moodStroke}"`)}
-      </div>
-
-      <h2 style="font-family:var(--font-serif);font-size:2rem;color:var(--dark);margin-bottom:.5rem">${title}</h2>
-
-      <!-- Donut ring skor -->
-      <div class="result-ring" style="background:${ringColor}">
-        <div class="result-ring-num">${score}</div>
-      </div>
-
-      <span class="badge ${tagClass}" style="font-size:14px;padding:8px 20px;margin-bottom:1rem">${kat}</span>
-
-      <p style="color:var(--text-mid);font-size:.95rem;line-height:1.7;max-width:460px;margin:1rem auto">${desc}</p>
-
-      <!-- Rekomendasi box -->
-      <div class="rekomendasi-box" style="background:${rekBg}">
-        <div class="rekomendasi-icon" style="background:white;color:${moodStroke}">
-          ${rekIcon.replace('stroke="currentColor"', `stroke="${moodStroke}"`)}
-        </div>
-        <div style="text-align:left">
-          <strong style="font-size:14px;color:var(--dark);display:block;margin-bottom:4px">Rekomendasi</strong>
-          <p style="font-size:13px;color:var(--text-mid);line-height:1.65">${rekText}</p>
-        </div>
-      </div>
-
-      <!-- Tombol aksi -->
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1.5rem">
-        <button class="btn btn-secondary" onclick="ulangi()"
-          style="display:inline-flex;align-items:center;gap:7px">
-          ${IC.refresh} Ulangi
-        </button>
-        <a href="${ctaHref}" class="btn btn-primary"
-          style="display:inline-flex;align-items:center;gap:7px;text-decoration:none">
-          ${ctaLabel} ${IC.arrowRight}
-        </a>
-      </div>
-
-      <p style="font-size:12px;color:var(--text-muted);margin-top:1.5rem">
-        Hasil ini bersifat indikatif, bukan diagnosis klinis. Untuk penilaian profesional, konsultasikan dengan psikolog berlisensi.
-      </p>
-    </div>`;
-
-  KS.track('kuesioner','complete',null,{skor:score,kategori:kat});
+  // Simpan ke localStorage (anonim)
+  try {
+    localStorage.setItem('ac_kuesioner_result', JSON.stringify({
+      score: scoreDisplay,
+      level: level.label,
+      date:  new Date().toISOString(),
+    }));
+  } catch(e) {}
 }
 
-function ulangi() {
-  qIdx=0; qAns={};
-  document.getElementById('quizArea').style.display   = 'block';
-  document.getElementById('resultArea').style.display = 'none';
-  renderQ();
+function ulangKuesioner() {
+  answers = {};
+  isCritical = false;
+  currentSection = 0;
+  document.getElementById('kuesionerForm').style.display = 'block';
+  document.getElementById('navBtns').style.display       = 'flex';
+  document.getElementById('resultWrap').style.display    = 'none';
+  renderSection(0);
+  updateProgress();
 }
-
-// CSS bounceIn
-const s = document.createElement('style');
-s.textContent = '@keyframes bounceIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}';
-document.head.appendChild(s);
-
-renderQ();
 </script>
 </body>
 </html>

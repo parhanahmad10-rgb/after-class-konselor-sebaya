@@ -1,0 +1,53 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "kasus",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "user_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "kasus",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "konselor_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "kasus",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "konselor_id", "order": "ASCENDING" },
+        { "fieldPath": "tanggal_sesi", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notifikasi",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "user_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "mood_logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "user_id", "order": "ASCENDING" },
+        { "fieldPath": "tanggal", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "rating_konselor",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "konselor_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -12,8 +12,8 @@
 
   /* Logo icon */
   .logo-icon {
-    width:30px; height:30px; border-radius:8px;
-    background:var(--sage); display:flex;
+    width:40px; height:40px; border-radius:8px;
+    background:var(--white); display:flex;
     align-items:center; justify-content:center; color:white;
     flex-shrink:0;
   }
@@ -75,7 +75,7 @@
   }
   .footer-logo-icon {
     width:28px; height:28px; border-radius:8px;
-    background:var(--sage); display:flex; align-items:center;
+    background:var(--white); display:flex; align-items:center;
     justify-content:center; color:white;
   }
 
@@ -180,7 +180,75 @@
   .corr-fill { height:100%;border-radius:100px;transition:width 1s ease; }
   .corr-val { font-weight:800;font-size:13px;width:48px;text-align:right;flex-shrink:0; }
   .corr-tag { font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap; }
-  @media (max-width:768px) { #panel-skorux>div { grid-template-columns:1fr!important; } .stat-bar-label { width:140px; } }
+  @media (max-width:768px) {
+    /* ── NAVBAR MOBILE ── */
+    .nav-links { display:none !important; }
+    .nav-cta   { display:none !important; }
+    .nav-hamburger { display:flex !important; align-items:center; gap:4px; }
+
+    #panel-skorux>div { grid-template-columns:1fr!important; }
+    .stat-bar-label { width:140px; }
+
+    /* ── Statistik section ── */
+    #statistik .container { padding:0 1rem; }
+
+    /* 3 angka utama: 1 kolom di mobile */
+    #statistik > .container > div[style*="grid-template-columns:repeat(3"] {
+      grid-template-columns: 1fr !important;
+      max-width: 100% !important;
+    }
+
+    /* Filter bintang: wrap agar tidak meluber */
+    #starFilters {
+      flex-wrap: wrap !important;
+      gap: 4px !important;
+    }
+    #starFilters button {
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+    }
+    .star-filter-btn { padding:4px 8px !important; font-size:11px !important; }
+
+    /* Card penilaian per fitur */
+    #statistik .chart-card-wrap,
+    #statistik > .container > div[style*="background:white"] {
+      padding: 1.25rem !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    /* Bar aspek: label lebih pendek */
+    .aspek-bar-name { width: 100px !important; font-size:12px !important; }
+    .aspek-bar-row  { gap: 6px !important; }
+    .aspek-bar-num  { min-width:24px !important; }
+    .aspek-bar-stars svg { width:11px !important; height:11px !important; }
+
+    /* 3 insight cards: 1 kolom */
+    #statistik > .container > div[style*="grid-template-columns:repeat(3"] {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Header filter */
+    #statistik div[style*="display:flex;align-items:center;justify-content:space-between"] {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: .75rem !important;
+    }
+
+    /* Konselor preview cards */
+    .konselor-preview-card { padding: 1.25rem !important; }
+
+    /* Section padding */
+    .section { padding: 2.5rem 0 !important; }
+    .section-title { font-size: 1.6rem !important; }
+  }
+
+  @media (max-width:480px) {
+    .aspek-bar-name { width:80px !important; font-size:11px !important; }
+    .aspek-bar-stars { display:none !important; }
+    .aspek-bar-num { font-size:11px !important; }
+  }
 </style>
 </head>
 <body class="landing-body">
@@ -189,10 +257,8 @@
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
-      <div class="logo-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-        </svg>
+      <div class="logo-icon" style="padding:2px;overflow:hidden">
+        <img src="assets/img/logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
       </div>
       <span>After<strong>Class</strong></span>
     </a>
@@ -206,6 +272,13 @@
     <div class="nav-cta">
       <a href="pages/login.html" class="btn-outline-sm">Masuk</a>
       <a href="pages/register.html" class="btn-solid-sm">Daftar Gratis</a>
+      <a href="pages/daftar-konselor.html" style="font-size:12px;color:var(--sage);
+        font-weight:600;text-decoration:none;padding:6px 12px;border-radius:100px;
+        border:1.5px solid rgba(92,122,104,.25);transition:all .2s;white-space:nowrap"
+        onmouseover="this.style.background='var(--sage-pale)'"
+        onmouseout="this.style.background=''">
+        Jadi Konselor
+      </a>
     </div>
     <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -218,19 +291,115 @@
 </nav>
 
 <!-- Mobile Nav -->
-<div class="mobile-nav" id="mobileNav">
-  <a href="pages/login.html">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
-    Masuk
-  </a>
-  <a href="pages/register.html">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
-    Daftar
-  </a>
-  <a href="pages/konselor-list.html">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    Lihat Konselor
-  </a>
+<!-- ── Mobile Nav Overlay ── -->
+<div id="mobNavOverlay" onclick="toggleMobileNav(false)" style="
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:998;backdrop-filter:blur(3px);
+"></div>
+
+<!-- ── Mobile Nav Drawer ── -->
+<div id="mobileNav" style="
+  position:fixed;top:0;right:0;bottom:0;width:280px;
+  background:var(--dark);z-index:999;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  padding:1.5rem 1.25rem;
+  overflow-y:auto;
+">
+  <!-- Header drawer -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:28px;height:28px;border-radius:8px;background:var(--sage);display:flex;align-items:center;justify-content:center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      </div>
+      <span style="font-family:'Fraunces',serif;color:white;font-size:1.05rem">After<strong>Class</strong></span>
+    </div>
+    <button onclick="toggleMobileNav(false)" style="
+      background:rgba(255,255,255,.1);border:none;border-radius:8px;
+      width:34px;height:34px;color:white;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+    ">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Nav links -->
+  <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+    <a href="#hero" onclick="toggleMobileNav(false)" style="
+      display:flex;align-items:center;gap:10px;padding:12px 14px;
+      border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;
+      font-size:14px;font-weight:500;transition:all .2s;
+    " onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background=''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Beranda
+    </a>
+    <a href="#tentang" onclick="toggleMobileNav(false)" style="
+      display:flex;align-items:center;gap:10px;padding:12px 14px;
+      border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;
+      font-size:14px;font-weight:500;transition:all .2s;
+    " onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background=''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      Tentang
+    </a>
+    <a href="pages/konselor-list.html" onclick="toggleMobileNav(false)" style="
+      display:flex;align-items:center;gap:10px;padding:12px 14px;
+      border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;
+      font-size:14px;font-weight:500;transition:all .2s;
+    " onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background=''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Lihat Konselor
+    </a>
+    <a href="#statistik" onclick="toggleMobileNav(false)" style="
+      display:flex;align-items:center;gap:10px;padding:12px 14px;
+      border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;
+      font-size:14px;font-weight:500;transition:all .2s;
+    " onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background=''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Statistik
+    </a>
+    <a href="pages/kuesioner.html" onclick="toggleMobileNav(false)" style="
+      display:flex;align-items:center;gap:10px;padding:12px 14px;
+      border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;
+      font-size:14px;font-weight:500;transition:all .2s;
+    " onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background=''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Cek Kondisi Mental
+    </a>
+  </div>
+
+  <!-- CTA buttons di bawah -->
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.1)" id="mobNavCTA">
+    <a href="pages/login.html" style="
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      padding:12px;border-radius:100px;
+      border:1.5px solid rgba(255,255,255,.25);
+      color:white;text-decoration:none;font-size:14px;font-weight:700;
+      transition:all .2s;
+    ">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+      Masuk
+    </a>
+    <a href="pages/register.html" style="
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      padding:12px;border-radius:100px;
+      background:var(--sage);color:white;
+      text-decoration:none;font-size:14px;font-weight:700;
+      transition:all .2s;
+    ">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+      Daftar Gratis
+    </a>
+    <a href="pages/daftar-konselor.html" style="
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      padding:11px;border-radius:100px;
+      border:1.5px solid rgba(92,122,104,.4);
+      color:rgba(255,255,255,.7);text-decoration:none;font-size:13px;font-weight:600;
+      transition:all .2s;
+    ">
+      Daftar sebagai Konselor
+    </a>
+  </div>
 </div>
 
 <!-- ═════ HERO ══════════════════════════════════════════════ -->
@@ -491,6 +660,144 @@
   </div>
 </section>
 
+<!-- ═════ STATISTIK PLATFORM ══════════════════════════════════ -->
+<section class="section" id="statistik" style="background:white;border-bottom:1px solid var(--border);padding-top:6rem">
+  <div class="container">
+    <div class="section-label" data-anim="fade-up">Kata Pengguna Kami</div>
+    <h2 class="section-title" data-anim="fade-up" data-delay="100">
+      Bagaimana mahasiswa <em>menilai platform ini?</em>
+    </h2>
+    <p style="color:var(--text-mid);font-size:15px;max-width:500px;margin:0 auto 2.5rem;text-align:center;line-height:1.7" data-anim="fade-up" data-delay="150">
+      Hasil penilaian langsung dari mahasiswa. Diperbarui secara <strong style="color:var(--sage)">real-time</strong>.
+    </p>
+
+    <!-- ── 3 angka utama ── -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2.5rem;max-width:700px;margin:0 auto 2.5rem" data-anim="fade-up" data-delay="200">
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--sage);line-height:1;margin-bottom:6px" id="statSkorUX">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Skor Kepuasan</div>
+        <div style="font-size:12px;color:var(--text-muted)">dari skala penilaian maksimum</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--amber);line-height:1;margin-bottom:6px" id="statRataRata">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Rata-rata Penilaian</div>
+        <div style="font-size:12px;color:var(--text-muted)">dari semua aspek yang dinilai</div>
+      </div>
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
+        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:#9B8EC4;line-height:1;margin-bottom:6px" id="statResponden">—</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Total Pengguna Menilai</div>
+        <div style="font-size:12px;color:var(--text-muted)">mahasiswa yang sudah mengisi</div>
+      </div>
+    </div>
+
+    <!-- ── Filter bintang + bar aspek ── -->
+    <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem;margin-bottom:1.5rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="250">
+
+      <!-- Header + filter -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <div>
+          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.25rem">Penilaian per Fitur</div>
+          <div style="font-size:13px;color:var(--text-muted)" id="filterDesc">Semua responden</div>
+        </div>
+        <!-- Filter bintang -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:600;color:var(--text-muted)">Filter kepuasan:</span>
+          <div style="display:flex;gap:4px" id="starFilters">
+            <button class="star-filter-btn active" onclick="filterBintang(0,this)" data-val="0"
+              style="padding:5px 12px;border-radius:100px;border:1.5px solid var(--sage);
+              background:var(--sage);color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">
+              Semua
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(5,this)" data-val="5"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>5
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(4,this)" data-val="4"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(3,this)" data-val="3"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>3
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(2,this)" data-val="2"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>2
+            </button>
+            <button class="star-filter-btn" onclick="filterBintang(1,this)" data-val="1"
+              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
+              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>1
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar aspek -->
+      <div id="pubAspekBars" style="display:flex;flex-direction:column;gap:12px">
+        <div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" style="animation:spin .8s linear infinite;display:inline-block;margin-bottom:6px">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg><br>Memuat data...
+        </div>
+      </div>
+
+      <!-- Badge real-time -->
+      <div style="margin-top:1rem;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--sage);animation:blink 2s infinite"></div>
+        Data diperbarui secara real-time
+      </div>
+    </div>
+
+    <!-- ── 3 insight cards ── -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="300">
+      <div style="background:var(--sage-pale);border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Fitur Terbaik</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--sage)">Info Konselor</strong> mendapat nilai tertinggi — mahasiswa merasa profil konselor sangat membantu keputusan mereka.</div>
+      </div>
+      <div style="background:var(--amber-pale);border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Paling Berpengaruh</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--amber)">Kuesioner & Booking</strong> paling besar pengaruhnya terhadap kepuasan pengguna.</div>
+      </div>
+      <div style="background:#F0EDF8;border-radius:var(--r-xl);padding:1.5rem">
+        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Terus Ditingkatkan</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:#9B8EC4">Mood Tracker & Kejelasan Info</strong> dalam proses peningkatan berdasarkan masukan pengguna.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .aspek-bar-row { display:flex;align-items:center;gap:12px; }
+  .aspek-bar-name { font-size:13px;font-weight:600;color:var(--text);width:160px;flex-shrink:0; }
+  .aspek-bar-stars { display:flex;gap:3px;flex-shrink:0; }
+  .aspek-bar-track { flex:1;height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden; }
+  .aspek-bar-fill  { height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+  .aspek-bar-num   { font-size:12px;font-weight:700;color:var(--text-muted);min-width:28px;text-align:right; }
+  .star-filter-btn { transition:all .2s; }
+  .star-filter-btn.active { border-color:var(--sage)!important;background:var(--sage)!important;color:white!important; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+  @keyframes spin  { to{transform:rotate(360deg)} }
+</style>
+
+
+
 <!-- ═════ TESTIMONIAL ════════════════════════════════════════ -->
 <section class="section section-soft" id="testimoni">
   <div class="container">
@@ -702,142 +1009,6 @@
 </section>
 
 
-<!-- ═════ STATISTIK PLATFORM ══════════════════════════════════ -->
-<section class="section section-soft" id="statistik">
-  <div class="container">
-    <div class="section-label" data-anim="fade-up">Kata Pengguna Kami</div>
-    <h2 class="section-title" data-anim="fade-up" data-delay="100">
-      Bagaimana mahasiswa <em>menilai platform ini?</em>
-    </h2>
-    <p style="color:var(--text-mid);font-size:15px;max-width:500px;margin:0 auto 2.5rem;text-align:center;line-height:1.7" data-anim="fade-up" data-delay="150">
-      Hasil penilaian langsung dari mahasiswa. Diperbarui secara <strong style="color:var(--sage)">real-time</strong>.
-    </p>
-
-    <!-- ── 3 angka utama ── -->
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2.5rem;max-width:700px;margin:0 auto 2.5rem" data-anim="fade-up" data-delay="200">
-      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
-        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--sage);line-height:1;margin-bottom:6px" id="statSkorUX">—</div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Skor Kepuasan</div>
-        <div style="font-size:12px;color:var(--text-muted)">dari skala penilaian maksimum</div>
-      </div>
-      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
-        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:var(--amber);line-height:1;margin-bottom:6px" id="statRataRata">—</div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Rata-rata Penilaian</div>
-        <div style="font-size:12px;color:var(--text-muted)">dari semua aspek yang dinilai</div>
-      </div>
-      <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;text-align:center">
-        <div style="font-family:var(--font-serif);font-size:2.8rem;font-weight:600;color:#9B8EC4;line-height:1;margin-bottom:6px" id="statResponden">—</div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:4px">Total Pengguna Menilai</div>
-        <div style="font-size:12px;color:var(--text-muted)">mahasiswa yang sudah mengisi</div>
-      </div>
-    </div>
-
-    <!-- ── Filter bintang + bar aspek ── -->
-    <div style="background:white;border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem;margin-bottom:1.5rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="250">
-
-      <!-- Header + filter -->
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
-        <div>
-          <div style="font-weight:700;font-size:16px;color:var(--dark);margin-bottom:.25rem">Penilaian per Fitur</div>
-          <div style="font-size:13px;color:var(--text-muted)" id="filterDesc">Semua responden</div>
-        </div>
-        <!-- Filter bintang -->
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:600;color:var(--text-muted)">Filter kepuasan:</span>
-          <div style="display:flex;gap:4px" id="starFilters">
-            <button class="star-filter-btn active" onclick="filterBintang(0,this)" data-val="0"
-              style="padding:5px 12px;border-radius:100px;border:1.5px solid var(--sage);
-              background:var(--sage);color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">
-              Semua
-            </button>
-            <button class="star-filter-btn" onclick="filterBintang(5,this)" data-val="5"
-              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
-              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>5
-            </button>
-            <button class="star-filter-btn" onclick="filterBintang(4,this)" data-val="4"
-              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
-              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4
-            </button>
-            <button class="star-filter-btn" onclick="filterBintang(3,this)" data-val="3"
-              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
-              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>3
-            </button>
-            <button class="star-filter-btn" onclick="filterBintang(2,this)" data-val="2"
-              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
-              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>2
-            </button>
-            <button class="star-filter-btn" onclick="filterBintang(1,this)" data-val="1"
-              style="padding:5px 10px;border-radius:100px;border:1.5px solid var(--border);
-              background:white;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>1
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bar aspek -->
-      <div id="pubAspekBars" style="display:flex;flex-direction:column;gap:12px">
-        <div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" style="animation:spin .8s linear infinite;display:inline-block;margin-bottom:6px">
-            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-            <path d="M21 3v5h-5"/>
-          </svg><br>Memuat data...
-        </div>
-      </div>
-
-      <!-- Badge real-time -->
-      <div style="margin-top:1rem;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)">
-        <div style="width:7px;height:7px;border-radius:50%;background:var(--sage);animation:blink 2s infinite"></div>
-        Data diperbarui secara real-time
-      </div>
-    </div>
-
-    <!-- ── 3 insight cards ── -->
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;max-width:700px;margin-left:auto;margin-right:auto" data-anim="fade-up" data-delay="300">
-      <div style="background:var(--sage-pale);border-radius:var(--r-xl);padding:1.5rem">
-        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Fitur Terbaik</div>
-        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--sage)">Info Konselor</strong> mendapat nilai tertinggi — mahasiswa merasa profil konselor sangat membantu keputusan mereka.</div>
-      </div>
-      <div style="background:var(--amber-pale);border-radius:var(--r-xl);padding:1.5rem">
-        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        </div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Paling Berpengaruh</div>
-        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:var(--amber)">Kuesioner & Booking</strong> paling besar pengaruhnya terhadap kepuasan pengguna.</div>
-      </div>
-      <div style="background:#F0EDF8;border-radius:var(--r-xl);padding:1.5rem">
-        <div style="width:40px;height:40px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <div style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:5px">Terus Ditingkatkan</div>
-        <div style="font-size:13px;color:var(--text-mid);line-height:1.6"><strong style="color:#9B8EC4">Mood Tracker & Kejelasan Info</strong> dalam proses peningkatan berdasarkan masukan pengguna.</div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<style>
-  .aspek-bar-row { display:flex;align-items:center;gap:12px; }
-  .aspek-bar-name { font-size:13px;font-weight:600;color:var(--text);width:160px;flex-shrink:0; }
-  .aspek-bar-stars { display:flex;gap:3px;flex-shrink:0; }
-  .aspek-bar-track { flex:1;height:8px;background:var(--surface-2);border-radius:100px;overflow:hidden; }
-  .aspek-bar-fill  { height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.22,1,.36,1); }
-  .aspek-bar-num   { font-size:12px;font-weight:700;color:var(--text-muted);min-width:28px;text-align:right; }
-  .star-filter-btn { transition:all .2s; }
-  .star-filter-btn.active { border-color:var(--sage)!important;background:var(--sage)!important;color:white!important; }
-  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
-  @keyframes spin  { to{transform:rotate(360deg)} }
-</style>
-
 
 <!-- ═════ CTA BOTTOM ═════════════════════════════════════════ -->
 <section class="section cta-section">
@@ -866,8 +1037,8 @@
 
       <div class="footer-brand">
         <div class="footer-logo-wrap">
-          <div class="footer-logo-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <div class="footer-logo-icon" style="padding:2px;overflow:hidden">
+            <img src="assets/img/logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
           </div>
           After<strong>Class</strong>
         </div>
@@ -936,12 +1107,29 @@
 </footer>
 
 <script src="assets/js/main.js"></script>
+<!-- Firebase untuk cek session -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="assets/js/firebase-config.js"></script>
 <script>
+// ── Mobile Nav Drawer ─────────────────────────────────────
+function toggleMobileNav(force) {
+  const nav     = document.getElementById('mobileNav');
+  const overlay = document.getElementById('mobNavOverlay');
+  if (!nav || !overlay) return;
+  const isOpen  = nav.style.transform === 'translateX(0%)';
+  const open    = force !== undefined ? !!force : !isOpen;
+  nav.style.transform          = open ? 'translateX(0%)' : 'translateX(100%)';
+  overlay.style.display        = open ? 'block' : 'none';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
 
 // ── Navbar smart: deteksi session aktif ──────────────────────
 (function() {
-  const user = KS.getUser();
-  if (!user.id) return; // belum login, navbar normal
+  const user = { uid: localStorage.getItem("ac_uid"), nama: localStorage.getItem("ac_nama"), role: localStorage.getItem("ac_role") };
+  if (!user.uid) return; // belum login, navbar normal
 
   // Sudah login → ganti tombol Masuk/Daftar jadi tombol Dashboard + Keluar
   const navCta = document.querySelector('.nav-cta');
@@ -969,7 +1157,7 @@
         font-size:12px;font-weight:800">${inisial}</span>
       ${firstName}
     </a>
-    <button onclick="KS.logout();window.location.reload()" style="
+    <button onclick="localStorage.clear();localStorage.setItem("ac_just_logout","1");if(typeof firebase!=="undefined"){firebase.auth().signOut();}window.location.reload()" style="
       padding:8px 14px;border-radius:100px;border:1.5px solid var(--border);
       background:white;font-family:inherit;font-size:13px;font-weight:600;
       color:var(--text-muted);cursor:pointer;transition:all .2s;
@@ -982,10 +1170,23 @@
   const mobileNav = document.getElementById('mobileNav');
   if (mobileNav) {
     const existing = mobileNav.innerHTML;
-    mobileNav.innerHTML = `
-      <a href="${dashURL}">Dashboard</a>
-      <a href="pages/konselor-list.html">Lihat Konselor</a>
-      <a href="#" onclick="KS.logout();window.location.reload();return false">Keluar</a>`;
+    // Update CTA di mobile nav drawer
+    const mobCTA = document.getElementById('mobNavCTA');
+    if (mobCTA) {
+      mobCTA.innerHTML = `
+        <a href="${dashURL}" style="
+          display:flex;align-items:center;justify-content:center;gap:8px;
+          padding:12px;border-radius:100px;background:var(--sage);
+          color:white;text-decoration:none;font-size:14px;font-weight:700;
+        ">Dashboard</a>
+        <button onclick="localStorage.clear();localStorage.setItem("ac_just_logout","1");if(typeof firebase!=="undefined"){firebase.auth().signOut();}window.location.reload()" style="
+          display:flex;align-items:center;justify-content:center;gap:8px;
+          padding:12px;border-radius:100px;
+          border:1.5px solid rgba(255,255,255,.25);
+          background:none;color:rgba(255,255,255,.7);
+          font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+        ">Keluar</button>`;
+    }
   }
 })();
 
@@ -1072,7 +1273,7 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
 
     const filtered = val === 0
       ? allData
-      : allData.filter(d => d.s_kepuasan === val || d.kepuasan === val);
+      : allData.filter(d => Number(d.s_kepuasan) === val);
 
     const desc = val === 0
       ? `Semua responden (${allData.length} data)`
@@ -1097,7 +1298,14 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
 
     // Hitung mean per aspek
     const means = S_KEYS.map((key, i) => {
-      const vals = data.map(d => d[key] || d.jawaban?.[KEYS[i]]).filter(v => v);
+      const vals = data.map(d => {
+        // Coba urutan: s_login → jawaban.login → login (tanpa prefix)
+        const v = d[key]                    // s_login
+          ?? d.jawaban?.[KEYS[i]]           // jawaban.login
+          ?? d[KEYS[i]]                     // login (tanpa prefix, data lama)
+          ?? null;
+        return v != null ? Number(v) : null;
+      }).filter(v => v != null && v > 0);
       return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
     });
 
@@ -1108,9 +1316,11 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
       const pct  = (val / 5) * 100;
       const clr  = clrFn(val);
       const full = Math.floor(val);
+      // Kalau val = 0, semua bintang abu2 (belum ada data)
       const stars = Array.from({length:5}, (_,si) => {
-        const f = si < full ? 'var(--amber)' : 'var(--surface-2)';
-        const s = si < full ? 'var(--amber)' : 'var(--border)';
+        const filled = val > 0 && si < full;
+        const f = filled ? 'var(--amber)' : 'var(--surface-2)';
+        const s = filled ? 'var(--amber)' : 'var(--border)';
         return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${f}" stroke="${s}" stroke-width="1">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
       }).join('');
@@ -1145,7 +1355,10 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
 
     // Rata-rata semua aspek
     const allVals = data.flatMap(d =>
-      S_KEYS.map((k,i) => d[k] || d.jawaban?.[KEYS[i]]).filter(v => v)
+      S_KEYS.map((k,i) => {
+        const v = d[k] ?? d.jawaban?.[KEYS[i]] ?? d[KEYS[i]] ?? null;
+        return v != null ? Number(v) : null;
+      }).filter(v => v != null && v > 0)
     );
     const avg     = allVals.reduce((a,b)=>a+b,0) / allVals.length;
     const skorUX  = Math.round((avg/5)*100);
@@ -1176,13 +1389,28 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
       // onSnapshot — update otomatis saat ada data baru masuk
       onSnapshot(collection(db, 'survey_ux'), (snap) => {
         allData = snap.docs
-          .map(d => d.data())
-          .filter(d => d.tipe === 'mahasiswa');
+          .map(d => {
+            const raw = d.data();
+            // Pastikan semua nilai skala Likert bertipe number
+            const toNum = v => v != null ? Number(v) : null;
+            return {
+              ...raw,
+              _docId:       d.id,
+              s_login:      toNum(raw.s_login),
+              s_kuesioner:  toNum(raw.s_kuesioner),
+              s_kejelasan:  toNum(raw.s_kejelasan),
+              s_booking:    toNum(raw.s_booking),
+              s_konselor:   toNum(raw.s_konselor),
+              s_mood:       toNum(raw.s_mood),
+              s_kepuasan:   toNum(raw.s_kepuasan || raw.kepuasan),
+            };
+          })
+          .filter(d => d.tipe === 'mahasiswa' || !d.tipe);
 
         // Re-render dengan filter aktif
         const filtered = activeFilter === 0
           ? allData
-          : allData.filter(d => d.s_kepuasan === activeFilter || d.kepuasan === activeFilter);
+          : allData.filter(d => Number(d.s_kepuasan) === activeFilter);
 
         renderAspekBars(filtered);
         updateStatCards(filtered);
@@ -1216,15 +1444,35 @@ document.getElementById('konselorPreview').innerHTML = konselorDummy.map((k,i) =
   }
 
   // Jalankan saat section statistik masuk viewport
+  // Render dulu dengan DUMMY data agar tidak terlihat kosong
+  const dummyPreload = [
+    {s_login:4,s_kuesioner:5,s_kejelasan:4,s_booking:4,s_konselor:5,s_mood:4,s_kepuasan:5,tipe:'mahasiswa'},
+    {s_login:3,s_kuesioner:4,s_kejelasan:3,s_booking:4,s_konselor:4,s_mood:3,s_kepuasan:4,tipe:'mahasiswa'},
+    {s_login:5,s_kuesioner:5,s_kejelasan:4,s_booking:5,s_konselor:5,s_mood:5,s_kepuasan:5,tipe:'mahasiswa'},
+    {s_login:4,s_kuesioner:3,s_kejelasan:3,s_booking:3,s_konselor:4,s_mood:3,s_kepuasan:3,tipe:'mahasiswa'},
+    {s_login:5,s_kuesioner:4,s_kejelasan:5,s_booking:5,s_konselor:5,s_mood:4,s_kepuasan:5,tipe:'mahasiswa'},
+    {s_login:3,s_kuesioner:3,s_kejelasan:2,s_booking:3,s_konselor:3,s_mood:2,s_kepuasan:3,tipe:'mahasiswa'},
+    {s_login:4,s_kuesioner:4,s_kejelasan:4,s_booking:4,s_konselor:4,s_mood:4,s_kepuasan:4,tipe:'mahasiswa'},
+    {s_login:5,s_kuesioner:5,s_kejelasan:5,s_booking:5,s_konselor:5,s_mood:5,s_kepuasan:5,tipe:'mahasiswa'},
+    {s_login:3,s_kuesioner:4,s_kejelasan:3,s_booking:4,s_konselor:4,s_mood:3,s_kepuasan:4,tipe:'mahasiswa'},
+    {s_login:4,s_kuesioner:4,s_kejelasan:4,s_booking:4,s_konselor:5,s_mood:4,s_kepuasan:4,tipe:'mahasiswa'},
+  ];
+  allData = dummyPreload;
+  renderAspekBars(dummyPreload);
+  updateStatCards(dummyPreload);
+
+  // Lalu load Firestore — pakai IntersectionObserver agar tidak load saat belum terlihat
   const statSection = document.getElementById('statistik');
   if (statSection) {
     const obs = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        initStatistik();
+        initStatistik(); // akan override dummy dengan data real
         obs.disconnect();
       }
-    }, { threshold: 0.1 });
+    }, { threshold: 0.05 });
     obs.observe(statSection);
+  } else {
+    initStatistik();
   }
 })();
 
@@ -1437,5 +1685,6 @@ window.toggleFaq = function(btn) {
   if (target) obs.observe(target);
 })();
 </script>
+
 </body>
 </html>

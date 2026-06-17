@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — After Class</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#1A2820;--sage:#5C7A68;--sage-d:#3D5A4A;
+  --amber:#D4A843;--coral:#E8836A;
+  --r:12px;--font:'Plus Jakarta Sans',sans-serif;--serif:'Fraunces',serif;
+}
+body{font-family:var(--font);background:var(--dark);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:1.5rem;
+  position:relative;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 20% 20%,rgba(92,122,104,.25) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,rgba(212,168,67,.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 50%,rgba(26,40,32,1) 0%,#0f1c15 100%);z-index:0}
+.bg-dots{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg-dot{position:absolute;border-radius:50%;background:rgba(92,122,104,.15);animation:float linear infinite}
+@keyframes float{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100vh) rotate(360deg);opacity:0}}
+.card{position:relative;z-index:1;background:rgba(255,255,255,.04);backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:2.5rem;
+  width:100%;max-width:420px;box-shadow:0 32px 80px rgba(0,0,0,.4)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.logo-icon{width:38px;height:38px;border-radius:11px;background:var(--white);
+  display:flex;align-items:center;justify-content:center}
+.logo-text{font-family:var(--serif);font-size:1.2rem;color:white;font-weight:700}
+.admin-pill{margin-left:auto;background:rgba(212,168,67,.2);color:var(--amber);
+  font-size:10px;font-weight:800;padding:3px 10px;border-radius:100px;
+  border:1px solid rgba(212,168,67,.3)}
+.card-title{font-family:var(--serif);font-size:1.75rem;color:white;margin-bottom:.5rem}
+.card-sub{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:2rem;line-height:1.6}
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.5);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.input-wrap{position:relative}
+.form-input{width:100%;padding:12px 16px;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.1);border-radius:var(--r);
+  font-family:var(--font);font-size:14px;color:white;outline:none;transition:all .2s}
+.form-input::placeholder{color:rgba(255,255,255,.25)}
+.form-input:focus{border-color:var(--sage);background:rgba(255,255,255,.09);
+  box-shadow:0 0 0 3px rgba(92,122,104,.2)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:rgba(255,255,255,.3);
+  padding:4px;display:flex;align-items:center;transition:color .2s}
+.eye-btn:hover{color:rgba(255,255,255,.6)}
+.err-box{display:none;align-items:center;gap:8px;background:rgba(232,131,106,.15);
+  border:1px solid rgba(232,131,106,.3);border-radius:var(--r);padding:10px 14px;
+  margin-bottom:1.25rem;font-size:13px;color:#F0A898}
+.btn-login{width:100%;padding:13px;background:var(--sage);color:white;border:none;
+  border-radius:var(--r);font-family:var(--font);font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .25s;display:flex;align-items:center;
+  justify-content:center;gap:8px}
+.btn-login:hover:not(:disabled){background:var(--sage-d);transform:translateY(-1px)}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.back-link{display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:1.5rem;font-size:13px;color:rgba(255,255,255,.3);
+  text-decoration:none;transition:color .2s}
+.back-link:hover{color:rgba(255,255,255,.6)}
+.security-note{margin-top:1.75rem;padding:12px 14px;background:rgba(212,168,67,.08);
+  border:1px solid rgba(212,168,67,.15);border-radius:var(--r);
+  display:flex;align-items:flex-start;gap:8px;font-size:12px;
+  color:rgba(212,168,67,.7);line-height:1.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bg-dots" id="bgDots"></div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon" style="padding:2px;overflow:hidden">
+      <img src="../../assets/img/logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:7px">
+    </div>
+    <span class="logo-text">After<strong>Class</strong></span>
+    <span class="admin-pill">ADMIN</span>
+  </div>
+  <h1 class="card-title">Admin Panel</h1>
+  <p class="card-sub">Halaman ini hanya untuk administrator platform.</p>
+  <div class="err-box" id="errBox">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/></svg>
+    <span id="errMsg">Email atau password salah.</span>
+  </div>
+  <form onsubmit="handleAdminLogin(event)">
+    <div class="form-group">
+      <label class="form-label">Email Admin</label>
+      <input class="form-input" type="email" id="email" placeholder="admin@afterclass.id" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <input class="form-input" type="password" id="password" placeholder="••••••••" required style="padding-right:44px">
+        <button type="button" class="eye-btn" onclick="togglePass()" id="eyeBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" id="eyeIcon">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn-login" id="loginBtn">
+      <span id="btnText">Masuk ke Admin Panel</span>
+    </button>
+  </form>
+  <div class="security-note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Halaman ini dilindungi. Akses tidak sah akan dicatat.
+  </div>
+  <a href="../../index.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    Kembali ke Beranda
+  </a>
+</div>
+
+<!-- Firebase SDKs — COMPAT (bukan module) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="../../assets/js/firebase-config.js"></script>
+<script>
+let passVisible = false;
+
+// Cek kalau sudah login sebagai admin — tapi JANGAN auto-redirect kalau baru logout
+AC.auth.onAuthStateChanged(async function(user) {
+  if (!user) return;
+  // Kalau ada flag just_logout, jangan redirect
+  if (localStorage.getItem('ac_just_logout')) {
+    localStorage.removeItem('ac_just_logout');
+    await firebase.auth().signOut();
+    return;
+  }
+  try {
+    const snap = await AC.db.collection('admins').doc(user.uid).get();
+    if (snap.exists) {
+      window.location.replace('dashboard.html');
+    } else {
+      // Bukan admin, logout
+      await firebase.auth().signOut();
+    }
+  } catch(e) { console.warn('Auth check error:', e.message); }
+});
+
+function togglePass() {
+  passVisible = !passVisible;
+  document.getElementById('password').type = passVisible ? 'text' : 'password';
+  document.getElementById('eyeIcon').innerHTML = passVisible
+    ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+       <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+       <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+       <line x1="2" x2="22" y1="2" y2="22"/>`
+    : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+       <circle cx="12" cy="12" r="3"/>`;
+}
+
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn      = document.getElementById('loginBtn');
+  const btnText  = document.getElementById('btnText');
+  const errBox   = document.getElementById('errBox');
+
+  btn.disabled = true;
+  btnText.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white"
+    stroke-width="2" stroke-linecap="round" style="animation:spin .8s linear infinite">
+    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+    <path d="M21 3v5h-5"/></svg> Memeriksa...`;
+  errBox.style.display = 'none';
+
+  try {
+    const cred = await AC.auth.signInWithEmailAndPassword(email, password);
+    const uid  = cred.user.uid;
+
+    // Verifikasi admin di Firestore
+    const snap = await AC.db.collection('admins').doc(uid).get();
+    if (!snap.exists) {
+      await firebase.auth().signOut();
+      throw { code: 'auth/not-admin' };
+    }
+
+    localStorage.setItem('ac_uid',   uid);
+    localStorage.setItem('ac_role',  'admin');
+    localStorage.setItem('ac_email', email);
+    window.location.replace('dashboard.html');
+
+  } catch(err) {
+    btn.disabled = false;
+    btnText.textContent = 'Masuk ke Admin Panel';
+    let msg = 'Email atau password salah.';
+    if (err.code === 'auth/user-not-found')     msg = 'Email tidak terdaftar.';
+    if (err.code === 'auth/wrong-password')     msg = 'Password salah.';
+    if (err.code === 'auth/invalid-credential') msg = 'Email atau password salah.';
+    if (err.code === 'auth/too-many-requests')  msg = 'Terlalu banyak percobaan.';
+    if (err.code === 'auth/not-admin')          msg = 'Akun ini tidak memiliki akses admin.';
+    document.getElementById('errMsg').textContent = msg;
+    errBox.style.display = 'flex';
+  }
+}
+
+// Floating dots
+const dots = document.getElementById('bgDots');
+for (let i = 0; i < 12; i++) {
+  const d = document.createElement('div');
+  d.className = 'bg-dot';
+  const size = Math.random() * 80 + 20;
+  d.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;bottom:-${size}px;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
+  dots.appendChild(d);
+}
+</script>
+</body>
+</html>
